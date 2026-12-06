@@ -1,15 +1,17 @@
 # notebooks
 
-Experimentos numerados. Se ejecutan en orden y se guardan con sus salidas, para que los resultados se vean sin volver a entrenar. Los que entrenan se ejecutan en Google Colab.
+Experimentos numerados. Se ejecutan en orden y se guardan con sus salidas, para que los resultados se vean sin volver a entrenar.
+
+El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.md` que recoge cada notebook (`02_e1_...` es E1). `01_datos` prepara y explora los datos y no corresponde a ningún experimento. E2 y E3, y E4 y E5, comparten notebook porque se comparan en la misma tabla.
 
 | Notebook | Experimento (ver `SPEC.md`) | Produce |
 |---|---|---|
 | [`01_datos`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/01_datos.ipynb) | Exploración de GTZAN, división y espectrogramas | `datos_particiones` y `datos_espectrogramas` |
-| `02_cnn_cero` | E1 | Curvas de aprendizaje |
-| `03_transfer` | E2 y E3 | Tabla comparativa |
-| `04_ajustes` | E4 y E5 | Tablas de hiperparámetros y data augmentation |
-| `05_evaluacion` | E6, y E8 si da tiempo | Matriz de confusión, curvas ROC y, opcionalmente, ensemble |
-| `06_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
+| `02_e1_cnn_cero` | E1 | Curvas de aprendizaje |
+| `03_e2_e3_transfer` | E2 y E3 | Tabla comparativa |
+| `04_e4_e5_ajustes` | E4 y E5 | Tablas de hiperparámetros y data augmentation |
+| `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Matriz de confusión, curvas ROC y, opcionalmente, ensemble |
+| `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
 
 ## Local y Colab
 

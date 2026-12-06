@@ -65,7 +65,7 @@ presentacion/   diapositivas
 - Solo `README.md`, `CHANGELOG.md`, `SPEC.md`, `AGENTS.md`, `CLAUDE.md` y `LICENSE` mantienen su forma habitual.
 - Los archivos de código (`.py`, `configs/`) se nombran en inglés. Los documentos, notebooks, figuras y carpetas del proyecto, en español.
 - Prefijos según el tipo de archivo:
-  - notebooks numerados (`01_datos.ipynb`)
+  - notebooks numerados en orden de ejecución y con los experimentos que recogen (`01_datos.ipynb`, `02_e1_cnn_cero.ipynb`)
   - configuraciones, resultados y figuras con el identificador del experimento (`e2_resnet.yaml`, `e2_resnet.csv`, `e2_curvas.pdf`)
   - figuras generales con su tema (`datos_espectrogramas.pdf`, `entorno_instalacion.png`)
   - tests con el módulo que prueban (`test_figures.py`)
