@@ -17,6 +17,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 - Antes de cada commit y de cada push, enseñar el mensaje completo y esperar confirmación.
 - Ramas:
   - `main` es estable. **No se hace merge de `develop` a `main` hasta prácticamente el final, y solo cuando el autor lo pida.**
+  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
   - `develop` es la rama de trabajo diario.
 - Mensajes de commit en español, con un título corto y una lista de cambios.
 
@@ -24,7 +25,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 
 - Datos de audio, espectrogramas y pesos entrenados quedan fuera de git (ver `.gitignore`). En local van en `datos/` y `modelos/`, y para entrenar se guardan en Google Drive.
 - No descargar nada de más de 1 GB sin preguntar antes.
-- Entorno con uv (`pyproject.toml`, `uv.lock`), Python 3.12. Las tareas se lanzan con poethepoet: `uv run poe install`, `comprobar`, `formato`, `lint` y `test`.
+- Entorno con uv (`pyproject.toml`, `uv.lock`), Python 3.12. Las tareas se lanzan con poethepoet: `uv run poe install`, `check`, `format`, `lint` y `test`.
 - El código funciona igual en macOS, Linux, Windows y Google Colab. El equipo de trabajo es un Mac con Apple Silicon, GPU MPS, 8 GB de RAM y poco disco. `paths.py` y `environment.py` deciden dónde están los datos y qué dispositivo se usa, y ninguna otra parte del código lo sabe.
 - Se intenta entrenar primero en el Mac. Colab se usa solo para lo que vaya lento, como CNN14.
 - En Colab, la primera celda de cada notebook llama a `environment.setup()`, que monta Drive e instala el paquete. En el Mac esa llamada no hace nada.

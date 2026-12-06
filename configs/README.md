@@ -1,5 +1,32 @@
 # configs
 
-Un archivo YAML por experimento con todos sus parámetros (modelo, datos, entrenamiento y semilla). Para lanzar una variante se copia y se cambia un único valor, sin tocar el código.
+Un archivo YAML por experimento con todos sus parámetros. Para lanzar una variante se copia y se cambia un único valor, sin tocar el código.
 
-El nombre del archivo coincide con el del experimento, por ejemplo `e1_simple_cnn.yaml` o `e2_resnet_fine_tuned.yaml`.
+## base.yaml
+
+Valores comunes a todos los experimentos. Las claves van en inglés y están fijadas por `tests/test_configs.py`, así que añadir o quitar una clave obliga a actualizar el test.
+
+| Clave | Valor | Qué controla |
+|---|---|---|
+| `seed` | 42 | Semilla de Python, NumPy y PyTorch |
+| `audio.sample_rate` | 22050 | Frecuencia de muestreo en Hz |
+| `audio.chunk_seconds` | 3.0 | Duración de cada trozo que ve la red |
+| `audio.chunk_overlap` | 0.5 | Solape entre trozos, como fracción de su duración |
+| `spectrogram.n_fft` | 2048 | Tamaño de la ventana en muestras |
+| `spectrogram.hop_length` | 512 | Salto entre ventanas en muestras |
+| `spectrogram.n_mels` | 128 | Número de bandas mel |
+| `spectrogram.f_min`, `f_max` | 0 y 11025 | Rango de frecuencias en Hz |
+| `spectrogram.top_db` | 80 | Rango dinámico máximo en dB |
+| `loader.batch_size` | 32 | Trozos por lote |
+| `loader.num_workers` | 2 | Procesos que preparan los lotes |
+| `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
+
+## Experimentos
+
+Cada experimento hereda de `base.yaml` y solo escribe lo que cambia. El nombre del archivo empieza por el identificador del experimento, por ejemplo `e1_simple_cnn.yaml` o `e2_resnet_fine_tuned.yaml`.
+
+```yaml
+base: base.yaml
+experiment: e1
+model: simple_cnn
+```

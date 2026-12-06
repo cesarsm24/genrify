@@ -7,6 +7,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- `configs/base.yaml` con las claves comunes de audio, espectrograma, carga de datos, semilla y dispositivo, fijadas por `tests/test_configs.py`.
 - Identidad visual: logo en cuatro versiones (`docs/logo/`), un color fijo por género validado para daltonismo, tinta de marca, escalas para mapas de calor y tipografía. Documentada en `docs/identidad_visual.md` y `docs/identidad_visual.html`.
 - `src/genrify/figures.py` con el estilo común de matplotlib y `src/genrify/tables.py` para generar tablas Markdown y LaTeX desde los CSV, con sus tests.
 - Plantilla de la memoria en `memoria/estilo.tex`, a partir de la de la Práctica 1, con los colores del proyecto, el logotipo actual de la UEx y metadatos del PDF completos.

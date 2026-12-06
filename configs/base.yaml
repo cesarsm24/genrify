@@ -1,0 +1,37 @@
+# Configuración común a todos los experimentos.
+# Cada experimento hereda estos valores con «base: base.yaml» y solo escribe lo que cambia.
+# Las claves van en inglés y los comentarios en español.
+
+# Semilla de Python, NumPy y PyTorch, para que los resultados se puedan repetir.
+seed: 42
+
+audio:
+  # GTZAN está grabado a 22.050 Hz (cifra por verificar al descargar). Se trabaja a esa
+  # frecuencia para no remuestrear. CNN14 la cambia a 32.000 Hz en su propia configuración.
+  sample_rate: 22050
+  # Duración de cada trozo que ve la red. Es un punto de partida que se estudia en E4.
+  chunk_seconds: 3.0
+  # Solape entre trozos consecutivos, como fracción de su duración (0,5 es la mitad).
+  chunk_overlap: 0.5
+
+spectrogram:
+  # Ventana de 2.048 muestras (unos 93 ms) y salto de 512 (unos 23 ms), de modo que un trozo
+  # de 3 s da unas 130 columnas.
+  n_fft: 2048
+  hop_length: 512
+  # 128 bandas mel, así que cada trozo es una imagen de 128 x 130.
+  n_mels: 128
+  f_min: 0
+  # Frecuencia de Nyquist de 22.050 Hz, la más alta que contiene el audio.
+  f_max: 11025
+  # Paso a decibelios, con un rango dinámico máximo de 80 dB.
+  top_db: 80
+
+loader:
+  batch_size: 32
+  # Procesos que preparan los lotes. Con 2 se aprovecha el Mac de 8 GB sin agotar la memoria,
+  # y en Windows y macOS exige proteger los scripts con «if __name__ == "__main__":».
+  num_workers: 2
+
+# Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
+device: auto
