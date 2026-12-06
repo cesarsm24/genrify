@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.12-16182d" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-16182d" alt="Python 3.12 y 3.13">
   <img src="https://img.shields.io/badge/licencia-MIT-16182d" alt="Licencia MIT">
 </p>
 
