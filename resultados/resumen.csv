@@ -2,3 +2,6 @@ experiment,model,variant,split,accuracy,f1_macro,epochs,seed,config,commit
 e1,simple_cnn,base,valid,0.7107,0.6979,30,42,configs/e1_simple_cnn.yaml,9a54f46
 e1,simple_cnn,base,valid,0.6751,0.6699,30,43,configs/e1_simple_cnn.yaml,9a54f46
 e1,simple_cnn,base,valid,0.6701,0.6515,30,44,configs/e1_simple_cnn.yaml,9a54f46
+e2,resnet18,frozen,valid,0.6548,0.6437,30,42,configs/e2_resnet_frozen.yaml,16290e2
+e2,resnet18,frozen,valid,0.6599,0.6400,30,43,configs/e2_resnet_frozen.yaml,16290e2
+e2,resnet18,frozen,valid,0.6802,0.6637,30,44,configs/e2_resnet_frozen.yaml,16290e2

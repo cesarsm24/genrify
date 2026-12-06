@@ -7,6 +7,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Notebook `03_e2_e3_transfer` con E2 frente a E1: parámetros entrenables, resultados por semilla y su media, curvas medias de los tres modelos, recall por género y matriz de confusión de la mejor variante. Figuras `e2_curvas`, `e2_recall_genero` y `e2_confusion`. E3 se añadirá al mismo notebook.
 - E2: `models/resnet.py` con ResNet-18 de ImageNet, congelada o con ajuste fino, y `configs/e2_resnet_frozen.yaml` y `configs/e2_resnet_fine_tuned.yaml`. Los pesos de ImageNet se descargan de torchvision con comprobación de hash a `modelos/preentrenados/` (`paths.pretrained_dir`).
 - El optimizador recibe solo los pesos que se entrenan.
 - Descarga reproducible de GTZAN con `uv run poe download-data`, desde la copia de Hugging Face fijada a una revisión y comprobada con SHA-256 (`data/download.py`).
@@ -50,6 +51,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- `notebooks/README.md` explica cómo repartir un notebook entre local y Colab. Antes de abrirlo en Colab se suben a Drive los pesos y `resultados/` ya entrenados en local, y al volver se añaden las filas nuevas de `resumen.csv` al archivo local sin sustituirlo. Los notebooks 02 y 03 tienen enlace para abrirlos en Colab.
 - Cada configuración se entrena con tres semillas (`seeds: [42, 43, 44]` en `base.yaml`). `genrify train` entrena todas o solo la de `--seed`, los pesos y el historial llevan la semilla en el nombre (`e1_simple_cnn_s42`), `resumen.csv` guarda una fila por semilla y `tables.seed_summary` las resume en media y desviación típica. `cli.pending_seeds` dice qué semillas faltan por entrenar.
 - La columna `commit` de `resumen.csv` no se marca como `-dirty` por cambios en `resultados/` y `figuras/`, que escribe el propio entrenamiento.
 - Las tablas escriben la media y la desviación típica juntas (69,0 ± 1,2 %), con la negrita según la media.
@@ -60,6 +62,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E2 congelada (ResNet-18 de ImageNet, solo se entrena la capa nueva, 5.130 de 11,2 millones de parámetros): 66,5 ± 1,3 % de accuracy por canción en validación y F1 macro de 64,9 ± 1,3 %, dos puntos por debajo de E1. Cada época tarda unos 35 s en el Mac sin otras aplicaciones abiertas.
+- La red congelada no sobreajusta, pero se queda corta. La accuracy de entrenamiento por trozo se estanca en torno al 76 %, frente a más del 99 % de E1. En validación empieza más alta que E1 (63 % de media en la época 2, frente al 49 %) y termina al mismo nivel o algo por debajo.
+- Las características de fotos ayudan con unos géneros y perjudican a otros. Respecto a E1, country pasa del 22 al 43 % de recall, blues del 55 al 65 % y pop del 51 al 59 %. Rock baja del 53 al 26 %, reggae del 59 al 43 % y jazz del 76 al 65 %. Country se confunde sobre todo con pop (35 %) y rock con disco (24 %).
+- Las semillas 43 y 44 de E2 congelada se reentrenaron con el árbol de trabajo limpio y dieron un historial idéntico época a época, salvo los segundos. Se confirma de nuevo que el entrenamiento se repite exactamente en MPS.
 - E1 (CNN desde cero): 68,5 ± 2,2 % de accuracy por canción en validación y F1 macro de 67,3 ± 2,3 %, con tres semillas de 30 épocas. Cada semilla tarda unos 26 minutos en el Mac (MPS).
 - Sobreajuste fuerte. La accuracy de entrenamiento por trozo supera el 99 % desde la época 13 o 14 y la de validación se queda en torno al 62 %. Al final, la pérdida de validación es unas nueve veces la de entrenamiento. Motiva el transfer learning (E2 y E3) y la data augmentation (E5).
 - La validación es ruidosa. Con la tasa de aprendizaje alta, la accuracy por canción cambia hasta 21 puntos entre épocas seguidas. Influyen la validación pequeña (197 canciones, medio punto cada una) y el sobreajuste a los 442 fragmentos de entrenamiento. En las cinco últimas épocas los cambios no pasan de 5 puntos y la media es del 65,3 %, así que la selección de la mejor época añade unos 3 puntos de sesgo. El test, usado una sola vez, da la estimación sin sesgo.
@@ -67,6 +73,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- El ajuste fino de E2 se entrena en Colab. En el Mac cada época tarda unos 200 s y las tres semillas llevarían unas cinco horas. Las tres semillas de una configuración se entrenan en el mismo dispositivo: E1 y E2 congelada en MPS, y el ajuste fino en CUDA.
 - E2 usa la misma entrada que E1, el espectrograma normalizado con la media y la desviación de entrenamiento, repetido en los tres canales que espera ResNet y sin reescalar a 224 x 224. Así solo cambia el modelo entre experimentos. No se usa la normalización de ImageNet porque un espectrograma no tiene los colores de una foto.
 - En la ResNet congelada la normalización por lotes queda en modo evaluación durante el entrenamiento, para que no cambie sus medias con los espectrogramas aunque sus pesos estén fijos.
 - El ajuste fino usa una tasa de aprendizaje de 0,0001, diez veces menor que la de base, para no destruir los pesos de ImageNet. Las diapositivas de la asignatura no tratan el transfer learning, así que es un valor de partida habitual y E4 estudia la tasa sobre el mejor modelo.

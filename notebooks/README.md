@@ -7,8 +7,8 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | Notebook | Experimento (ver `SPEC.md`) | Produce |
 |---|---|---|
 | [`01_datos`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/01_datos.ipynb) | Exploración de GTZAN, división y espectrogramas | `datos_particiones` y `datos_espectrogramas` |
-| `02_e1_cnn_cero` | E1 | Curvas de aprendizaje, variación entre semillas, recall por género y matriz de confusión |
-| `03_e2_e3_transfer` | E2 y E3 | Tabla comparativa |
+| [`02_e1_cnn_cero`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/02_e1_cnn_cero.ipynb) | E1 | Curvas de aprendizaje, variación entre semillas, recall por género y matriz de confusión |
+| [`03_e2_e3_transfer`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/03_e2_e3_transfer.ipynb) | E2 y E3 | Tabla comparativa |
 | `04_e4_e5_ajustes` | E4 y E5 | Tablas de hiperparámetros y data augmentation |
 | `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Ensemble opcional, y después test, matriz de confusión y curvas ROC |
 | `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
@@ -27,6 +27,11 @@ Cada notebook empieza con la misma celda de preparación. En local no hace nada,
 2. Monta Google Drive y fija `GENRIFY_STORAGE` en `MyDrive/genrify`.
 3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive. El comprimido se descarga en el disco local de Colab, más rápido que Drive, y se borra al descomprimirlo.
 
-Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones. Lo que se entrena en Colab se incorpora al repositorio copiando `resultados/` y `figuras/` de Drive a la copia local y haciendo commit.
+Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones.
+
+Un mismo notebook puede entrenar unas configuraciones en local y otras en Colab. Como cada lado solo ve sus propias carpetas, los archivos se copian a mano entre la copia local y `MyDrive/genrify`.
+
+- Antes de abrir en Colab un notebook con configuraciones ya entrenadas en local, se suben a Drive sus pesos de `modelos/` y la carpeta `resultados/`. Así `pending_seeds` las da por entrenadas y no se repiten en otra GPU.
+- Lo que se entrena en Colab se incorpora al repositorio bajando de Drive sus pesos, su historial por época de `resultados/` y sus figuras. Las filas nuevas de `resultados/resumen.csv` se añaden al archivo local, sin sustituirlo entero, para no perder las de las configuraciones entrenadas en local. Después el notebook se ejecuta en local de principio a fin, ya sin nada pendiente, y se hace commit.
 
 El nombre de cada notebook en la tabla abre su versión de la rama `develop` en Colab.

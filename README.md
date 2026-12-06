@@ -98,6 +98,7 @@ Resultados en validación, como media ± desviación típica de las semillas. El
 | Experimento | Modelo | Semillas | Accuracy por canción | F1 macro |
 |---|---|---|---:|---:|
 | E1 | CNN propia desde cero | 3 | **68,5 ± 2,2 %** | **67,3 ± 2,3 %** |
+| E2 | ResNet-18 de ImageNet, congelada | 3 | 66,5 ± 1,3 % | 64,9 ± 1,3 % |
 
 ---
 
