@@ -26,6 +26,7 @@ Cada notebook empieza con la misma celda de preparación. En local no hace nada,
 1. Clona el repositorio en `/content/genrify` e instala el paquete.
 2. Monta Google Drive y fija `GENRIFY_STORAGE` en `MyDrive/genrify`.
 3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive. El comprimido se descarga en el disco local de Colab, más rápido que Drive, y se borra al descomprimirlo.
+4. Copia la caché de espectrogramas de Drive al disco local de Colab (`environment.use_local_cache`) y entrena leyendo de allí. Leídos desde Drive, los miles de trozos de cada época hacen que el entrenamiento vaya lento y llegue a quedarse parado.
 
 Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones.
 

@@ -80,4 +80,4 @@ Después se calculan los espectrogramas una sola vez, en unos 30 s:
 uv run poe prepare-data
 ```
 
-`GENRIFY_STORAGE` cambia la carpeta donde quedan datos, modelos, resultados y figuras. Sin ella es el propio repositorio. En Colab apunta a `MyDrive/genrify`.
+`GENRIFY_STORAGE` cambia la carpeta donde quedan datos, modelos, resultados y figuras. Sin ella es el propio repositorio. En Colab apunta a `MyDrive/genrify`. `GENRIFY_CACHE` cambia solo la carpeta de la caché de espectrogramas. En Colab apunta a una copia en el disco local de la máquina, porque leer los trozos desde Drive durante el entrenamiento es lento y puede bloquearse.

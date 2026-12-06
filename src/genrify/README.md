@@ -41,6 +41,7 @@ El mismo código funciona en los dos sitios sin cambios.
 |---|---|---|
 | Datos, modelos, resultados y figuras | Carpetas del repositorio | Carpeta `genrify` de Google Drive, indicada con `GENRIFY_STORAGE` |
 | Descargas temporales | `datos/descargas/` | Disco local de la máquina (`/content/descargas`), indicado con `GENRIFY_DOWNLOADS` |
+| Caché de espectrogramas al entrenar | `datos/cache/` | Copia en el disco local de la máquina (`/content/cache`), indicada con `GENRIFY_CACHE`. La caché de Drive se conserva entre sesiones |
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
 | Preparación | `uv run poe install` | Primera celda del notebook, descrita en `notebooks/README.md` |
 

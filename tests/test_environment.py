@@ -8,10 +8,14 @@ Curso:      2026/2027
 Licencia:   MIT
 """
 
+import os
+from pathlib import Path
+
 import pytest
 import torch
 
-from genrify.environment import describe, in_colab, select_device
+from genrify import environment, paths
+from genrify.environment import describe, in_colab, select_device, use_local_cache
 
 
 def test_cpu_is_always_available() -> None:
@@ -36,3 +40,33 @@ def test_describe_outside_colab() -> None:
     info = describe(torch.device("cpu"))
     assert info["device"] == "cpu"
     assert info["platform"] != "colab"
+
+
+def test_local_cache_does_nothing_outside_colab(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Fuera de Colab la caché se sigue leyendo de su carpeta y no se copia nada."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    monkeypatch.delenv("GENRIFY_CACHE", raising=False)
+    use_local_cache(str(tmp_path / "local"))
+    assert not (tmp_path / "local").exists()
+    assert paths.cache_root() == tmp_path / "datos" / "cache"
+
+
+def test_local_cache_copies_and_switches_in_colab(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """En Colab la caché se copia al disco local y las lecturas pasan a hacerse desde allí."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path / "drive"))
+    # setenv antes de delenv hace que monkeypatch borre al final la variable que fija la función.
+    monkeypatch.setenv("GENRIFY_CACHE", "")
+    monkeypatch.delenv("GENRIFY_CACHE")
+    monkeypatch.setattr(environment, "in_colab", lambda: True)
+    spectrogram = paths.data_dir() / "cache" / "mel_prueba" / "blues" / "blues.00000.npy"
+    spectrogram.parent.mkdir(parents=True)
+    spectrogram.write_bytes(b"datos")
+    local = tmp_path / "local"
+    use_local_cache(str(local))
+    assert os.environ["GENRIFY_CACHE"] == str(local)
+    assert paths.cache_root() == local
+    assert (local / "mel_prueba" / "blues" / "blues.00000.npy").read_bytes() == b"datos"

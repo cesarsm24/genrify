@@ -44,3 +44,14 @@ def test_downloads_follow_storage_or_their_own_variable(
     assert paths.downloads_dir() == tmp_path / "datos" / "descargas"
     monkeypatch.setenv("GENRIFY_DOWNLOADS", str(tmp_path / "local"))
     assert paths.downloads_dir() == tmp_path / "local"
+
+
+def test_cache_follows_storage_or_its_own_variable(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """La caché va a datos/cache salvo que GENRIFY_CACHE indique otra carpeta."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    monkeypatch.delenv("GENRIFY_CACHE", raising=False)
+    assert paths.cache_root() == tmp_path / "datos" / "cache"
+    monkeypatch.setenv("GENRIFY_CACHE", str(tmp_path / "local"))
+    assert paths.cache_root() == tmp_path / "local"

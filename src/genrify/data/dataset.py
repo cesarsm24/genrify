@@ -7,8 +7,9 @@ Autor:      César Sánchez Montes
 Curso:      2026/2027
 Licencia:   MIT
 
-Los espectrogramas de cada fragmento se calculan una vez y se guardan en datos/cache/, en una
-carpeta cuyo nombre recoge los parámetros de audio y espectrograma. Si cambia un parámetro,
+Los espectrogramas de cada fragmento se calculan una vez y se guardan en datos/cache/ (o en la
+carpeta de GENRIFY_CACHE), en una subcarpeta cuyo nombre recoge los parámetros de audio y
+espectrograma. Si cambia un parámetro,
 se usa otra carpeta y nunca se mezclan cálculos distintos.
 Los espectrogramas no se cargan enteros en memoria. Cada trozo se lee del disco al pedirlo,
 con np.load en modo mmap, así que la memoria no crece con el tamaño del conjunto.
@@ -40,7 +41,7 @@ def cache_dir(config: dict[str, Any]) -> Path:
     spec = config["spectrogram"]
     keys = ("n_fft", "hop_length", "n_mels", "f_min", "f_max", "top_db")
     values = [config["audio"]["sample_rate"], *(spec[key] for key in keys)]
-    return paths.data_dir() / "cache" / "_".join(["mel", *map(str, values)])
+    return paths.cache_root() / "_".join(["mel", *map(str, values)])
 
 
 def cached_log_mel(clip: str, config: dict[str, Any]) -> Path:

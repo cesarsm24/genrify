@@ -9,22 +9,28 @@ Licencia:   MIT
 
 En Colab, la primera celda del notebook instala el paquete y después llama a setup(), que
 monta Drive, apunta GENRIFY_STORAGE a la carpeta genrify y deja las descargas temporales en el
-disco local. En local no hace falta llamar a
-setup(). El resto del código solo usa select_device() y paths.
+disco local. Cuando la caché de espectrogramas ya está en Drive, use_local_cache() la copia al
+disco local para entrenar desde allí. En local ninguna de las dos hace nada. El resto del
+código solo usa select_device() y paths.
 """
 
 import importlib.util
 import logging
 import os
 import platform
+import shutil
 
 import torch
+
+from genrify import paths
 
 logger = logging.getLogger(__name__)
 
 DRIVE_STORAGE = "/content/drive/MyDrive/genrify"
-# Disco local de la máquina de Colab, más rápido que Drive para el comprimido temporal.
+# Disco local de la máquina de Colab, más rápido que Drive para el comprimido temporal y para
+# leer los espectrogramas durante el entrenamiento.
 LOCAL_DOWNLOADS = "/content/descargas"
+LOCAL_CACHE = "/content/cache"
 
 
 def in_colab() -> bool:
@@ -55,6 +61,26 @@ def setup(storage: str = DRIVE_STORAGE) -> None:
     os.environ["GENRIFY_STORAGE"] = storage
     os.environ["GENRIFY_DOWNLOADS"] = LOCAL_DOWNLOADS
     logger.info("Datos, modelos, resultados y figuras en %s", storage)
+
+
+def use_local_cache(local: str = LOCAL_CACHE) -> None:
+    """En Colab, copia la caché de espectrogramas de Drive al disco local y la usa desde allí.
+
+    Cada época lee miles de trozos pequeños. Leídos desde Drive, el entrenamiento va más lento
+    y puede quedarse parado. La copia de Drive se conserva entre sesiones y la local se borra
+    al cerrar la sesión. Se llama después de prepare_spectrograms, cuando la caché ya está
+    completa en Drive.
+
+    Args:
+        local: Carpeta del disco local de la máquina donde se copia la caché.
+    """
+    if not in_colab():
+        logger.info("Ejecución local, la caché se lee de su carpeta")
+        return
+    source = paths.data_dir() / "cache"
+    shutil.copytree(source, local, dirs_exist_ok=True)
+    os.environ["GENRIFY_CACHE"] = local
+    logger.info("Caché de espectrogramas copiada de %s a %s", source, local)
 
 
 def select_device(preference: str = "auto") -> torch.device:

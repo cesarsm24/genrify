@@ -49,6 +49,7 @@ SPLIT = {
 def fake_gtzan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Crea una GTZAN diminuta de 3 s por fragmento y la división mini que la usa."""
     monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    monkeypatch.delenv("GENRIFY_CACHE", raising=False)
     monkeypatch.setattr(paths, "SPLITS_DIR", tmp_path / "particiones")
     rng = np.random.default_rng(0)
     for clips in SPLIT.values():
