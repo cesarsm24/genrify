@@ -22,7 +22,7 @@ genrify/
 ├── models/
 │   ├── __init__.py      create_model(name)
 │   ├── simple_cnn.py    CNN propia (E1)
-│   ├── resnet.py        ResNet-18 de ImageNet adaptada (E2)
+│   ├── resnet.py        ResNet-18 de ImageNet, congelada o con ajuste fino (E2)
 │   └── cnn14.py         CNN14 de PANNs adaptada (E3)
 ├── training.py          bucle de entrenamiento, validación y mejor época
 ├── evaluation.py        métricas, matriz de confusión, curvas ROC y voto por canción
@@ -44,20 +44,22 @@ El mismo código funciona en los dos sitios sin cambios.
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
 | Preparación | `uv run poe install` | Primera celda del notebook, descrita en `notebooks/README.md` |
 
+Los pesos preentrenados (ImageNet y AudioSet) se descargan de su fuente oficial la primera vez y se guardan en `modelos/preentrenados/`, que sigue a `GENRIFY_STORAGE`.
+
 `paths.py` y `environment.py` deciden todo esto solos. Ninguna otra parte del código sabe dónde se ejecuta.
 
 ## Flujo
 
 ```
-configs/e2_resnet.yaml
+configs/e2_resnet_fine_tuned.yaml
         │
         ▼
-uv run genrify train configs/e2_resnet.yaml
+uv run genrify train configs/e2_resnet_fine_tuned.yaml
         │
-        ├─ seeds → data → augmentation → create_model → training
+        ├─ seeds → data → augmentation → create_model → training   (una vez por semilla)
         │
-        ├─► modelos/e2_resnet.pt       pesos (fuera de git)
-        └─► resultados/e2_resnet.csv   métricas por época
+        ├─► modelos/e2_resnet_fine_tuned_s42.pt       pesos (fuera de git)
+        └─► resultados/e2_resnet_fine_tuned_s42.csv   métricas por época
                 │
                 ▼
         notebook → tablas y figuras → figuras/
@@ -72,9 +74,10 @@ Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/
 1. Base: `config`, `seeds`, `environment`, `paths`, `figures` y `tables`. Hechos.
 2. Datos: `data/` y notebook 01. Hechos.
 3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`. Hechos.
-4. E2 y E3: `models/resnet` y `models/cnn14`.
-5. E5: `augmentation`.
-6. E7: `explainability`.
-7. Demo: `prediction`.
+4. E2: `models/resnet`. Hecho.
+5. E3: `models/cnn14`.
+6. E5: `augmentation`.
+7. E7: `explainability`.
+8. Demo: `prediction`.
 
 Este archivo se actualiza al crear cada módulo.

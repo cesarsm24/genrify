@@ -103,8 +103,11 @@ def fit(
     # registra sin suavizar, para que las dos curvas midan lo mismo.
     criterion = nn.CrossEntropyLoss(label_smoothing=training["label_smoothing"])
     nll = nn.NLLLoss()
+    # Solo se optimizan los pesos que se entrenan, para que en una red congelada AdamW no
+    # reserve memoria ni aplique decaimiento a los que no cambian.
+    trainable = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(
-        model.parameters(), lr=training["learning_rate"], weight_decay=training["weight_decay"]
+        trainable, lr=training["learning_rate"], weight_decay=training["weight_decay"]
     )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=training["epochs"])
     best_score: tuple[float, float] = (-1.0, 0.0)

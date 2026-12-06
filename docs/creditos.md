@@ -14,7 +14,7 @@ El código de este repositorio se publica con licencia MIT (ver [`LICENSE`](../L
 | Recurso | Autoría | Licencia | Estado |
 |---|---|---|---|
 | Pesos de CNN14 (PANNs) | Q. Kong et al. (2020), Zenodo 3987831 | CC BY 4.0 | Comprobado |
-| Pesos de ResNet-18 de torchvision | K. He et al. (2016), entrenados con ImageNet | Sujetos a los términos de ImageNet | Por verificar |
+| Pesos de ResNet-18 de torchvision (`IMAGENET1K_V1`) | Arquitectura de K. He, X. Zhang, S. Ren y J. Sun, «Deep Residual Learning for Image Recognition» (CVPR 2016, arXiv 1512.03385). Pesos entrenados por torchvision con ImageNet | Sin licencia propia. La documentación de torchvision indica que los pesos pueden tener términos derivados del dataset de entrenamiento y que cada usuario debe comprobar si su uso está permitido. Uso académico | Comprobado en la documentación de torchvision |
 
 ## Librerías principales
 

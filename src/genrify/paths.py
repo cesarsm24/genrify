@@ -38,6 +38,11 @@ def models_dir() -> Path:
     return storage_dir() / "modelos"
 
 
+def pretrained_dir() -> Path:
+    """Devuelve la carpeta de pesos preentrenados descargados de su fuente, fuera de git."""
+    return models_dir() / "preentrenados"
+
+
 def results_dir() -> Path:
     """Devuelve la carpeta de métricas en CSV, versionada en git."""
     return storage_dir() / "resultados"

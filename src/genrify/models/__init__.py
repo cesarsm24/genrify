@@ -12,9 +12,10 @@ from typing import Any
 
 from torch import nn
 
+from genrify.models.resnet import ResNet18
 from genrify.models.simple_cnn import SimpleCNN
 
-MODELS = {"simple_cnn": SimpleCNN}
+MODELS = {"simple_cnn": SimpleCNN, "resnet18": ResNet18}
 
 
 def create_model(config: dict[str, Any], n_classes: int) -> nn.Module:

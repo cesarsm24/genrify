@@ -20,6 +20,7 @@ def test_default_storage_is_repository(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GENRIFY_STORAGE", raising=False)
     assert paths.data_dir() == paths.ROOT / "datos"
     assert paths.models_dir() == paths.ROOT / "modelos"
+    assert paths.pretrained_dir() == paths.ROOT / "modelos" / "preentrenados"
     assert paths.results_dir() == paths.ROOT / "resultados"
     assert paths.figures_dir() == paths.ROOT / "figuras"
     assert (paths.ROOT / "pyproject.toml").exists()

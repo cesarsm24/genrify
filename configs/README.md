@@ -28,7 +28,13 @@ Valores comunes a todos los experimentos. Las claves van en inglés y están fij
 
 ## Experimentos
 
-Cada experimento hereda de `base.yaml` y solo escribe lo que cambia. El nombre del archivo empieza por el identificador del experimento, por ejemplo `e1_simple_cnn.yaml` o `e2_resnet_fine_tuned.yaml`.
+Cada experimento hereda de `base.yaml` y solo escribe lo que cambia. El nombre del archivo empieza por el identificador del experimento.
+
+| Archivo | Experimento | Qué cambia respecto a `base.yaml` |
+|---|---|---|
+| `e1_simple_cnn.yaml` | E1 | CNN propia desde cero |
+| `e2_resnet_frozen.yaml` | E2 | ResNet-18 de ImageNet congelada, solo se entrena la capa final |
+| `e2_resnet_fine_tuned.yaml` | E2 | ResNet-18 de ImageNet con ajuste fino de todas las capas y tasa de aprendizaje 0,0001 |
 
 ```yaml
 base: base.yaml

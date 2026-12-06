@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- E2: `models/resnet.py` con ResNet-18 de ImageNet, congelada o con ajuste fino, y `configs/e2_resnet_frozen.yaml` y `configs/e2_resnet_fine_tuned.yaml`. Los pesos de ImageNet se descargan de torchvision con comprobación de hash a `modelos/preentrenados/` (`paths.pretrained_dir`).
+- El optimizador recibe solo los pesos que se entrenan.
 - Descarga reproducible de GTZAN con `uv run poe download-data`, desde la copia de Hugging Face fijada a una revisión y comprobada con SHA-256 (`data/download.py`).
 - `paths.py` con las rutas del proyecto y `GENRIFY_STORAGE` para llevar datos y modelos a Drive en Colab.
 - `data/gtzan.py` con la lista de géneros y la lectura de la división (`read_split`, `label_of`). `read_split` quita por defecto el fragmento dañado `jazz.00054.wav` (`CORRUPT_CLIPS`).
@@ -65,6 +67,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- E2 usa la misma entrada que E1, el espectrograma normalizado con la media y la desviación de entrenamiento, repetido en los tres canales que espera ResNet y sin reescalar a 224 x 224. Así solo cambia el modelo entre experimentos. No se usa la normalización de ImageNet porque un espectrograma no tiene los colores de una foto.
+- En la ResNet congelada la normalización por lotes queda en modo evaluación durante el entrenamiento, para que no cambie sus medias con los espectrogramas aunque sus pesos estén fijos.
+- El ajuste fino usa una tasa de aprendizaje de 0,0001, diez veces menor que la de base, para no destruir los pesos de ImageNet. Las diapositivas de la asignatura no tratan el transfer learning, así que es un valor de partida habitual y E4 estudia la tasa sobre el mejor modelo.
+- En el Mac, una época de la ResNet congelada tarda unos 28 s de entrenamiento y una de ajuste fino unos 166 s.
 - Se deja de admitir Python 3.11, que nadie usa y no se probaba. Cada versión declarada en `pyproject.toml` tiene su prueba en la CI.
 - Los espectrogramas se leen del disco trozo a trozo (mmap) en lugar de cargarse enteros, para respetar los 8 GB de RAM del equipo de trabajo.
 - Cada configuración se entrena con tres semillas y se presenta la media y la desviación típica, como la validación cruzada de las diapositivas. Con 197 canciones en validación, una sola ejecución varía varios puntos por azar y no distingue una mejora real del ruido.

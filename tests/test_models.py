@@ -12,6 +12,7 @@ import pytest
 import torch
 
 from genrify.models import create_model
+from genrify.models.resnet import ResNet18
 from genrify.models.simple_cnn import SimpleCNN
 
 
@@ -38,3 +39,41 @@ def test_unknown_model_fails() -> None:
     """Un nombre de modelo desconocido da ValueError."""
     with pytest.raises(ValueError, match="desconocido"):
         create_model({"model": "no_existe"}, n_classes=10)
+
+
+def test_resnet_accepts_one_channel_spectrograms() -> None:
+    """El espectrograma de un canal se repite en tres y da una puntuación por género."""
+    model = ResNet18(n_classes=10, pretrained=False)
+    assert model(torch.zeros(2, 1, 128, 129)).shape == (2, 10)
+
+
+def test_frozen_resnet_only_trains_the_classifier() -> None:
+    """Congelada, solo el clasificador nuevo tiene pesos entrenables."""
+    model = ResNet18(n_classes=10, freeze=True, pretrained=False)
+    trainable = {name for name, p in model.named_parameters() if p.requires_grad}
+    assert trainable == {"classifier.1.weight", "classifier.1.bias"}
+    tuned = ResNet18(n_classes=10, freeze=False, pretrained=False)
+    assert all(p.requires_grad for p in tuned.parameters())
+
+
+def test_frozen_resnet_keeps_batch_norm_statistics() -> None:
+    """En modo de entrenamiento, la parte congelada sigue en evaluación y no cambia sus medias."""
+    model = ResNet18(n_classes=10, freeze=True, pretrained=False).train()
+    assert not model.backbone.training
+    assert model.classifier.training
+    before = model.backbone.bn1.running_mean.clone()
+    model(torch.randn(4, 1, 128, 129))
+    assert torch.equal(model.backbone.bn1.running_mean, before)
+
+
+def test_e2_configs_create_both_variants() -> None:
+    """Las configuraciones de E2 crean la variante congelada y la de ajuste fino."""
+    from genrify.config import load_config
+
+    for name, frozen in (("e2_resnet_frozen.yaml", True), ("e2_resnet_fine_tuned.yaml", False)):
+        config = load_config(name)
+        config["model_params"]["pretrained"] = False
+        model = create_model(config, n_classes=10)
+        assert isinstance(model, ResNet18)
+        assert model.freeze is frozen
+    assert load_config("e2_resnet_fine_tuned.yaml")["training"]["learning_rate"] == 0.0001
