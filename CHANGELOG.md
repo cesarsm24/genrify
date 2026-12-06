@@ -65,6 +65,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
 ### A estudiar
+- Publicar los pesos entrenados en releases de GitHub, con una tarea `uv run poe download-models` que los baje y compruebe su SHA-256, como la descarga de GTZAN. Solo se suben los pesos propios. Los preentrenados de partida (ImageNet y CNN14 original) se descargan de su fuente oficial, y los ajustados a partir de ellos se publican solo si su licencia lo permite, citada en `docs/creditos.md`. Basta con los modelos de la tabla final y de la demo. Para CNN14, que ocupa unos 300 MB, se valorará guardarla en float16. Cada release se crea con la confirmación del autor.
 - Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
 
 ## [0.1.0] - 2026-12-06
