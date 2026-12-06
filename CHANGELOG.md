@@ -64,6 +64,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - El logo parte de una propuesta generada con ChatGPT y se redibuja en vectorial con los colores exactos de la paleta.
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
+### A estudiar
+- Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
+
 ## [0.1.0] - 2026-12-06
 
 ### Añadido
