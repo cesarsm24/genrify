@@ -40,6 +40,7 @@ El mismo código funciona en los dos sitios sin cambios.
 | | Local (macOS, Linux o Windows) | Colab |
 |---|---|---|
 | Datos, modelos, resultados y figuras | Carpetas del repositorio | Carpeta `genrify` de Google Drive, indicada con `GENRIFY_STORAGE` |
+| Descargas temporales | `datos/descargas/` | Disco local de la máquina (`/content/descargas`), indicado con `GENRIFY_DOWNLOADS` |
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
 | Preparación | `uv run poe install` | Primera celda del notebook, descrita en `notebooks/README.md` |
 

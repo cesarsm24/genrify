@@ -10,8 +10,9 @@ Licencia:   MIT
 Por defecto, datos/, modelos/, resultados/ y figuras/ están dentro del repositorio. La
 variable de entorno GENRIFY_STORAGE apunta a otra carpeta que las contiene, por ejemplo la
 carpeta genrify de Google Drive en Colab, donde el clon del repositorio se borra al cerrar la
-sesión. Las rutas son funciones y no constantes para que respeten GENRIFY_STORAGE aunque se
-fije después de importar el módulo.
+sesión. GENRIFY_DOWNLOADS separa la carpeta de descargas temporales, que en Colab va al disco
+local porque escribir el comprimido de GTZAN en Drive es lento. Las rutas son funciones y no
+constantes para que respeten estas variables aunque se fijen después de importar el módulo.
 """
 
 import os
@@ -45,6 +46,11 @@ def results_dir() -> Path:
 def figures_dir() -> Path:
     """Devuelve la carpeta de figuras para la memoria y las diapositivas, versionada en git."""
     return storage_dir() / "figuras"
+
+
+def downloads_dir() -> Path:
+    """Devuelve la carpeta de descargas temporales, que se vacía al terminar cada descarga."""
+    return Path(os.environ.get("GENRIFY_DOWNLOADS", data_dir() / "descargas"))
 
 
 def gtzan_dir() -> Path:

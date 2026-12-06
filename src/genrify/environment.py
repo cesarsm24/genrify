@@ -8,7 +8,8 @@ Curso:      2026/2027
 Licencia:   MIT
 
 En Colab, la primera celda del notebook instala el paquete y después llama a setup(), que
-monta Drive y apunta GENRIFY_STORAGE a la carpeta genrify. En local no hace falta llamar a
+monta Drive, apunta GENRIFY_STORAGE a la carpeta genrify y deja las descargas temporales en el
+disco local. En local no hace falta llamar a
 setup(). El resto del código solo usa select_device() y paths.
 """
 
@@ -22,6 +23,8 @@ import torch
 logger = logging.getLogger(__name__)
 
 DRIVE_STORAGE = "/content/drive/MyDrive/genrify"
+# Disco local de la máquina de Colab, más rápido que Drive para el comprimido temporal.
+LOCAL_DOWNLOADS = "/content/descargas"
 
 
 def in_colab() -> bool:
@@ -34,10 +37,13 @@ def in_colab() -> bool:
 
 
 def setup(storage: str = DRIVE_STORAGE) -> None:
-    """Prepara Colab: monta Drive y guarda datos y modelos en la carpeta indicada.
+    """Prepara Colab: monta Drive y guarda allí datos, modelos, resultados y figuras.
+
+    Las descargas temporales van al disco local de la máquina, que se borra al cerrar la
+    sesión.
 
     Args:
-        storage: Carpeta de Drive donde quedan datos/ y modelos/.
+        storage: Carpeta de Drive donde quedan datos/, modelos/, resultados/ y figuras/.
     """
     if not in_colab():
         logger.info("Ejecución local, no hay nada que preparar")
@@ -47,7 +53,8 @@ def setup(storage: str = DRIVE_STORAGE) -> None:
     drive.mount("/content/drive")
     os.makedirs(storage, exist_ok=True)
     os.environ["GENRIFY_STORAGE"] = storage
-    logger.info("Datos y modelos en %s", storage)
+    os.environ["GENRIFY_DOWNLOADS"] = LOCAL_DOWNLOADS
+    logger.info("Datos, modelos, resultados y figuras en %s", storage)
 
 
 def select_device(preference: str = "auto") -> torch.device:

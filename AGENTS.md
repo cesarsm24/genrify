@@ -17,7 +17,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 - Antes de cada commit y de cada push, enseñar el mensaje completo y esperar confirmación.
 - Ramas:
   - `main` es estable. **No se hace merge de `develop` a `main` hasta prácticamente el final, y solo cuando el autor lo pida.**
-  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. La celda de Colab de los notebooks pasa a clonar `main`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
+  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. La celda de Colab de los notebooks, los enlaces de Colab y `docs/instalacion.md` pasan a usar `main` en lugar de `develop`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
   - `develop` es la rama de trabajo diario.
 - Mensajes de commit en español, con un título corto y una lista de cambios.
 

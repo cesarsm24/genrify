@@ -32,3 +32,14 @@ def test_storage_can_be_moved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     assert paths.gtzan_dir() == tmp_path / "datos" / "gtzan" / "genres"
     assert paths.results_dir() == tmp_path / "resultados"
     assert paths.figures_dir() == tmp_path / "figuras"
+
+
+def test_downloads_follow_storage_or_their_own_variable(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Las descargas van a datos/descargas salvo que GENRIFY_DOWNLOADS indique otra carpeta."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    monkeypatch.delenv("GENRIFY_DOWNLOADS", raising=False)
+    assert paths.downloads_dir() == tmp_path / "datos" / "descargas"
+    monkeypatch.setenv("GENRIFY_DOWNLOADS", str(tmp_path / "local"))
+    assert paths.downloads_dir() == tmp_path / "local"

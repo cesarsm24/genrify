@@ -19,8 +19,10 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ## 2. Clonar e instalar
 
 ```bash
-git clone https://github.com/cesarsm24/genrify.git
+git clone --branch develop https://github.com/cesarsm24/genrify.git
 ```
+
+El trabajo está en la rama `develop`. `main` solo recibe la versión final.
 
 ```bash
 cd genrify
@@ -54,9 +56,13 @@ En Windows los DataLoaders usan procesos separados, por eso los scripts protegen
 
 ## Google Colab
 
-1. Subir los datos a la carpeta `genrify` de Google Drive.
-2. Abrir el notebook desde GitHub en Colab y elegir un entorno con GPU.
-3. Ejecutar la primera celda, que llama a `environment.setup()`. Esa función monta Drive e instala el paquete.
+No hace falta instalar nada ni subir datos a mano.
+
+1. Abrir el notebook en Colab desde su enlace, por ejemplo [`01_datos`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/01_datos.ipynb).
+2. Elegir un entorno con GPU en Entorno de ejecución, Cambiar tipo de entorno de ejecución.
+3. Ejecutar la primera celda. Clona el repositorio, instala el paquete, monta Google Drive y, la primera vez, descarga GTZAN y calcula los espectrogramas en `MyDrive/genrify`. El comprimido de 1,23 GB se descarga en el disco local de Colab y se borra al descomprimirlo, así que en Drive quedan unos 1,8 GB (audios y espectrogramas).
+
+Las siguientes sesiones reutilizan lo que ya está en Drive. Cómo pasar al repositorio los resultados entrenados en Colab se explica en `notebooks/README.md`.
 
 ## Datos
 
@@ -68,4 +74,10 @@ uv run poe download-data
 
 La tarea baja `genres.tar.gz` (1,23 GB) de la copia de GTZAN en Hugging Face (`marsyas/gtzan`), fijada a una revisión concreta, comprueba su SHA-256, lo descomprime en `datos/gtzan/genres/` y verifica cuántos fragmentos hay por género y cuáles no se pueden leer. Si los datos ya están, no descarga nada.
 
-En Colab, `GENRIFY_STORAGE` apunta a la carpeta `genrify` de Drive y la misma tarea deja allí los datos.
+Después se calculan los espectrogramas una sola vez, en unos 30 s:
+
+```bash
+uv run poe prepare-data
+```
+
+`GENRIFY_STORAGE` cambia la carpeta donde quedan datos, modelos, resultados y figuras. Sin ella es el propio repositorio. En Colab apunta a `MyDrive/genrify`.

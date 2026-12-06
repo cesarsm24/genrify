@@ -141,7 +141,7 @@ def prepare_gtzan(keep_archive: bool = False) -> VerificationReport:
     if target.exists() and verify(target).complete:
         logger.info("GTZAN ya está en %s", target)
     else:
-        archive = paths.data_dir() / "descargas" / "genres.tar.gz"
+        archive = paths.downloads_dir() / "genres.tar.gz"
         if not archive.exists():
             logger.info("Descargando GTZAN (%.2f GB) desde Hugging Face", ARCHIVE_SIZE / 1e9)
             download(ARCHIVE_URL, archive)
