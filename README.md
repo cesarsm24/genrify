@@ -124,7 +124,7 @@ genrify/
 ├── src/genrify/       código (datos, modelos, entrenamiento, explicabilidad)
 ├── tests/             pruebas automáticas con pytest
 ├── notebooks/         experimentos numerados
-├── configs/           un archivo por experimento
+├── configs/           un archivo por experimento y la división fija de GTZAN
 ├── resultados/        métricas en CSV
 ├── figuras/           gráficas para la memoria y la presentación
 ├── demo/              app de Gradio

@@ -35,15 +35,15 @@ Con una división aleatoria, fragmentos casi iguales o del mismo artista caen a 
 
 ## División usada
 
-Se usa una división filtrada y por artista, de modo que ningún fragmento repetido ni ningún artista aparece en dos particiones. Todos los trozos de un fragmento van a la misma partición.
+Se usa la división filtrada de Kereliuk, Sturm y Larsen (2015). Quita 70 fragmentos (réplicas exactas, réplicas de la misma grabación y fragmentos distorsionados) y reparte el resto de forma que ningún artista aparece en dos particiones. Todos los trozos de un fragmento van a la misma partición.
 
 | Partición | Fragmentos | Uso |
 |---|---|---|
-| Entrenamiento | Por verificar | Ajustar los pesos |
-| Validación | Por verificar | Elegir modelo e hiperparámetros |
-| Test | Por verificar | Una sola evaluación final |
+| Entrenamiento | 443 (442 legibles) | Ajustar los pesos |
+| Validación | 197 | Elegir modelo e hiperparámetros |
+| Test | 290 | Una sola evaluación final |
 
-La referencia exacta de la división filtrada y su número de fragmentos se comprueban antes de usarla. La división fija queda guardada en el repositorio.
+Las listas están en `configs/particiones/gtzan_filtrada/`, copiadas sin cambios del repositorio de los autores. `jazz.00054.wav` está en entrenamiento y no se puede leer. El código lo quita al leer la división (`CORRUPT_CLIPS` en `data/gtzan.py`), así que esa partición se queda con 442 fragmentos. Comprobado el 6 de diciembre de 2026.
 
 ## Preprocesado
 
@@ -58,6 +58,8 @@ La referencia exacta de la división filtrada y su número de fragmentos se comp
 - Pocos ejemplos por género, por lo que las diferencias pequeñas entre modelos pueden deberse al azar.
 
 ## Referencias
+
+- C. Kereliuk, B. L. Sturm y J. Larsen. *Deep learning and music adversaries*. IEEE Transactions on Multimedia, 17(11), 2059-2071, 2015. DOI 10.1109/TMM.2015.2478068.
 
 - G. Tzanetakis y P. Cook. *Musical genre classification of audio signals*. IEEE Transactions on Speech and Audio Processing, 2002.
 - B. L. Sturm. *The GTZAN dataset: its contents, its faults, their effects on evaluation, and the future use*. 2013. Lugar de publicación por verificar.

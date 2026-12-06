@@ -14,7 +14,7 @@ genrify/
 ├── environment.py       detecta local o Colab, prepara Colab y elige el dispositivo (CUDA, MPS o CPU)
 ├── data/
 │   ├── download.py      descarga reproducible de GTZAN y verificación de los archivos
-│   ├── gtzan.py         lista de fragmentos, géneros y división en particiones
+│   ├── gtzan.py         géneros, lectura de la división y etiqueta de cada fragmento
 │   ├── audio.py         carga, remuestreo y corte en trozos
 │   ├── spectrogram.py   cálculo del mel y normalización
 │   └── dataset.py       Dataset de PyTorch y DataLoaders
@@ -41,7 +41,7 @@ El mismo código funciona en los dos sitios sin cambios.
 |---|---|---|
 | Datos y modelos | `datos/` y `modelos/` del repositorio | Carpeta `genrify` de Google Drive, indicada con `GENRIFY_STORAGE` |
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
-| Preparación | `uv run poe install` | Primera celda del notebook con `environment.setup()`, que monta Drive e instala el paquete |
+| Preparación | `uv run poe install` | Primera celda del notebook: instala el paquete con pip y llama a `environment.setup()`, que monta Drive y fija `GENRIFY_STORAGE` |
 
 `paths.py` y `environment.py` deciden todo esto solos. Ninguna otra parte del código sabe dónde se ejecuta.
 
@@ -68,8 +68,8 @@ Cada entrenamiento añade una fila a `resultados/resumen.csv` con el config usad
 
 Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/`.
 
-1. Base: `config`, `seeds` y `environment`. `figures`, `tables`, `paths` y `data/download` ya existen.
-2. Datos: `data/`, junto con el notebook 01.
+1. Base: `config`, `seeds`, `environment`, `paths`, `figures` y `tables`. Hechos.
+2. Datos: `data/download` y `data/gtzan` hechos. Faltan `data/audio`, `data/spectrogram` y `data/dataset`, junto con el notebook 01.
 3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`.
 4. E2 y E3: `models/resnet` y `models/cnn14`.
 5. E5: `augmentation`.

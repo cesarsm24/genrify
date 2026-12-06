@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS_DIR = ROOT / "configs"
+SPLITS_DIR = CONFIGS_DIR / "particiones"
 RESULTS_DIR = ROOT / "resultados"
 FIGURES_DIR = ROOT / "figuras"
 

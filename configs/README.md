@@ -30,3 +30,17 @@ base: base.yaml
 experiment: e1
 model: simple_cnn
 ```
+
+## particiones/
+
+Divisiones fijas de GTZAN en entrenamiento, validación y test. Se usa la filtrada de Kereliuk, Sturm y Larsen (2015), descrita en [`particiones/README.md`](particiones/README.md).
+
+## Carga
+
+```python
+from genrify.config import load_config
+
+config = load_config("base.yaml")
+```
+
+`load_config` busca el archivo tal cual o dentro de `configs/`, aplica la herencia y añade la clave `name` con el nombre del archivo.

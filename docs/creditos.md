@@ -7,7 +7,7 @@ El código de este repositorio se publica con licencia MIT (ver [`LICENSE`](../L
 | Recurso | Autoría | Licencia | Estado |
 |---|---|---|---|
 | GTZAN | G. Tzanetakis y P. Cook (2002). Copia descargada de Hugging Face, repositorio `marsyas/gtzan` | Sin licencia explícita en ninguna de las copias revisadas (Hugging Face y Kaggle). Uso académico habitual | Comprobado que no se indica licencia |
-| División filtrada de GTZAN | B. L. Sturm (2013) y trabajos posteriores | Por verificar | Por verificar antes de usarla |
+| División filtrada de GTZAN | C. Kereliuk, B. L. Sturm y J. Larsen (2015). Listas del repositorio `coreyker/dnn-mgr`, commit `bdad579` | El repositorio no indica licencia. Se copian solo las listas de nombres de archivo, citando la fuente | Comprobado en el artículo y en el repositorio |
 
 ## Modelos preentrenados
 
