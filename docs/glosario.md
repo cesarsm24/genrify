@@ -1,0 +1,23 @@
+# Glosario
+
+| Término | Significado en este proyecto |
+|---|---|
+| Espectrograma mel | Imagen del sonido con el tiempo en horizontal y la frecuencia en vertical, en una escala parecida a la del oído |
+| Trozo | Fragmento de pocos segundos de una canción. La red clasifica trozos y la canción se decide con la media |
+| CNN | Red neuronal convolucional, que aprende filtros sobre imágenes |
+| Transfer learning | Partir de una red ya entrenada en otro problema en lugar de empezar de cero |
+| Congelar | Entrenar solo la última capa y dejar fijo el resto de la red |
+| Ajuste fino | Reentrenar también las capas de la red preentrenada, con una tasa de aprendizaje pequeña |
+| ResNet-18 | Red convolucional con conexiones residuales, preentrenada con fotos de ImageNet |
+| CNN14 | Red convolucional de PANNs, preentrenada con sonidos de AudioSet |
+| Data augmentation | Crear variantes de los datos de entrenamiento para que la red generalice mejor |
+| SpecAugment | Aumentado que tapa franjas de tiempo y de frecuencia del espectrograma |
+| Mixup | Aumentado que mezcla dos ejemplos y sus etiquetas |
+| Parada temprana | Detener el entrenamiento cuando la validación deja de mejorar |
+| Label smoothing | Suavizar las etiquetas para que la red no se confíe en exceso |
+| Matriz de confusión | Tabla que cruza el género real con el predicho |
+| F1 macro | Media del F1 de cada género, sin ponderar por su tamaño |
+| Grad-CAM | Mapa de calor que señala qué zonas del espectrograma pesan en la decisión |
+| SHAP | Método que reparte la decisión entre las partes de la entrada |
+| Ensemble | Combinar las predicciones de varias redes |
+| División filtrada | Reparto de GTZAN que evita repetir fragmentos o artistas entre particiones |

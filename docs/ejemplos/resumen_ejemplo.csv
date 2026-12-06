@@ -1,0 +1,5 @@
+experiment,model,variant,split,accuracy,f1_macro,epochs,seed,config,commit
+e1,simple_cnn,from_scratch,validation,0.6125,0.6043,38,42,configs/e1_simple_cnn.yaml,a1b2c3d
+e2,resnet18,frozen,validation,0.7000,0.6912,20,42,configs/e2_resnet_frozen.yaml,a1b2c3d
+e2,resnet18,fine_tuned,validation,0.7875,0.7801,24,42,configs/e2_resnet_fine_tuned.yaml,e4f5a6b
+e3,cnn14,fine_tuned,validation,0.8500,0.8462,18,42,configs/e3_cnn14.yaml,e4f5a6b

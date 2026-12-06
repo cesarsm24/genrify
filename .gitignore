@@ -42,3 +42,6 @@ memoria/**/*.blg
 
 # Herramientas locales
 .claude/
+
+# Compilación de los ejemplos
+docs/ejemplos/out/

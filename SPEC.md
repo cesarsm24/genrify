@@ -1,4 +1,4 @@
-# SPEC — Genrify
+# SPEC de Genrify
 
 Qué hay que construir y cuándo está terminada cada pieza. Si cambia algo de este documento, el cambio se anota en el `CHANGELOG.md`.
 
@@ -39,11 +39,12 @@ Clasificar el género musical de una canción con redes convolucionales sobre es
 |---|---|
 | RNF1 | Los resultados se repiten con la misma semilla |
 | RNF2 | Cada experimento se lanza desde un archivo de `configs/` sin tocar el código |
-| RNF3 | El entrenamiento cabe en una sesión de Google Colab con GPU |
+| RNF3 | El mismo código funciona sin cambios en macOS, Linux, Windows y Google Colab, y el entrenamiento cabe en una sesión de Colab |
 | RNF4 | La inferencia de una canción de 30 s tarda menos de 10 s en el Mac |
 | RNF5 | La demo funciona sin conexión con los ejemplos incluidos |
 | RNF6 | Datos, espectrogramas y pesos quedan fuera de git |
-| RNF7 | El código pasa ruff (estilo y errores) y los tests de pytest en GitHub Actions |
+| RNF7 | El código pasa ruff (estilo y errores) y los tests de pytest en GitHub Actions, en Ubuntu, macOS y Windows |
+| RNF8 | Figuras, tablas, memoria, diapositivas y demo siguen la identidad visual de `docs/identidad_visual.md` |
 
 ## 5. Datos
 

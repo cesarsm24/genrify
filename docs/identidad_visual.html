@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identidad visual de Genrify</title>
+<link rel="icon" href="logo/genrify_icono.svg">
+<style>
+  :root {
+    --tinta: #16182d;
+    --texto: #1f2328;
+    --texto-2: #57606a;
+    --rejilla: #d0d7de;
+    --fondo-2: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body {
+    margin: 0;
+    font-family: Inter, "DejaVu Sans", system-ui, sans-serif;
+    color: var(--texto);
+    background: #fff;
+    line-height: 1.55;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 56px 28px 96px; }
+  .texto { max-width: 68ch; }
+  h1 { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 12px; color: var(--tinta); }
+  h2 { font-size: 1.45rem; letter-spacing: -0.015em; margin: 72px 0 12px; color: var(--tinta); }
+  h3 { font-size: 1.05rem; margin: 32px 0 8px; }
+  p { margin: 0 0 14px; }
+  .secundario { color: var(--texto-2); }
+  code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 0.88em; }
+  a { color: #1757ac; }
+  a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+  /* Banda de géneros: la paleta dibujada como columnas de un espectrograma */
+  .banda {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px;
+    align-items: end; height: 260px; margin: 40px 0 0;
+  }
+  .banda div { border-radius: 10px 10px 4px 4px; }
+  .banda-nombres {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px;
+    margin: 10px 0 0; font-size: 0.82rem; color: var(--texto-2);
+  }
+  .banda-nombres span { text-align: center; }
+  @media (max-width: 640px) {
+    .banda { height: 180px; gap: 5px; }
+    .banda-nombres { gap: 5px; font-size: 0.62rem; }
+    h1 { font-size: 2rem; }
+  }
+
+  .logos { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; margin: 24px 0 8px; }
+  .logos figure { margin: 0; }
+  .logos figcaption { font-size: 0.85rem; color: var(--texto-2); margin-top: 8px; }
+  .logos .claro { padding: 18px 22px; border: 1px solid var(--rejilla); border-radius: 12px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 8px 0 0; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rejilla); vertical-align: middle; }
+  th { font-weight: 600; color: var(--texto-2); font-size: 0.85rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pastilla { display: inline-block; width: 28px; height: 18px; border-radius: 4px; vertical-align: middle; }
+
+  .rampa { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+  .rampa div { flex: 1; }
+  .extremos { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--texto-2); margin-top: 4px; }
+
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 760px) { .dos { grid-template-columns: 1fr; } }
+
+  .muestra-tipo { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
+
+  ul.reglas { padding-left: 1.1em; margin: 8px 0 0; max-width: 72ch; }
+  ul.reglas li { margin: 6px 0; }
+
+  pre {
+    margin: 0; padding: 16px; border-radius: 8px; background: var(--fondo-2);
+    font-size: 0.8rem; line-height: 1.5; overflow-x: auto;
+  }
+
+  /* Tabla con el aspecto de la memoria: cabecera en tinta y bordes finos */
+  table.memoria { border: 1px solid #8c959f; font-family: "Times New Roman", Times, serif; font-size: 1rem; }
+  table.memoria th { background: var(--tinta); color: #fff; text-align: center; font-size: 1rem; border: 1px solid #8c959f; }
+  table.memoria td { border: 1px solid #8c959f; padding: 6px 12px; }
+  table.memoria td.num { text-align: center; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <img src="logo/genrify_horizontal_claro.svg" alt="Genrify" height="64">
+  <div class="banda" aria-hidden="true">
+    <div style="background:#257de0;height:52%"></div>
+    <div style="background:#ee7fac;height:72%"></div>
+    <div style="background:#ad1457;height:40%"></div>
+    <div style="background:#00b894;height:80%"></div>
+    <div style="background:#6a4ce2;height:63%"></div>
+    <div style="background:#f47230;height:100%"></div>
+    <div style="background:#a35b1a;height:64%"></div>
+    <div style="background:#f2a600;height:83%"></div>
+    <div style="background:#008a17;height:42%"></div>
+    <div style="background:#ec4647;height:59%"></div>
+  </div>
+  <div class="banda-nombres">
+    <span>Blues</span><span>Clásica</span><span>Country</span><span>Disco</span><span>Hip-hop</span>
+    <span>Jazz</span><span>Metal</span><span>Pop</span><span>Reggae</span><span>Rock</span>
+  </div>
+  <h1 style="margin-top:48px">Identidad visual</h1>
+  <p class="texto secundario">Colores, logo, tipografía y formato para las figuras, la memoria, las diapositivas, la demo y los resultados del proyecto. Los valores viven en <code>src/genrify/figures.py</code> y en <code>memoria/estilo.tex</code>.</p>
+</header>
+
+<section>
+  <h2>Logo</h2>
+  <p class="texto">Diez barras, una por género y con su color, que recuerdan a las columnas de un espectrograma. La versión cuadrada con el nombre debajo es la principal. Las demás sirven para cabeceras, el README y el favicon. Los archivos están en <code>docs/logo/</code> en SVG, PDF y PNG, y se generan con <code>make_logos.py</code>.</p>
+  <div class="logos">
+    <figure><img src="logo/genrify_principal.svg" alt="Logo principal de Genrify" width="180"><figcaption>Principal, para la portada y la demo</figcaption></figure>
+    <figure><img src="logo/genrify_icono.svg" alt="Icono de Genrify" width="96"><figcaption>Icono</figcaption></figure>
+    <figure><img src="logo/genrify_horizontal.svg" alt="Logo horizontal de Genrify" width="300"><figcaption>Horizontal, para cabeceras</figcaption></figure>
+    <figure class="claro"><img src="logo/genrify_horizontal_claro.svg" alt="Logo horizontal de Genrify sobre fondo claro" width="260"><figcaption>Horizontal sobre blanco, para el README</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Colores de los géneros</h2>
+  <p class="texto">Cada género tiene un color fijo en todo el proyecto, y el color sigue al género aunque cambie su posición en el gráfico. Este orden alfabético es el que pasa la comprobación de daltonismo entre colores vecinos, así que no se reordena. Clásica, disco, jazz y pop tienen poco contraste sobre blanco, por eso el nombre del género aparece siempre escrito junto al color.</p>
+  <table>
+    <thead><tr><th></th><th>Género</th><th>Clave en el código</th><th>Hex</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pastilla" style="background:#257de0"></span></td><td>Blues</td><td><code>blues</code></td><td><code>#257de0</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#ee7fac"></span></td><td>Clásica</td><td><code>classical</code></td><td><code>#ee7fac</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#ad1457"></span></td><td>Country</td><td><code>country</code></td><td><code>#ad1457</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#00b894"></span></td><td>Disco</td><td><code>disco</code></td><td><code>#00b894</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#6a4ce2"></span></td><td>Hip-hop</td><td><code>hiphop</code></td><td><code>#6a4ce2</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#f47230"></span></td><td>Jazz</td><td><code>jazz</code></td><td><code>#f47230</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#a35b1a"></span></td><td>Metal</td><td><code>metal</code></td><td><code>#a35b1a</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#f2a600"></span></td><td>Pop</td><td><code>pop</code></td><td><code>#f2a600</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#008a17"></span></td><td>Reggae</td><td><code>reggae</code></td><td><code>#008a17</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#ec4647"></span></td><td>Rock</td><td><code>rock</code></td><td><code>#ec4647</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Marca, texto y modelos</h2>
+  <p class="texto">La tinta es el color de la marca, el fondo del logo y la cabecera de las tablas de la memoria. Los modelos se distinguen con tinta y grises para no competir con los géneros.</p>
+  <table>
+    <thead><tr><th></th><th>Uso</th><th>Hex</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pastilla" style="background:#16182d"></span></td><td>Tinta. Marca, títulos, cabeceras de tabla y CNN14</td><td><code>#16182d</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#1f2328"></span></td><td>Texto y valores</td><td><code>#1f2328</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#57606a"></span></td><td>Texto secundario, ejes y ResNet-18</td><td><code>#57606a</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#8c959f"></span></td><td>CNN propia</td><td><code>#8c959f</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#d0d7de"></span></td><td>Rejilla y bordes</td><td><code>#d0d7de</code></td></tr>
+      <tr><td><span class="pastilla" style="background:#f6f8fa;border:1px solid #d0d7de"></span></td><td>Fondo de bloques de código</td><td><code>#f6f8fa</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Mapas de calor</h2>
+  <div class="dos">
+    <div>
+      <h3>Matriz de confusión y magnitudes</h3>
+      <p class="secundario">Un solo tono de azul. Más oscuro significa más valor.</p>
+      <div class="rampa"><div style="background:#cce3fd"></div><div style="background:#9dc8f7"></div><div style="background:#6aabf1"></div><div style="background:#338ced"></div><div style="background:#2370cd"></div><div style="background:#1757ac"></div><div style="background:#0e3d7e"></div></div>
+      <div class="extremos"><span>poco</span><span>mucho</span></div>
+    </div>
+    <div>
+      <h3>Grad-CAM</h3>
+      <p class="secundario">Espectrograma en grises con <code>inferno</code> encima y algo de transparencia.</p>
+      <div class="rampa"><div style="background:#000004"></div><div style="background:#420a68"></div><div style="background:#932667"></div><div style="background:#dd513a"></div><div style="background:#fca50a"></div><div style="background:#fcffa4"></div></div>
+      <div class="extremos"><span>poca atención</span><span>mucha atención</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Tipografía</h2>
+  <div class="dos">
+    <div>
+      <p class="muestra-tipo" style="font-family:Inter,system-ui,sans-serif">Inter</p>
+      <p class="secundario">Diapositivas, README y demo. Licencia SIL Open Font License.</p>
+    </div>
+    <div>
+      <p class="muestra-tipo" style="font-family:'DejaVu Sans',sans-serif">DejaVu Sans</p>
+      <p class="secundario">Figuras de matplotlib. Viene con matplotlib, así que las figuras salen iguales en macOS, Linux, Windows y Colab.</p>
+    </div>
+  </div>
+  <p class="texto secundario" style="margin-top:12px">La memoria mantiene Times New Roman, como el resto de memorias de la asignatura.</p>
+</section>
+
+<section>
+  <h2>Figuras</h2>
+  <ul class="reglas">
+    <li>Se generan siempre por código, llamando antes a <code>figures.apply_style()</code>, y se guardan en <code>figuras/</code> en PDF para la memoria y en PNG a 200 ppp para las diapositivas.</li>
+    <li>La misma figura sirve para la memoria y las diapositivas, con letra de 12 pt o más.</li>
+    <li>Fondo blanco, rejilla suave y sin marco superior ni derecho.</li>
+    <li>Cada género con su color y su nombre escrito.</li>
+    <li>Nada de arcoíris, dos ejes Y, 3D ni sombras. Solo se etiquetan los valores que importan.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Tablas y CSV</h2>
+  <p class="texto">Los CSV guardan las métricas entre 0 y 1 con cuatro decimales. Las tablas se generan desde ellos con <code>genrify.tables</code>, en porcentaje con un decimal, coma decimal y el mejor valor de cada columna en negrita.</p>
+  <div class="dos">
+    <div>
+      <h3>resultados/resumen.csv</h3>
+<pre>experiment,model,variant,split,accuracy,f1_macro,epochs,seed,config,commit
+e1,simple_cnn,from_scratch,validation,0.6125,0.6043,38,42,configs/e1_simple_cnn.yaml,a1b2c3d
+e2,resnet18,frozen,validation,0.7000,0.6912,20,42,configs/e2_resnet_frozen.yaml,a1b2c3d
+e2,resnet18,fine_tuned,validation,0.7875,0.7801,24,42,configs/e2_resnet_fine_tuned.yaml,e4f5a6b
+e3,cnn14,fine_tuned,validation,0.8500,0.8462,18,42,configs/e3_cnn14.yaml,e4f5a6b</pre>
+      <p class="secundario" style="margin-top:8px">Separador coma, punto decimal, UTF-8 y columnas en inglés y en minúsculas. Datos de ejemplo.</p>
+    </div>
+    <div>
+      <h3>La misma tabla en la memoria</h3>
+      <table class="memoria">
+        <thead><tr><th>Modelo</th><th>Variante</th><th>Precisión</th><th>F1 macro</th></tr></thead>
+        <tbody>
+          <tr><td>CNN propia</td><td>Desde cero</td><td class="num">61,3 %</td><td class="num">60,4 %</td></tr>
+          <tr><td>ResNet-18</td><td>Congelada</td><td class="num">70,0 %</td><td class="num">69,1 %</td></tr>
+          <tr><td>ResNet-18</td><td>Ajuste fino</td><td class="num">78,8 %</td><td class="num">78,0 %</td></tr>
+          <tr><td>CNN14</td><td>Ajuste fino</td><td class="num"><b>85,0 %</b></td><td class="num"><b>84,6 %</b></td></tr>
+        </tbody>
+      </table>
+      <p class="secundario" style="margin-top:8px">Un ejemplo completo está en <a href="ejemplos/memoria_ejemplo.pdf">ejemplos/memoria_ejemplo.pdf</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -7,11 +7,27 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Identidad visual: logo en cuatro versiones (`docs/logo/`), un color fijo por género validado para daltonismo, tinta de marca, escalas para mapas de calor y tipografía. Documentada en `docs/identidad_visual.md` y `docs/identidad_visual.html`.
+- `src/genrify/figures.py` con el estilo común de matplotlib y `src/genrify/tables.py` para generar tablas Markdown y LaTeX desde los CSV, con sus tests.
+- Plantilla de la memoria en `memoria/estilo.tex`, a partir de la de la Práctica 1, con los colores del proyecto, el logotipo actual de la UEx y metadatos del PDF completos.
+- Ejemplo de memoria, figuras, tablas y CSV con datos inventados en `docs/ejemplos/`.
+- Cabecera común en cada archivo `.py` (proyecto, asignatura, autor, curso y licencia) y regla de nombres de archivo en minúsculas con guion bajo, comprobadas por tests.
+- Documentación de instalación en macOS, Linux, Windows y Colab, de uso, glosario y créditos en `docs/`.
+- Ficha de datos de GTZAN y ficha del modelo en `docs/`.
+- Columnas `config` y `commit` en `resultados/resumen.csv`, para saber de dónde sale cada cifra.
+- Licencia MIT.
+- Tareas de poethepoet (`install`, `lint`, `format`, `test` y `check`), iguales en los tres sistemas.
+- PyTorch con CUDA en Windows desde el índice oficial de PyTorch. En macOS y Linux se usa la versión de PyPI.
+- `.gitattributes` para mantener finales de línea LF también en Windows.
+- Tests de la CI en Ubuntu, macOS y Windows.
+- Hooks de pre-commit con ruff, bloqueo de archivos grandes y de commits directos a `main`.
+- `.python-version` (Python 3.12) y `.editorconfig`.
+- Estructura del código documentada en `src/genrify/README.md`, preparada para funcionar igual en local y en Colab.
 - Lint y formato con ruff, configurados en `pyproject.toml`.
 - Tests con pytest en `tests/`, con una primera prueba del paquete.
 - Integración continua con GitHub Actions, que pasa ruff y pytest en cada push a `main` y `develop`.
-- `CLAUDE.md` con las normas de trabajo del repositorio.
-- `SPEC.md` con los requisitos, los experimentos E1–E8 y sus criterios de terminado.
+- `AGENTS.md` con las normas de trabajo para cualquier agente de IA. `CLAUDE.md` lo importa.
+- `SPEC.md` con los requisitos, los experimentos E1 a E8 y sus criterios de terminado.
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Decisiones
@@ -19,6 +35,12 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Comparación de una CNN propia, ResNet-18 (ImageNet) y CNN14 (AudioSet).
 - Ramas `main` (estable) y `develop` (trabajo diario). No se hace merge a `main` hasta el final.
 - El ensemble del Tema 5 (E8) pasa a ser opcional y solo se hace si da tiempo.
+- Se entrena primero en el Mac y Colab se reserva para lo que vaya lento. El código funciona igual en los dos.
+- En el código, nada de segunda persona del singular, emoticonos ni mensajes llamativos.
+- poethepoet en lugar de un Makefile, para que los mismos comandos funcionen en Windows.
+- Código en inglés (módulos, funciones, variables, columnas de los CSV y comandos) y comentarios, docstrings y documentación en español.
+- El logo parte de una propuesta generada con ChatGPT y se redibuja en vectorial con los colores exactos de la paleta.
+- Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
 ## [0.1.0] - 2026-12-06
 

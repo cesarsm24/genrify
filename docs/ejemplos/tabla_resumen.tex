@@ -1,0 +1,13 @@
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|P{3.2cm}|P{3.2cm}|C{2.6cm}|C{2.6cm}|}
+    \hline
+    \cabi{3.2cm}{Modelo} & \cab{3.2cm}{Variante} & \cab{2.6cm}{Precisión} & \cab{2.6cm}{F1 macro} \\ \hline
+    CNN propia & Desde cero & 61,3 \% & 60,4 \% \\ \hline
+    ResNet-18 & Congelada & 70,0 \% & 69,1 \% \\ \hline
+    ResNet-18 & Ajuste fino & 78,8 \% & 78,0 \% \\ \hline
+    CNN14 & Ajuste fino & \textbf{85,0 \%} & \textbf{84,6 \%} \\ \hline
+  \end{tabular}
+  \caption{Resultados en validación de cada modelo (datos de ejemplo).}
+  \label{tab:resumen}
+\end{table}

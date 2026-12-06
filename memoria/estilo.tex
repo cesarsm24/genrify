@@ -1,0 +1,332 @@
+% ════════════════════════════════════════════════════════════════════════════
+%  ESTILO DE LA MEMORIA DE GENRIFY (aspecto tipo Word, Times New Roman)
+%  Parte del estilo de las memorias de prácticas de la asignatura, con la
+%  identidad visual del proyecto (docs/identidad_visual.md).
+%  Se carga desde main.tex con \input{estilo}.
+% ════════════════════════════════════════════════════════════════════════════
+
+% ─── Paquetes ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-noquoting, es-nodecimaldot, es-tabla]{babel}
+\usepackage{newtxtext, newtxmath}      % Times New Roman
+\usepackage[scaled=0.85]{beramono}     % monoespaciada legible para el código
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{picture}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage[none]{hyphenat}
+\usepackage{microtype}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{csquotes}
+\usepackage{listings}
+\usepackage{upquote}                   % comillas rectas al copiar el código
+\usepackage[titles]{tocloft}           % los índices usan el mismo título que \section*
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{positioning, arrows.meta}   % esquemas (p. ej. el del pipeline)
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}                  % marcadores del PDF (panel de navegación)
+
+% Texto copiable desde el PDF: caracteres Unicode correctos y espacios reales
+% (así al copiar el código se conserva la indentación de Python).
+\input{glyphtounicode}
+\pdfgentounicode=1
+% Cada espacio del código se escribe como un glifo de espacio real, de modo
+% que al copiar desde el PDF se conserva la indentación de Python.
+\makeatletter
+\ifdefined\pdffakespace
+  \def\lst@visiblespace{\pdffakespace\hphantom{x}}
+\else
+  \def\lst@visiblespace{\hphantom{x}}
+\fi
+\makeatother
+
+\sisetup{output-decimal-marker={,}, group-separator={.}, group-minimum-digits=4}
+
+% Evita cortes silábicos con guion al final de línea.
+\sloppy
+\emergencystretch=3em
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% Columnas de tabla (contenido alineado arriba):
+%   P{ancho} -> texto alineado a la izquierda (identificadores)
+%   J{ancho} -> texto justificado (contenido)
+%   C{ancho} -> texto centrado (cifras cortas)
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{J}[1]{p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+% Celdas de la fila de títulos, centradas en horizontal y vertical:
+%   \cabi{ancho}{texto} -> primera columna (con borde izquierdo)
+%   \cab{ancho}{texto}  -> resto de columnas
+\newcommand{\cabi}[2]{\multicolumn{1}{|>{\centering\arraybackslash}m{#1}|}{\cellcolor{titulo}\color{white}\textbf{#2}}}
+\newcommand{\cab}[2]{\multicolumn{1}{>{\centering\arraybackslash}m{#1}|}{\cellcolor{titulo}\color{white}\textbf{#2}}}
+
+% Rutas de imágenes: logos + figuras generadas por el código.
+\graphicspath{{imagenes/}{../figuras/}}
+
+% ─── Página y párrafo (valores por defecto de Word en España) ───────────────
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm, headheight=20mm, headsep=5mm}
+\setstretch{1.15}                 % interlineado 1,15
+\setlength{\parindent}{1.25cm}    % sangría de primera línea, como en el guion
+\setlength{\parskip}{8pt}         % espacio después de párrafo
+
+% ─── Colores (identidad visual de Genrify) ─────────────────────────────────
+\definecolor{cabecera}{HTML}{000000}
+\definecolor{gris}{HTML}{57606A}
+\definecolor{fondo}{HTML}{F6F8FA}
+\definecolor{borde}{HTML}{D0D7DE}
+\definecolor{enlace}{HTML}{1757AC}
+\definecolor{tinta}{HTML}{16182D}      % color de marca
+\definecolor{titulo}{HTML}{16182D}     % títulos y cabeceras de tabla, en tinta
+\definecolor{subtitulo}{HTML}{3A3F66}  % subtítulos, tinta aclarada
+% Resaltado de código (paleta sobria, legible también en impresión)
+\definecolor{codfondo}{HTML}{F6F8FA}
+\definecolor{codborde}{HTML}{D0D7DE}
+\definecolor{codclave}{HTML}{16182D}
+\definecolor{codcadena}{HTML}{A31515}
+\definecolor{codcomentario}{HTML}{5F7F5F}
+\definecolor{codnumero}{HTML}{9A9A9A}
+% Un color fijo por género, igual que en src/genrify/figures.py
+\definecolor{blues}{HTML}{257DE0}
+\definecolor{classical}{HTML}{EE7FAC}
+\definecolor{country}{HTML}{AD1457}
+\definecolor{disco}{HTML}{00B894}
+\definecolor{hiphop}{HTML}{6A4CE2}
+\definecolor{jazz}{HTML}{F47230}
+\definecolor{metal}{HTML}{A35B1A}
+\definecolor{pop}{HTML}{F2A600}
+\definecolor{reggae}{HTML}{008A17}
+\definecolor{rock}{HTML}{EC4647}
+% Género con su cuadradito de color: \genero{blues}{Blues}
+\newcommand{\genero}[2]{\textcolor{#1}{\rule{0.7em}{0.7em}}\,#2}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=enlace, citecolor=enlace}
+
+% ─── Cabecera y pie ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \titulocorto}
+\fancyhead[R]{%
+  \small \alumno%
+  \begin{picture}(0,0)
+    \put(0,12){%
+      \raisebox{-0.3\height}{\includegraphics[height=1.5cm]{uex_sello.pdf}}%
+    }
+  \end{picture}%
+}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\small Página \thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ─── Títulos ────────────────────────────────────────────────────────────────
+\titleformat{\section}{\fontsize{14}{17}\selectfont\bfseries\raggedright\color{titulo}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{12}{15}\selectfont\bfseries\raggedright\color{subtitulo}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape\color{subtitulo}}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{36pt}{14pt}
+\titlespacing*{\subsection}{0pt}{18pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{14pt}{6pt}
+
+% Cada sección principal empieza en página nueva (aspecto de capítulo).
+% \sinsalto justo antes de una \section la deja seguida de la anterior.
+% \sinsaltos y \consaltos desactivan y reactivan el salto para todo un bloque.
+\newif\ifsaltoseccion \saltosecciontrue
+\newif\ifsaltosactivos \saltosactivostrue
+\newcommand{\sinsalto}{\global\saltoseccionfalse}
+\newcommand{\sinsaltos}{\global\saltosactivosfalse}
+\newcommand{\consaltos}{\global\saltosactivostrue}
+\pretocmd{\section}{\ifsaltosactivos\ifsaltoseccion\clearpage\fi\fi\global\saltosecciontrue}{}{}
+
+% ─── Índices ────────────────────────────────────────────────────────────────
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftbeforesecskip}{4pt}
+\addto\captionsspanish{%
+  \renewcommand{\contentsname}{Índice}%
+  \renewcommand{\listfigurename}{Índice de figuras}%
+  \renewcommand{\listtablename}{Índice de tablas}%
+  \renewcommand{\lstlistingname}{Código}%
+  \renewcommand{\lstlistlistingname}{Índice de fragmentos de código}%
+}
+
+\setlist{itemsep=2pt, topsep=2pt}
+\captionsetup{font=small, labelfont={bf,color=titulo}, labelsep=period}
+\captionsetup[lstlisting]{font=small, labelfont={bf,color=titulo}, labelsep=period, skip=4pt}
+
+% Numeración por sección: Figura 3.1, Tabla 3.1, Código 3.1
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{equation}{section}
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+
+% ════════════════════════════════════════════════════════════════════════════
+%  CÓDIGO FUENTE Y SALIDAS (siempre en modo texto, nunca como captura)
+% ════════════════════════════════════════════════════════════════════════════
+
+% Caracteres especiales dentro de los listados
+\lstset{
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+           {Ú}{{\'U}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+           {¿}{{?`}}1 {¡}{{!`}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+           {²}{{\textsuperscript{2}}}1 {€}{{EUR}}3 {·}{{\textperiodcentered}}1
+           {→}{{$\rightarrow$}}2 {≈}{{$\approx$}}1 {—}{{\textemdash}}1 {–}{{\textendash}}1
+           {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+}
+
+% Estilo para código Python
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize\linespread{1.05}\selectfont,
+  backgroundcolor=\color{codfondo},
+  frame=single, framerule=0.4pt, rulecolor=\color{codborde},
+  framexleftmargin=0.5em, xleftmargin=0.5em, framexrightmargin=0.5em,
+  numbers=none,
+  breaklines=true, breakatwhitespace=true,
+  showspaces=true, showstringspaces=false, tabsize=4, columns=fullflexible,
+  keepspaces=true, upquote=true,
+  keywordstyle=\color{codclave}\bfseries,
+  stringstyle=\color{codcadena},
+  commentstyle=\color{codcomentario}\itshape,
+  morekeywords={True, False, None, as, with, lambda, self},
+  emph={pd, np, plt, sns, df, X_train, X_test, y_train, y_test},
+  emphstyle=\color{subtitulo},
+  aboveskip=10pt, belowskip=6pt,
+}
+
+% Estilo para salidas de consola / celdas de Jupyter
+\lstdefinestyle{salida}{
+  basicstyle=\ttfamily\footnotesize\linespread{1.0}\selectfont,
+  backgroundcolor=\color{white},
+  frame=leftline, framerule=2pt, rulecolor=\color{borde},
+  xleftmargin=0.5em, framexleftmargin=0.5em,
+  numbers=none, breaklines=true, columns=fixed, keepspaces=true,
+  showspaces=true, showstringspaces=false, aboveskip=2pt, belowskip=12pt,
+}
+
+% Entornos de uso:
+%   \begin{codigo}[caption={Carga del dataset}, label={cod:carga}]
+%     ...código Python...
+%   \end{codigo}
+%   \begin{salida}
+%     ...salida tal cual la imprime Python/Jupyter...
+%   \end{salida}
+%   \codigofichero[caption={...}]{codigo/practica1.py}   % fichero completo
+\lstnewenvironment{codigo}[1][]{\lstset{style=python, #1}}{}
+\lstnewenvironment{salida}[1][]{%
+  \lstset{style=salida, #1}%
+  \vspace{-4pt}\noindent{\scriptsize\sffamily\bfseries\color{gris}\hspace*{0.5em}SALIDA}%
+}{}
+\newcommand{\codigofichero}[2][]{\lstinputlisting[style=python, #1]{#2}}
+% Código en línea dentro del texto: \py{df.isnull().sum()}
+\newcommand{\py}[1]{\lstinline[style=python, basicstyle=\ttfamily\small, backgroundcolor={}]{#1}}
+
+% ════════════════════════════════════════════════════════════════════════════
+%  CAJAS DE TEXTO
+% ════════════════════════════════════════════════════════════════════════════
+
+% Enunciado literal (recuadro simple)
+\newtcolorbox{enunciado}[1][Enunciado]{
+  enhanced, breakable, sharp corners, colback=fondo, colframe=borde,
+  after skip=22pt,
+  boxrule=0.5pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title={\bfseries #1}, coltitle=black, colbacktitle=fondo,
+  attach title to upper={\par}, fontupper=\itshape
+}
+
+% Nota: párrafo con borde izquierdo gris
+\newtcolorbox{nota}[1][Nota]{
+  enhanced, breakable, sharp corners, before skip=20pt, after skip=20pt, colback=white, colframe=borde,
+  boxrule=0pt, leftrule=2pt, left=8pt, right=8pt, top=2pt, bottom=2pt,
+  title={\bfseries #1:}, coltitle=black, colbacktitle=white,
+  attach title to upper={\ }
+}
+
+% Idea clave / decisión de diseño (borde azul)
+\newtcolorbox{clave}[1][Idea clave]{
+  enhanced, breakable, sharp corners, before skip=20pt, after skip=20pt, colback=subtitulo!4, colframe=subtitulo,
+  boxrule=0pt, leftrule=2.5pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  title={\bfseries\color{subtitulo}#1:}, coltitle=black, colbacktitle=white,
+  attach title to upper={\ }
+}
+
+% Aviso de data leakage u otro riesgo metodológico (borde rojo oscuro)
+\newtcolorbox{aviso}[1][Atención]{
+  enhanced, breakable, sharp corners, before skip=20pt, after skip=20pt, colback=codcadena!4, colframe=codcadena,
+  boxrule=0pt, leftrule=2.5pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  title={\bfseries\color{codcadena}#1:}, coltitle=black, colbacktitle=white,
+  attach title to upper={\ }
+}
+
+% Conclusión: subtítulo sin numerar
+\newenvironment{conclusion}[1][Conclusión]{%
+  \subsection*{#1}%
+}{\par}
+
+% Cita textual
+\newcommand{\cita}[2]{%
+  \begin{quote}\itshape «#1»\par\upshape\hfill— #2\end{quote}%
+}
+
+% Marca de hueco pendiente de rellenar
+\newcommand{\pendiente}[1][Por completar]{\textcolor{gris}{\itshape [#1]}}
+
+% ─── Bibliografía ───────────────────────────────────────────────────────────
+\newlist{fuentes}{enumerate}{1}
+\setlist[fuentes]{label={[\arabic*]}, ref={\arabic*}, widest=99, leftmargin=*, itemsep=4pt, resume}
+\urlstyle{same}
+% Cita a una fuente: \fuente{bib:pandas} → [1]
+% Referencias cruzadas en las que toda la expresión es un enlace:
+% \secref{sec:fe} -> «Sección 7», \figref, \tabref, \codref; \numref solo el número
+\newcommand{\enlaceref}[2]{\hyperref[#2]{#1~\ref*{#2}}}
+\newcommand{\secref}[1]{\enlaceref{Sección}{#1}}
+\newcommand{\figref}[1]{\enlaceref{Figura}{#1}}
+\newcommand{\tabref}[1]{\enlaceref{Tabla}{#1}}
+\newcommand{\codref}[1]{\enlaceref{Código}{#1}}
+\newcommand{\numref}[1]{\hyperref[#1]{\ref*{#1}}}
+\newcommand{\fuente}[1]{\hyperref[#1]{\textcolor{enlace}{[\ref*{#1}]}}}
+
+% Espacio alrededor de las tablas y figuras
+\setlength{\LTpre}{24pt}
+\setlength{\LTpost}{14pt}
+\setlength{\intextsep}{20pt}
+% Algo menos de espacio entre el pie de una tabla y el texto siguiente
+\captionsetup[table]{belowskip=-6pt}
+
+% ─── Figuras ────────────────────────────────────────────────────────────────
+% \figura[ancho]{fichero}{Pie de figura}{etiqueta}
+% Si el fichero aún no existe en figuras/, dibuja un recuadro provisional,
+% así el documento compila mientras se van generando las gráficas.
+% Las gráficas se exportan en PDF (vectorial): plt.savefig("figuras/x.pdf")
+\newcommand{\figura}[4][0.85\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{../figuras/#2}{\includegraphics[width=#1]{#2}}{%
+      \IfFileExists{../figuras/#2.pdf}{\includegraphics[width=#1]{#2}}{%
+        \IfFileExists{../figuras/#2.png}{\includegraphics[width=#1]{#2}}{%
+          \fcolorbox{borde}{fondo}{\parbox[c][5cm][c]{#1}{\centering
+            \color{gris}\itshape Figura pendiente: \texttt{figuras/\detokenize{#2}}}}}}}
+    \caption{#3}
+    \label{#4}
+  \end{figure}%
+}
