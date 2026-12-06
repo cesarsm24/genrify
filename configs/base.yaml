@@ -6,7 +6,7 @@
 seed: 42
 
 audio:
-  # GTZAN está grabado a 22.050 Hz (cifra por verificar al descargar). Se trabaja a esa
+  # GTZAN está grabado a 22.050 Hz, comprobado en los 999 archivos legibles. Se trabaja a esa
   # frecuencia para no remuestrear. CNN14 la cambia a 32.000 Hz en su propia configuración.
   sample_rate: 22050
   # Duración de cada trozo que ve la red. Es un punto de partida que se estudia en E4.

@@ -1,6 +1,6 @@
 # Ficha de datos: GTZAN
 
-Descripción del conjunto de datos que usa Genrify. Sirve de base para la sección de datos de la memoria. Las cifras marcadas como «por verificar» se comprueban en la fuente antes de citarlas.
+Descripción del conjunto de datos que usa Genrify. Sirve de base para la sección de datos de la memoria. Las cifras marcadas como «por verificar» se comprueban en la fuente antes de citarlas. Las del audio se comprobaron el 6 de diciembre de 2026 sobre la copia descargada.
 
 ## Resumen
 
@@ -9,9 +9,10 @@ Descripción del conjunto de datos que usa Genrify. Sirve de base para la secci�
 | Nombre | GTZAN Genre Collection | |
 | Autoría | G. Tzanetakis y P. Cook | Comprobado (artículo de 2002) |
 | Publicación | *Musical genre classification of audio signals*, IEEE Transactions on Speech and Audio Processing, 2002 | Comprobado |
-| Contenido | 1.000 fragmentos de 30 segundos, 100 por género | Por verificar al descargar |
-| Géneros | blues, classical, country, disco, hiphop, jazz, metal, pop, reggae y rock | Por verificar al descargar |
-| Formato | Audio mono a 22.050 Hz | Por verificar al descargar |
+| Contenido | 1.000 fragmentos, 100 por género. 999 se pueden leer | Comprobado al descargar |
+| Duración | Entre 29,9 y 30,6 segundos. 953 duran 30,0 segundos | Comprobado al descargar |
+| Géneros | blues, classical, country, disco, hiphop, jazz, metal, pop, reggae y rock | Comprobado al descargar |
+| Formato | WAV mono, PCM de 16 bits a 22.050 Hz | Comprobado al descargar |
 | Licencia | Sin licencia explícita. Uso académico habitual | Comprobado que ninguna copia la indica |
 | Fuente de descarga | Hugging Face, `marsyas/gtzan`, revisión `d2146561`, archivo `genres.tar.gz` de 1,23 GB con SHA-256 fijado | Comprobado |
 
@@ -21,7 +22,7 @@ Es el conjunto de referencia en clasificación de géneros musicales. Su tamaño
 
 ## Defectos conocidos
 
-`jazz.00054.wav` está dañado y no se puede leer, tanto en la copia de Hugging Face como en la de Kaggle. El código de descarga lo detecta y lo deja fuera.
+`jazz.00054.wav` está dañado y no se puede leer, tanto en la copia de Hugging Face como en la de Kaggle. El código de descarga lo detecta y lo deja fuera, así que jazz se queda con 99 fragmentos útiles.
 
 B. L. Sturm analizó GTZAN en 2013 y documentó varios problemas que afectan a la evaluación:
 
