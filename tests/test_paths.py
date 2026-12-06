@@ -1,0 +1,30 @@
+"""Pruebas de las rutas del proyecto.
+
+Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
+Asignatura: Aprendizaje Automático y Profundo
+            Máster en Ingeniería Informática, Universidad de Extremadura
+Autor:      César Sánchez Montes
+Curso:      2026/2027
+Licencia:   MIT
+"""
+
+from pathlib import Path
+
+import pytest
+
+from genrify import paths
+
+
+def test_default_storage_is_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sin GENRIFY_STORAGE, datos/ y modelos/ están en la raíz del repositorio."""
+    monkeypatch.delenv("GENRIFY_STORAGE", raising=False)
+    assert paths.data_dir() == paths.ROOT / "datos"
+    assert paths.models_dir() == paths.ROOT / "modelos"
+    assert (paths.ROOT / "pyproject.toml").exists()
+
+
+def test_storage_can_be_moved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """GENRIFY_STORAGE lleva datos y modelos a otra carpeta, como Google Drive en Colab."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    assert paths.data_dir() == tmp_path / "datos"
+    assert paths.gtzan_dir() == tmp_path / "datos" / "gtzan" / "genres"

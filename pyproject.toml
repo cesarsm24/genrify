@@ -63,6 +63,7 @@ install = { sequence = [{ cmd = "uv sync" }, { cmd = "pre-commit install" }], he
 lint = { cmd = "ruff check .", help = "Busca errores y problemas de estilo" }
 format = { sequence = [{ cmd = "ruff format ." }, { cmd = "ruff check --fix ." }], help = "Formatea el código y corrige lo automático" }
 test = { cmd = "pytest", help = "Ejecuta los tests" }
+download-data = { cmd = "python -m genrify.data.download", help = "Descarga y comprueba GTZAN desde Hugging Face" }
 check = { sequence = [{ cmd = "ruff format --check ." }, { cmd = "ruff check ." }, { cmd = "pytest" }], help = "Formato, estilo y tests, como en la CI" }
 
 # PyTorch con CUDA en Windows. En PyPI la versión para Windows es solo CPU.

@@ -12,13 +12,16 @@ Descripción del conjunto de datos que usa Genrify. Sirve de base para la secci�
 | Contenido | 1.000 fragmentos de 30 segundos, 100 por género | Por verificar al descargar |
 | Géneros | blues, classical, country, disco, hiphop, jazz, metal, pop, reggae y rock | Por verificar al descargar |
 | Formato | Audio mono a 22.050 Hz | Por verificar al descargar |
-| Licencia | Sin licencia explícita. Uso académico habitual | Por verificar en la fuente de descarga |
+| Licencia | Sin licencia explícita. Uso académico habitual | Comprobado que ninguna copia la indica |
+| Fuente de descarga | Hugging Face, `marsyas/gtzan`, revisión `d2146561`, archivo `genres.tar.gz` de 1,23 GB con SHA-256 fijado | Comprobado |
 
 ## Para qué se usa
 
 Es el conjunto de referencia en clasificación de géneros musicales. Su tamaño pequeño permite entrenar en un portátil y comparar con muchos trabajos publicados, y a la vez justifica el uso de transfer learning.
 
 ## Defectos conocidos
+
+`jazz.00054.wav` está dañado y no se puede leer, tanto en la copia de Hugging Face como en la de Kaggle. El código de descarga lo detecta y lo deja fuera.
 
 B. L. Sturm analizó GTZAN en 2013 y documentó varios problemas que afectan a la evaluación:
 

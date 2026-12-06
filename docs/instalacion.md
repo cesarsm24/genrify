@@ -60,4 +60,12 @@ En Windows los DataLoaders usan procesos separados, por eso los scripts protegen
 
 ## Datos
 
-GTZAN no se incluye en el repositorio. Las instrucciones de descarga y la comprobación de los archivos están en [`notebooks/README.md`](../notebooks/README.md).
+GTZAN no se incluye en el repositorio. Se descarga con:
+
+```bash
+uv run poe download-data
+```
+
+La tarea baja `genres.tar.gz` (1,23 GB) de la copia de GTZAN en Hugging Face (`marsyas/gtzan`), fijada a una revisión concreta, comprueba su SHA-256, lo descomprime en `datos/gtzan/genres/` y verifica cuántos fragmentos hay por género y cuáles no se pueden leer. Si los datos ya están, no descarga nada.
+
+En Colab, `GENRIFY_STORAGE` apunta a la carpeta `genrify` de Drive y la misma tarea deja allí los datos.
