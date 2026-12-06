@@ -15,7 +15,7 @@ import soundfile as sf
 
 from genrify.config import load_config
 from genrify.data.audio import load_audio
-from genrify.data.spectrogram import chunk_frames, chunk_starts, log_mel, split_chunks
+from genrify.data.spectrogram import chunk_frames, chunk_starts, log_mel
 
 SR = 22050
 
@@ -57,9 +57,3 @@ def test_chunk_count_follows_real_length() -> None:
     """Un fragmento algo más largo da un trozo más y uno más corto que un trozo, ninguno."""
     assert len(chunk_starts(1292 + 64, 129, 0.5)) == 20
     assert chunk_starts(100, 129, 0.5) == []
-
-
-def test_split_chunks_shape() -> None:
-    """Los trozos tienen la forma (trozos, bandas, columnas)."""
-    chunks = split_chunks(np.zeros((128, 1292), dtype=np.float32), 129, 0.5)
-    assert chunks.shape == (19, 128, 129)

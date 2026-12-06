@@ -11,6 +11,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `paths.py` con las rutas del proyecto y `GENRIFY_STORAGE` para llevar datos y modelos a Drive en Colab.
 - `data/gtzan.py` con la lista de géneros y la lectura de la división (`read_split`, `label_of`). `read_split` quita por defecto el fragmento dañado `jazz.00054.wav` (`CORRUPT_CLIPS`).
 - `config.py` (carga de YAML con herencia de `base.yaml`), `seeds.py` (semillas y DataLoader determinista) y `environment.py` (Colab y elección de CUDA, MPS o CPU).
+- E1: `models/simple_cnn.py` (cuatro bloques convolucionales, pooling global y dropout), `training.py` (AdamW, label smoothing, decaimiento coseno y parada temprana), `evaluation.py` (voto por canción, precisión, F1 macro y matriz de confusión) y la orden `uv run genrify train`, con `configs/e1_simple_cnn.yaml`.
+- Notebook `01_datos` con la comprobación de la descarga, la división y espectrogramas por género. Figuras `datos_particiones` y `datos_espectrogramas`.
+- Celda de preparación de Colab al principio de los notebooks. `resultados/` y `figuras/` siguen a `GENRIFY_STORAGE` para no perderse en Colab.
+- Regla `ERA` de ruff contra el código comentado.
 - Carga de datos: `data/audio.py`, `data/spectrogram.py` y `data/dataset.py`, con caché de espectrogramas en `datos/cache/` y la tarea `uv run poe prepare-data`.
 - División filtrada de Kereliuk, Sturm y Larsen (2015) en `configs/particiones/gtzan_filtrada/` (443, 197 y 290 fragmentos).
 - `configs/base.yaml` con las claves comunes de audio, espectrograma, carga de datos, semilla y dispositivo, fijadas por `tests/test_configs.py`.
@@ -38,6 +42,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Decisiones
+- Los espectrogramas se leen del disco trozo a trozo (mmap) en lugar de cargarse enteros, para respetar los 8 GB de RAM del equipo de trabajo.
+- El mejor modelo se elige por la precisión por canción en validación, que es la tarea real, y los empates se deshacen con la pérdida.
 - El espectrograma se calcula sobre el fragmento completo y se corta después en trozos de columnas. Todos los trozos de un fragmento comparten la referencia de 0 dB y el cálculo se hace una sola vez.
 - La normalización usa solo la estadística de entrenamiento, para que validación y test no influyan en el entrenamiento.
 - Se usa la división filtrada de Kereliuk, Sturm y Larsen (2015) en lugar de una aleatoria. Separa artistas entre particiones y quita réplicas, así que la precisión no sale inflada y se puede comparar con trabajos que usan la misma división.

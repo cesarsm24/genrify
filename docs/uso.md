@@ -24,7 +24,15 @@ Cada experimento se describe en un archivo de `configs/` y se lanza sin tocar el
 uv run genrify train configs/e1_simple_cnn.yaml
 ```
 
-El entrenamiento deja los pesos en `modelos/` (fuera de git) y las métricas en `resultados/`. Los notebooks leen esos resultados y generan las tablas y figuras.
+El entrenamiento deja los pesos en `modelos/` (fuera de git), el historial por época en `resultados/<config>.csv` y una fila con la precisión y el F1 macro por canción en validación en `resultados/resumen.csv`, junto con el config y el commit usados. Los notebooks leen esos resultados y generan las tablas y figuras.
+
+Para una prueba rápida se puede limitar el número de épocas:
+
+```bash
+uv run genrify train configs/e1_simple_cnn.yaml --epochs 2
+```
+
+En el Mac (MPS), cada época de E1 tarda unos 140 s.
 
 ## Demo
 
@@ -34,4 +42,4 @@ uv run python demo/app.py
 
 Abre la app de Gradio en el navegador. Funciona sin conexión con los ejemplos incluidos.
 
-Las órdenes `genrify train` y la demo se documentan aquí a medida que se crean los módulos.
+La demo se documenta aquí cuando se cree.

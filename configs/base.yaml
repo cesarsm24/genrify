@@ -33,5 +33,17 @@ loader:
   # y en Windows y macOS exige proteger los scripts con «if __name__ == "__main__":».
   num_workers: 2
 
+training:
+  # Épocas máximas. La parada temprana suele terminar antes.
+  epochs: 40
+  # Tasa de aprendizaje inicial de AdamW, que baja con decaimiento coseno.
+  learning_rate: 0.001
+  # Penalización de los pesos de AdamW, que limita el sobreajuste.
+  weight_decay: 0.0001
+  # Suavizado de las etiquetas, para que la red no se confíe en exceso.
+  label_smoothing: 0.1
+  # Épocas sin mejorar en validación antes de parar.
+  patience: 8
+
 # Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
 device: auto

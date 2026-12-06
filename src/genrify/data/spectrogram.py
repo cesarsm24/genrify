@@ -63,15 +63,3 @@ def chunk_starts(n_frames: int, size: int, overlap: float) -> list[int]:
     """
     hop = max(1, round(size * (1 - overlap)))
     return list(range(0, n_frames - size + 1, hop))
-
-
-def split_chunks(spectrogram: np.ndarray, size: int, overlap: float) -> np.ndarray:
-    """Corta un espectrograma en trozos de size columnas.
-
-    Returns:
-        Matriz de forma (trozos, n_mels, size).
-    """
-    starts = chunk_starts(spectrogram.shape[1], size, overlap)
-    if not starts:
-        return np.empty((0, spectrogram.shape[0], size), dtype=spectrogram.dtype)
-    return np.stack([spectrogram[:, s : s + size] for s in starts])

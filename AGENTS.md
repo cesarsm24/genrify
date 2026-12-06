@@ -17,7 +17,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 - Antes de cada commit y de cada push, enseñar el mensaje completo y esperar confirmación.
 - Ramas:
   - `main` es estable. **No se hace merge de `develop` a `main` hasta prácticamente el final, y solo cuando el autor lo pida.**
-  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
+  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. La celda de Colab de los notebooks pasa a clonar `main`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
   - `develop` es la rama de trabajo diario.
 - Mensajes de commit en español, con un título corto y una lista de cambios.
 
@@ -28,7 +28,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 - Entorno con uv (`pyproject.toml`, `uv.lock`), Python 3.12. Las tareas se lanzan con poethepoet: `uv run poe install`, `check`, `format`, `lint` y `test`.
 - El código funciona igual en macOS, Linux, Windows y Google Colab. El equipo de trabajo es un Mac con Apple Silicon, GPU MPS, 8 GB de RAM y poco disco. `paths.py` y `environment.py` deciden dónde están los datos y qué dispositivo se usa, y ninguna otra parte del código lo sabe.
 - Se intenta entrenar primero en el Mac. Colab se usa solo para lo que vaya lento, como CNN14.
-- En Colab, la primera celda de cada notebook llama a `environment.setup()`, que monta Drive e instala el paquete. En el Mac esa llamada no hace nada.
+- En Colab, la primera celda de cada notebook clona el repositorio, instala el paquete, llama a `environment.setup()` (monta Drive y fija `GENRIFY_STORAGE`) y prepara los datos si faltan. Datos, modelos, resultados y figuras quedan en Drive. En local esa celda no hace nada. La celda está descrita en `notebooks/README.md`.
 - El código tiene que poder copiarse y ejecutarse tal cual.
 
 ## Multiplataforma
@@ -42,7 +42,8 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 
 ## Recursos
 
-- El equipo tiene 8 GB de RAM. Los espectrogramas se calculan una vez y se guardan, los datos se cargan por lotes y nunca se carga el dataset entero en memoria.
+- El equipo tiene 8 GB de RAM. Los espectrogramas se calculan una vez y se guardan en `datos/cache/` (`uv run poe prepare-data`), los datos se cargan por lotes y nunca se carga el dataset entero en memoria.
+- `GTZANChunks` lee cada trozo del disco al pedirlo (`np.load` en modo mmap) y la estadística de normalización se calcula leyendo un fragmento cada vez. Cualquier dataset nuevo sigue el mismo criterio.
 
 ## Estructura
 
@@ -100,6 +101,7 @@ presentacion/   diapositivas
 - Comentarios, docstrings y mensajes que imprime el código en registro impersonal, nunca en segunda persona del singular (nada de «ejecuta», «tienes», «puedes»).
 - Sin emoticonos, símbolos decorativos, arte ASCII ni mensajes llamativos. Los mensajes por pantalla son sobrios e informativos.
 - Cada comentario describe el código que acompaña tal como es ahora. Si se cambia el código, se revisan y actualizan sus comentarios y docstrings en el mismo cambio, con el mismo estilo que el resto del repositorio.
+- Nada de código heredado ni inútil. Lo que deja de usarse se borra en el mismo cambio (funciones, parámetros, ramas de compatibilidad, código comentado, imports y archivos sin uso). No se dejan versiones antiguas «por si acaso», porque la historia ya queda en git.
 - Nada de marcas de historial en los comentarios («NUEVO», «ACTUALIZADO», «CAMBIADO», fechas, «antes hacía…»). La historia queda en git y en el `CHANGELOG.md`.
 
 ## Dependencias, notebooks y licencias

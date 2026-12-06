@@ -27,6 +27,13 @@ EXPECTED_KEYS = {
         "top_db": int,
     },
     "loader": {"batch_size": int, "num_workers": int},
+    "training": {
+        "epochs": int,
+        "learning_rate": float,
+        "weight_decay": float,
+        "label_smoothing": float,
+        "patience": int,
+    },
     "device": str,
 }
 

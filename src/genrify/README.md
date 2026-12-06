@@ -39,9 +39,9 @@ El mismo código funciona en los dos sitios sin cambios.
 
 | | Local (macOS, Linux o Windows) | Colab |
 |---|---|---|
-| Datos y modelos | `datos/` y `modelos/` del repositorio | Carpeta `genrify` de Google Drive, indicada con `GENRIFY_STORAGE` |
+| Datos, modelos, resultados y figuras | Carpetas del repositorio | Carpeta `genrify` de Google Drive, indicada con `GENRIFY_STORAGE` |
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
-| Preparación | `uv run poe install` | Primera celda del notebook: instala el paquete con pip y llama a `environment.setup()`, que monta Drive y fija `GENRIFY_STORAGE` |
+| Preparación | `uv run poe install` | Primera celda del notebook, descrita en `notebooks/README.md` |
 
 `paths.py` y `environment.py` deciden todo esto solos. Ninguna otra parte del código sabe dónde se ejecuta.
 
@@ -69,8 +69,8 @@ Cada entrenamiento añade una fila a `resultados/resumen.csv` con el config usad
 Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/`.
 
 1. Base: `config`, `seeds`, `environment`, `paths`, `figures` y `tables`. Hechos.
-2. Datos: `data/` hecho. Falta el notebook 01.
-3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`.
+2. Datos: `data/` y notebook 01. Hechos.
+3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`. Hechos.
 4. E2 y E3: `models/resnet` y `models/cnn14`.
 5. E5: `augmentation`.
 6. E7: `explainability`.

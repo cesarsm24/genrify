@@ -1,0 +1,149 @@
+"""Comandos de línea para entrenar un experimento a partir de su configuración.
+
+Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
+Asignatura: Aprendizaje Automático y Profundo
+            Máster en Ingeniería Informática, Universidad de Extremadura
+Autor:      César Sánchez Montes
+Curso:      2026/2027
+Licencia:   MIT
+
+Uso: uv run genrify train configs/e1_simple_cnn.yaml
+El entrenamiento deja los pesos en modelos/, el historial por época en resultados/ y una
+fila por partición evaluada en resultados/resumen.csv, con el config y el commit usados.
+"""
+
+import argparse
+import logging
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import torch
+
+from genrify import paths
+from genrify.config import load_config
+from genrify.data.dataset import make_datasets, make_loaders
+from genrify.data.gtzan import GENRES
+from genrify.environment import describe, select_device
+from genrify.evaluation import classification_metrics, predict, song_vote
+from genrify.models import create_model
+from genrify.seeds import set_seed
+from genrify.tables import SUMMARY_COLUMNS
+from genrify.training import fit
+
+logger = logging.getLogger(__name__)
+
+
+def git_commit() -> str:
+    """Commit actual, con -dirty si hay cambios sin guardar, o unknown sin git."""
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=paths.ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=paths.ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return f"{commit}-dirty" if status.strip() else commit
+
+
+def update_summary(rows: list[dict[str, Any]], summary: Path) -> None:
+    """Añade filas a resumen.csv, sustituyendo las del mismo config y partición."""
+    new = pd.DataFrame(rows, columns=SUMMARY_COLUMNS)
+    if summary.exists():
+        old = pd.read_csv(summary)
+        keep = ~old.set_index(["config", "split"]).index.isin(
+            new.set_index(["config", "split"]).index
+        )
+        new = pd.concat([old[keep], new], ignore_index=True)
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    new.to_csv(summary, index=False, float_format="%.4f")
+
+
+def train(config_path: str, epochs: int | None = None) -> dict[str, Any]:
+    """Entrena el experimento descrito en una configuración y guarda sus resultados.
+
+    Args:
+        config_path: Ruta al YAML del experimento.
+        epochs: Sustituye training.epochs, para pruebas cortas.
+
+    Returns:
+        Métricas por canción en validación.
+    """
+    config = load_config(config_path)
+    if epochs is not None:
+        config["training"]["epochs"] = epochs
+    set_seed(config["seed"])
+    device = select_device(config["device"])
+    logger.info("Entorno: %s", describe(device))
+    datasets, stats = make_datasets(config)
+    datasets.pop("test")
+    loaders = make_loaders(datasets, config)
+    model = create_model(config, n_classes=len(GENRES))
+    model, history = fit(model, loaders, datasets, config["training"], device)
+
+    probabilities = predict(model, loaders["valid"], device)
+    valid = datasets["valid"]
+    song_probs, song_labels = song_vote(probabilities, valid.chunk_clip, valid.labels)
+    metrics = classification_metrics(song_labels, song_probs)
+
+    name = config["name"]
+    paths.models_dir().mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {"state_dict": model.state_dict(), "config": config, "normalization": stats},
+        paths.models_dir() / f"{name}.pt",
+    )
+    paths.results_dir().mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(history).to_csv(
+        paths.results_dir() / f"{name}.csv", index=False, float_format="%.4f"
+    )
+    update_summary(
+        [
+            {
+                "experiment": config["experiment"],
+                "model": config["model"],
+                "variant": config.get("variant", "base"),
+                "split": "valid",
+                "accuracy": metrics["accuracy"],
+                "f1_macro": metrics["f1_macro"],
+                "epochs": len(history),
+                "seed": config["seed"],
+                "config": f"configs/{name}.yaml",
+                "commit": git_commit(),
+            }
+        ],
+        paths.results_dir() / "resumen.csv",
+    )
+    logger.info(
+        "Validación por canción: precisión %.4f, F1 macro %.4f",
+        metrics["accuracy"],
+        metrics["f1_macro"],
+    )
+    return metrics
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Punto de entrada de la orden genrify."""
+    parser = argparse.ArgumentParser(prog="genrify", description="Genrify")
+    commands = parser.add_subparsers(dest="command", required=True)
+    train_parser = commands.add_parser("train", help="Entrena un experimento")
+    train_parser.add_argument("config", help="Ruta al YAML del experimento")
+    train_parser.add_argument("--epochs", type=int, help="Sustituye training.epochs")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.command == "train":
+        train(args.config, args.epochs)
+
+
+if __name__ == "__main__":
+    main()

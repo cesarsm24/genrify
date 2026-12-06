@@ -16,15 +16,19 @@ from genrify import paths
 
 
 def test_default_storage_is_repository(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Sin GENRIFY_STORAGE, datos/ y modelos/ están en la raíz del repositorio."""
+    """Sin GENRIFY_STORAGE, todas las carpetas de trabajo están en la raíz del repositorio."""
     monkeypatch.delenv("GENRIFY_STORAGE", raising=False)
     assert paths.data_dir() == paths.ROOT / "datos"
     assert paths.models_dir() == paths.ROOT / "modelos"
+    assert paths.results_dir() == paths.ROOT / "resultados"
+    assert paths.figures_dir() == paths.ROOT / "figuras"
     assert (paths.ROOT / "pyproject.toml").exists()
 
 
 def test_storage_can_be_moved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """GENRIFY_STORAGE lleva datos y modelos a otra carpeta, como Google Drive en Colab."""
+    """GENRIFY_STORAGE lleva las carpetas de trabajo a otra, como Google Drive en Colab."""
     monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
     assert paths.data_dir() == tmp_path / "datos"
     assert paths.gtzan_dir() == tmp_path / "datos" / "gtzan" / "genres"
+    assert paths.results_dir() == tmp_path / "resultados"
+    assert paths.figures_dir() == tmp_path / "figuras"

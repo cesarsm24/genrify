@@ -19,6 +19,11 @@ Valores comunes a todos los experimentos. Las claves van en inglés y están fij
 | `spectrogram.top_db` | 80 | Rango dinámico máximo en dB |
 | `loader.batch_size` | 32 | Trozos por lote |
 | `loader.num_workers` | 2 | Procesos que preparan los lotes |
+| `training.epochs` | 40 | Épocas máximas |
+| `training.learning_rate` | 0.001 | Tasa inicial de AdamW, con decaimiento coseno |
+| `training.weight_decay` | 0.0001 | Penalización de los pesos |
+| `training.label_smoothing` | 0.1 | Suavizado de las etiquetas |
+| `training.patience` | 8 | Épocas sin mejorar antes de parar |
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
 
 ## Experimentos

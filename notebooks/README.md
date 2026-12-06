@@ -10,3 +10,15 @@ Experimentos numerados. Se ejecutan en orden y se guardan con sus salidas, para 
 | `04_ajustes` | E4 y E5 | Tablas de hiperparámetros y data augmentation |
 | `05_evaluacion` | E6, y E8 si da tiempo | Matriz de confusión, curvas ROC y, opcionalmente, ensemble |
 | `06_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
+
+## Local y Colab
+
+Cada notebook empieza con la misma celda de preparación. En local no hace nada, porque los datos se preparan antes con `uv run poe download-data` y `uv run poe prepare-data`. En Colab hace lo siguiente:
+
+1. Clona el repositorio en `/content/genrify` e instala el paquete.
+2. Monta Google Drive y fija `GENRIFY_STORAGE` en `MyDrive/genrify`.
+3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive.
+
+Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones. Lo que se entrena en Colab se incorpora al repositorio copiando `resultados/` y `figuras/` de Drive a la copia local y haciendo commit.
+
+La celda clona la rama `develop` y necesita que el repositorio sea público.

@@ -7,9 +7,11 @@ Autor:      César Sánchez Montes
 Curso:      2026/2027
 Licencia:   MIT
 
-Por defecto, datos/ y modelos/ están dentro del repositorio. La variable de entorno
-GENRIFY_STORAGE apunta a otra carpeta que contiene las dos, por ejemplo la carpeta genrify de
-Google Drive en Colab, sin tocar el resto del código.
+Por defecto, datos/, modelos/, resultados/ y figuras/ están dentro del repositorio. La
+variable de entorno GENRIFY_STORAGE apunta a otra carpeta que las contiene, por ejemplo la
+carpeta genrify de Google Drive en Colab, donde el clon del repositorio se borra al cerrar la
+sesión. Las rutas son funciones y no constantes para que respeten GENRIFY_STORAGE aunque se
+fije después de importar el módulo.
 """
 
 import os
@@ -18,12 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS_DIR = ROOT / "configs"
 SPLITS_DIR = CONFIGS_DIR / "particiones"
-RESULTS_DIR = ROOT / "resultados"
-FIGURES_DIR = ROOT / "figuras"
 
 
 def storage_dir() -> Path:
-    """Devuelve la carpeta que contiene datos/ y modelos/."""
+    """Devuelve la carpeta que contiene datos/, modelos/, resultados/ y figuras/."""
     return Path(os.environ.get("GENRIFY_STORAGE", ROOT))
 
 
@@ -35,6 +35,16 @@ def data_dir() -> Path:
 def models_dir() -> Path:
     """Devuelve la carpeta de pesos entrenados, fuera de git."""
     return storage_dir() / "modelos"
+
+
+def results_dir() -> Path:
+    """Devuelve la carpeta de métricas en CSV, versionada en git."""
+    return storage_dir() / "resultados"
+
+
+def figures_dir() -> Path:
+    """Devuelve la carpeta de figuras para la memoria y las diapositivas, versionada en git."""
+    return storage_dir() / "figuras"
 
 
 def gtzan_dir() -> Path:

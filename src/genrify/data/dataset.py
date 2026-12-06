@@ -10,6 +10,8 @@ Licencia:   MIT
 Los espectrogramas de cada fragmento se calculan una vez y se guardan en datos/cache/, en una
 carpeta cuyo nombre recoge los parámetros de audio y espectrograma. Si cambia un parámetro,
 se usa otra carpeta y nunca se mezclan cálculos distintos.
+Los espectrogramas no se cargan enteros en memoria. Cada trozo se lee del disco al pedirlo,
+con np.load en modo mmap, así que la memoria no crece con el tamaño del conjunto.
 La normalización usa la media y la desviación típica de entrenamiento, también para
 validación y test, para que ningún dato de evaluación influya en el entrenamiento.
 Uso: uv run poe prepare-data
@@ -41,26 +43,26 @@ def cache_dir(config: dict[str, Any]) -> Path:
     return paths.data_dir() / "cache" / "_".join(["mel", *map(str, values)])
 
 
-def cached_log_mel(clip: str, config: dict[str, Any]) -> np.ndarray:
-    """Devuelve el espectrograma de un fragmento, calculándolo y guardándolo si no existe.
+def cached_log_mel(clip: str, config: dict[str, Any]) -> Path:
+    """Calcula y guarda el espectrograma de un fragmento si aún no está en caché.
 
     Args:
         clip: Ruta relativa del fragmento, por ejemplo blues/blues.00029.wav.
         config: Configuración completa.
 
     Returns:
-        Espectrograma de forma (n_mels, columnas).
+        Ruta del archivo .npy con el espectrograma, de forma (n_mels, columnas).
     """
     target = cache_dir(config) / Path(clip).with_suffix(".npy")
     if target.exists():
-        return np.load(target)
+        return target
     sample_rate = config["audio"]["sample_rate"]
     spectrogram = log_mel(
         load_audio(paths.gtzan_dir() / clip, sample_rate), sample_rate, config["spectrogram"]
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     np.save(target, spectrogram)
-    return spectrogram
+    return target
 
 
 class GTZANChunks(Dataset):
@@ -75,7 +77,7 @@ class GTZANChunks(Dataset):
     def __init__(
         self, clips: list[str], config: dict[str, Any], mean: float = 0.0, std: float = 1.0
     ) -> None:
-        """Carga en memoria los espectrogramas y prepara el índice de trozos.
+        """Asegura la caché de espectrogramas y prepara el índice de trozos.
 
         Args:
             clips: Rutas relativas de los fragmentos.
@@ -87,10 +89,11 @@ class GTZANChunks(Dataset):
         self.clips = list(clips)
         self.size = chunk_frames(audio["chunk_seconds"], audio["sample_rate"], spec["hop_length"])
         self.mean, self.std = mean, std
-        self.spectrograms = [cached_log_mel(clip, config) for clip in self.clips]
+        self.files = [cached_log_mel(clip, config) for clip in self.clips]
         self.index: list[tuple[int, int]] = []
-        for i, spectrogram in enumerate(self.spectrograms):
-            starts = chunk_starts(spectrogram.shape[1], self.size, audio["chunk_overlap"])
+        for i, file in enumerate(self.files):
+            n_frames = np.load(file, mmap_mode="r").shape[1]
+            starts = chunk_starts(n_frames, self.size, audio["chunk_overlap"])
             self.index.extend((i, start) for start in starts)
         self.chunk_clip = np.array([i for i, _ in self.index])
         self.labels = np.array([label_of(self.clips[i]) for i in self.chunk_clip])
@@ -102,14 +105,20 @@ class GTZANChunks(Dataset):
     def __getitem__(self, item: int) -> tuple[torch.Tensor, int]:
         """Devuelve un trozo normalizado de forma (1, n_mels, size) y su etiqueta."""
         clip, start = self.index[item]
-        chunk = self.spectrograms[clip][:, start : start + self.size]
-        chunk = (chunk - self.mean) / self.std
+        spectrogram = np.load(self.files[clip], mmap_mode="r")
+        chunk = (np.array(spectrogram[:, start : start + self.size]) - self.mean) / self.std
         return torch.from_numpy(chunk).unsqueeze(0), int(self.labels[item])
 
     def statistics(self) -> tuple[float, float]:
-        """Media y desviación típica de todos los valores de los espectrogramas."""
-        values = np.concatenate([s.ravel() for s in self.spectrograms])
-        return float(values.mean()), float(values.std())
+        """Media y desviación típica de todos los valores, leyendo un fragmento cada vez."""
+        total, total_sq, count = 0.0, 0.0, 0
+        for file in self.files:
+            values = np.load(file).astype(np.float64)
+            total += values.sum()
+            total_sq += np.square(values).sum()
+            count += values.size
+        mean = total / count
+        return float(mean), float(np.sqrt(total_sq / count - mean**2))
 
 
 def make_datasets(
@@ -119,11 +128,13 @@ def make_datasets(
 
     Args:
         config: Configuración completa.
-        split: Nombre de la división. Por defecto, la filtrada.
+        split: Nombre de la división. Por defecto, la clave split de la configuración o, si no
+            está, la filtrada.
 
     Returns:
         Datasets por partición y estadística de normalización, que se guarda con el modelo.
     """
+    split = split or config.get("split")
     clips = read_split(split) if split else read_split()
     train = GTZANChunks(clips["train"], config)
     mean, std = train.statistics()
