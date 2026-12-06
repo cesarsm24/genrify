@@ -1,5 +1,7 @@
 # Genrify
 
+[![CI](https://github.com/cesarsm24/genrify/actions/workflows/ci.yml/badge.svg)](https://github.com/cesarsm24/genrify/actions/workflows/ci.yml)
+
 **Clasificación de géneros musicales con redes convolucionales y transfer learning sobre espectrogramas**
 
 Proyecto final de la segunda parte de *Aprendizaje Automático y Profundo* (Máster en Ingeniería Informática, Universidad de Extremadura). Se centra en el Tema 4 (redes convolucionales, arquitecturas, transfer learning y ajuste fino) Como extra opcional, si da tiempo, se añade un ensemble del Tema 5.
@@ -71,6 +73,7 @@ genrify/
 ├── README.md
 ├── pyproject.toml     entorno con uv
 ├── src/genrify/       código (datos, modelos, entrenamiento, explicabilidad)
+├── tests/             pruebas automáticas con pytest
 ├── notebooks/         experimentos numerados
 ├── configs/           un archivo por experimento
 ├── resultados/        métricas y tablas
@@ -94,6 +97,22 @@ Requiere [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 ```
+
+Comprobar el estilo y ejecutar los tests:
+
+```bash
+uv run ruff check .
+```
+
+```bash
+uv run ruff format .
+```
+
+```bash
+uv run pytest
+```
+
+GitHub Actions repite estas comprobaciones en cada push a `main` y `develop`.
 
 ## Referencias
 

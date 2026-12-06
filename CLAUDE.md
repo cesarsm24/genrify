@@ -16,7 +16,7 @@ Instrucciones para trabajar en este repositorio con Claude Code.
 - **Nunca añadir «Co-Authored-By: Claude» ni ninguna mención a Claude en los commits, en ninguna rama.** Los commits van solo con la identidad del autor.
 - Antes de cada commit y de cada push, enseñar el mensaje completo y esperar confirmación.
 - Ramas:
-  - `main` es estable y solo recibe merges de `develop` cuando un bloque funciona.
+  - `main` es estable. **No se hace merge de `develop` a `main` hasta prácticamente el final, y solo cuando el autor lo pida.**
   - `develop` es la rama de trabajo diario.
 - Mensajes de commit en español, con un título corto y una lista de cambios.
 
@@ -43,6 +43,8 @@ presentacion/   diapositivas
 
 ## Estilo de código
 
+- Antes de cada commit pasar `uv run ruff check .`, `uv run ruff format .` y `uv run pytest`. GitHub Actions lo comprueba también en cada push y no se da nada por terminado con la CI en rojo.
+- Cada módulo nuevo de `src/genrify/` lleva sus tests en `tests/`, con datos sintéticos pequeños.
 - Estilo consistente en todo el repositorio, siguiendo PEP 8 y las buenas prácticas habituales de Python y PyTorch.
 - Nombres claros y en español para lo propio del proyecto, manteniendo los términos técnicos habituales (`batch`, `epoch`, `logits`...).
 - Funciones cortas con una sola responsabilidad, anotaciones de tipo y docstrings breves.

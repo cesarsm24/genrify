@@ -43,6 +43,7 @@ Clasificar el género musical de una canción con redes convolucionales sobre es
 | RNF4 | La inferencia de una canción de 30 s tarda menos de 10 s en el Mac |
 | RNF5 | La demo funciona sin conexión con los ejemplos incluidos |
 | RNF6 | Datos, espectrogramas y pesos quedan fuera de git |
+| RNF7 | El código pasa ruff (estilo y errores) y los tests de pytest en GitHub Actions |
 
 ## 5. Datos
 
