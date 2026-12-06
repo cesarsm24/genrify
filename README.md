@@ -93,11 +93,11 @@ Cada configuración se entrena con tres semillas y se da la media y la desviaci�
 
 La tabla de esta sección se genera desde `resultados/resumen.csv` con `genrify.tables` a medida que terminan los experimentos. El formato de figuras, tablas y CSV está en [`docs/identidad_visual.md`](docs/identidad_visual.md), con un ejemplo completo en [`docs/ejemplos/`](docs/ejemplos/).
 
-Resultados en validación (el test se usa una sola vez al final, con el modelo elegido):
+Resultados en validación, como media ± desviación típica de las semillas. El test se usa una sola vez al final, con la configuración elegida.
 
-| Experimento | Modelo | Precisión por canción | F1 macro | Épocas |
-|---|---|---:|---:|---|
-| E1 | simple_cnn | **69,0 %** | **67,8 %** | 25 |
+| Experimento | Modelo | Semillas | Accuracy por canción | F1 macro |
+|---|---|---|---:|---:|
+| E1 | CNN propia desde cero | 3 | **68,5 ± 2,2 %** | **67,3 ± 2,3 %** |
 
 ---
 

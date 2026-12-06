@@ -55,12 +55,14 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `training.epochs` pasa de 40 a 30, para que el decaimiento coseno llegue casi a cero al final.
 - Sin corte anticipado (`training.patience: null`). Se entrenan las 30 épocas y se guardan los pesos de la mejor en validación. La parada temprana sigue disponible con un valor de `patience`.
 - Las métricas se nombran como en las diapositivas de la asignatura (accuracy, precision, recall y F1). Lo que se llamaba «precisión por género» era el recall y la figura pasa a ser `e1_recall_genero`. También en `SPEC.md`, el glosario y los ejemplos.
+- Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
-- E1 (CNN desde cero): 69,0 % de precisión por canción en validación y F1 macro de 0,678, en la época 17 de 25. Entrenamiento de unos 23 minutos en el Mac (MPS).
-- Sobreajuste fuerte. La precisión de entrenamiento por trozo supera el 99 % desde la época 14 y la de validación se queda entre el 53 % y el 63 %. Motiva el transfer learning (E2 y E3) y la data augmentation (E4).
-- La validación es ruidosa. La precisión por canción llega a cambiar 11 puntos entre épocas seguidas. Influyen la validación pequeña (197 canciones, medio punto cada una) y el sobreajuste a los 442 fragmentos de entrenamiento, que hace cambiar las fronteras de decisión entre épocas. La cifra de la mejor época está algo favorecida por la selección y el test, usado una sola vez, da la estimación sin sesgo.
-- Disco, clásica, metal y hip-hop superan el 89 %. Country (9 %) y blues (48 %) son los géneros más difíciles.
+- E1 (CNN desde cero): 68,5 ± 2,2 % de accuracy por canción en validación y F1 macro de 67,3 ± 2,3 %, con tres semillas de 30 épocas. Cada semilla tarda unos 26 minutos en el Mac (MPS).
+- Sobreajuste fuerte. La accuracy de entrenamiento por trozo supera el 99 % desde la época 13 o 14 y la de validación se queda en torno al 62 %. Al final, la pérdida de validación es unas nueve veces la de entrenamiento. Motiva el transfer learning (E2 y E3) y la data augmentation (E5).
+- La validación es ruidosa. Con la tasa de aprendizaje alta, la accuracy por canción cambia hasta 21 puntos entre épocas seguidas. Influyen la validación pequeña (197 canciones, medio punto cada una) y el sobreajuste a los 442 fragmentos de entrenamiento. En las cinco últimas épocas los cambios no pasan de 5 puntos y la media es del 65,3 %, así que la selección de la mejor época añade unos 3 puntos de sesgo. El test, usado una sola vez, da la estimación sin sesgo.
+- Con la misma semilla el entrenamiento se repite exactamente en MPS. Las épocas comunes a dos ejecuciones de la semilla 42 dieron cifras idénticas.
+- Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
 - Se deja de admitir Python 3.11, que nadie usa y no se probaba. Cada versión declarada en `pyproject.toml` tiene su prueba en la CI.
