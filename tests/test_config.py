@@ -30,6 +30,14 @@ def test_base_loads_from_configs_folder() -> None:
     assert config["audio"]["sample_rate"] == 22050
 
 
+def test_repository_relative_path_works_from_any_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """configs/base.yaml se encuentra aunque el directorio actual sea otro, como en un notebook."""
+    monkeypatch.chdir(tmp_path)
+    assert load_config("configs/base.yaml")["name"] == "base"
+
+
 def test_experiment_inherits_from_base(tmp_path: Path) -> None:
     """Un experimento hereda de su base y solo cambia lo que escribe."""
     (tmp_path / "base.yaml").write_text("seed: 1\naudio:\n  sample_rate: 22050\n  n: 2\n")

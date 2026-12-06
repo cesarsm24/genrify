@@ -42,7 +42,8 @@ def load_config(path: str | Path) -> dict[str, Any]:
     """Lee un YAML y aplica su herencia.
 
     Args:
-        path: Ruta al YAML. Si no existe tal cual, se busca dentro de configs/.
+        path: Ruta al YAML. Si no existe tal cual, se busca desde la raíz del repositorio y
+            dentro de configs/, así funciona igual desde un notebook que desde la terminal.
 
     Returns:
         Configuración completa. La clave name guarda el nombre del archivo sin extensión, que se
@@ -56,8 +57,8 @@ def load_config(path: str | Path) -> dict[str, Any]:
 
 
 def _resolve(path: Path) -> Path:
-    """Busca el archivo tal cual o dentro de configs/."""
-    for candidate in (path, paths.CONFIGS_DIR / path):
+    """Busca el archivo tal cual, desde la raíz del repositorio o dentro de configs/."""
+    for candidate in (path, paths.ROOT / path, paths.CONFIGS_DIR / path):
         if candidate.is_file():
             return candidate.resolve()
     raise FileNotFoundError(f"No existe la configuración {path}")

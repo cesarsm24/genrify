@@ -30,7 +30,7 @@ genrify/
 ├── prediction.py        de un archivo de audio al género por tramos
 ├── figures.py           identidad visual de las gráficas
 ├── tables.py            tablas Markdown y LaTeX desde los CSV
-└── cli.py               comandos para preparar datos, entrenar y evaluar
+└── cli.py               orden genrify train y comprobación de si un experimento está entrenado
 ```
 
 ## Local y Colab

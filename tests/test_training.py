@@ -60,3 +60,20 @@ def test_train_command_writes_results(
     summary = pd.read_csv(paths.results_dir() / "resumen.csv")
     assert summary.loc[0, "config"] == "configs/e1_prueba.yaml"
     assert summary.loc[0, "split"] == "valid"
+
+
+def test_is_trained_detects_config_changes(fake_gtzan: Path, tmp_path: Path) -> None:
+    """Los pesos solo cuentan como actuales si se entrenaron con la configuración del YAML."""
+    config = copy.deepcopy(CONFIG)
+    config.update(
+        experiment="e1", model="simple_cnn", model_params={"channels": [4, 8]}, split="mini"
+    )
+    config["training"]["epochs"] = 1
+    path = tmp_path / "e1_prueba.yaml"
+    path.write_text(yaml.safe_dump(config))
+    assert not cli.is_trained(str(path))
+    cli.train(str(path))
+    assert cli.is_trained(str(path))
+    config["model_params"]["dropout"] = 0.5
+    path.write_text(yaml.safe_dump(config))
+    assert not cli.is_trained(str(path))

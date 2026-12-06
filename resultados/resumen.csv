@@ -1,0 +1,2 @@
+experiment,model,variant,split,accuracy,f1_macro,epochs,seed,config,commit
+e1,simple_cnn,base,valid,0.6904,0.6784,25,42,configs/e1_simple_cnn.yaml,ea32a65

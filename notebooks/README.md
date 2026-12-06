@@ -13,6 +13,10 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Matriz de confusión, curvas ROC y, opcionalmente, ensemble |
 | `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
 
+## Entrenar o leer
+
+Los notebooks de experimentos solo entrenan si no hay pesos entrenados con la configuración actual del YAML (`genrify.cli.is_trained`). Si el YAML cambia, vuelven a entrenar. Un cambio en el código sin tocar el YAML no se detecta y obliga a entrenar a mano con `uv run genrify train`.
+
 ## Local y Colab
 
 Cada notebook empieza con la misma celda de preparación. En local no hace nada, porque los datos se preparan antes con `uv run poe download-data` y `uv run poe prepare-data`. En Colab hace lo siguiente:

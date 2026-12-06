@@ -14,6 +14,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - E1: `models/simple_cnn.py` (cuatro bloques convolucionales, pooling global y dropout), `training.py` (AdamW, label smoothing, decaimiento coseno y parada temprana), `evaluation.py` (voto por canción, precisión, F1 macro y matriz de confusión) y la orden `uv run genrify train`, con `configs/e1_simple_cnn.yaml`.
 - Notebook `01_datos` con la comprobación de la descarga, la división y espectrogramas por género. Figuras `datos_particiones` y `datos_espectrogramas`.
 - Celda de preparación de Colab al principio de los notebooks. `resultados/` y `figuras/` siguen a `GENRIFY_STORAGE` para no perderse en Colab.
+- Notebook `02_e1_cnn_cero` con el entrenamiento de E1, sus curvas y la precisión por género. Figuras `e1_curvas` y `e1_precision_genero`, resultados en `resultados/e1_simple_cnn.csv` y `resultados/resumen.csv`.
+- Las configuraciones se buscan también desde la raíz del repositorio, así `configs/e1_simple_cnn.yaml` funciona igual desde `notebooks/` que desde la terminal.
+- `cli.is_trained` compara la configuración guardada con los pesos y la del YAML, para que los notebooks solo entrenen cuando faltan resultados o la configuración ha cambiado.
 - Los notebooks llevan en el nombre los experimentos que recogen (`02_e1_cnn_cero`, `03_e2_e3_transfer`, `04_e4_e5_ajustes`, `05_e6_e8_evaluacion` y `06_e7_explicabilidad`).
 - Versiones de Python admitidas: 3.12 (local) y 3.13 (Google Colab). La CI prueba las dos en macOS, Linux y Windows.
 - La celda de Colab muestra los mensajes de progreso de `logging`.
@@ -45,6 +48,12 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `SPEC.md` con los requisitos, los experimentos E1 a E8 y sus criterios de terminado.
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
+### Resultados y hallazgos
+- E1 (CNN desde cero): 69,0 % de precisión por canción en validación y F1 macro de 0,678, en la época 17 de 25. Entrenamiento de unos 23 minutos en el Mac (MPS).
+- Sobreajuste fuerte. La precisión de entrenamiento por trozo supera el 99 % desde la época 14 y la de validación se queda entre el 53 % y el 63 %. Motiva el transfer learning (E2 y E3) y la data augmentation (E4).
+- La validación es ruidosa. La precisión por canción llega a cambiar 11 puntos entre épocas seguidas. Influyen la validación pequeña (197 canciones, medio punto cada una) y el sobreajuste a los 442 fragmentos de entrenamiento, que hace cambiar las fronteras de decisión entre épocas. La cifra de la mejor época está algo favorecida por la selección y el test, usado una sola vez, da la estimación sin sesgo.
+- Disco, clásica, metal y hip-hop superan el 89 %. Country (9 %) y blues (48 %) son los géneros más difíciles.
+
 ### Decisiones
 - Se deja de admitir Python 3.11, que nadie usa y no se probaba. Cada versión declarada en `pyproject.toml` tiene su prueba en la CI.
 - Los espectrogramas se leen del disco trozo a trozo (mmap) en lugar de cargarse enteros, para respetar los 8 GB de RAM del equipo de trabajo.
@@ -65,6 +74,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
 ### A estudiar
+- Al final, con todos los experimentos hechos, repetir E1 y el mejor modelo con tres semillas y dar media y desviación en la tabla final. Si dos modelos quedan a menos de unos 5 puntos, repetir también los dos para ver si la diferencia es real.
 - Publicar los pesos entrenados en releases de GitHub, con una tarea `uv run poe download-models` que los baje y compruebe su SHA-256, como la descarga de GTZAN. Solo se suben los pesos propios. Los preentrenados de partida (ImageNet y CNN14 original) se descargan de su fuente oficial, y los ajustados a partir de ellos se publican solo si su licencia lo permite, citada en `docs/creditos.md`. Basta con los modelos de la tabla final y de la demo. Para CNN14, que ocupa unos 300 MB, se valorará guardarla en float16. Cada release se crea con la confirmación del autor.
 - Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
 

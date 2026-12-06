@@ -70,6 +70,26 @@ def update_summary(rows: list[dict[str, Any]], summary: Path) -> None:
     new.to_csv(summary, index=False, float_format="%.4f")
 
 
+def is_trained(config_path: str) -> bool:
+    """Indica si hay pesos entrenados con exactamente la configuración actual del YAML.
+
+    Compara la configuración guardada en el .pt con la del archivo. Un cambio en cualquier
+    clave, como el dropout o la tasa de aprendizaje, deja los resultados desfasados. Un cambio
+    en el código sin tocar el YAML no se detecta, para eso queda el commit en resumen.csv.
+
+    Args:
+        config_path: Ruta al YAML del experimento.
+
+    Returns:
+        True si los pesos existen y se entrenaron con esa configuración.
+    """
+    config = load_config(config_path)
+    weights = paths.models_dir() / f"{config['name']}.pt"
+    if not weights.exists():
+        return False
+    return torch.load(weights, map_location="cpu")["config"] == config
+
+
 def train(config_path: str, epochs: int | None = None) -> dict[str, Any]:
     """Entrena el experimento descrito en una configuración y guarda sus resultados.
 
