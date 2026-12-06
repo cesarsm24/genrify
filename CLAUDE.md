@@ -6,7 +6,7 @@ Instrucciones para trabajar en este repositorio con Claude Code.
 
 **Genrify.** Clasificación de géneros musicales con redes convolucionales y transfer learning sobre espectrogramas. Es el proyecto final individual de la segunda parte de *Aprendizaje Automático y Profundo* (Máster en Ingeniería Informática, UEx, profesor Pablo García).
 
-- Tema central: Tema 4 (CNN, arquitecturas, transfer learning y ajuste fino). Extra: ensemble del Tema 5.
+- Tema central: Tema 4 (CNN, arquitecturas, transfer learning y ajuste fino). Extra opcional, solo si da tiempo: ensemble del Tema 5.
 - Lo que pide el profesor: estudio de una arquitectura, hiperparámetros, data augmentation, análisis, datos, ejemplos, uso y despliegue. Valora la explicabilidad (SHAP).
 - Entregables: presentación oral el jueves 17 de diciembre de 2026 (presencial, sobre las 17:00 h), memoria en LaTeX y este repositorio.
 - Dataset: GTZAN (1.000 fragmentos de 30 s, 10 géneros), con división filtrada y por canción.

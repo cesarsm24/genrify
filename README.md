@@ -2,7 +2,7 @@
 
 **Clasificación de géneros musicales con redes convolucionales y transfer learning sobre espectrogramas**
 
-Proyecto final de la segunda parte de *Aprendizaje Automático y Profundo* (Máster en Ingeniería Informática, Universidad de Extremadura). Se centra en el Tema 4 (redes convolucionales, arquitecturas, transfer learning y ajuste fino) e incluye un ensemble del Tema 5 como extra.
+Proyecto final de la segunda parte de *Aprendizaje Automático y Profundo* (Máster en Ingeniería Informática, Universidad de Extremadura). Se centra en el Tema 4 (redes convolucionales, arquitecturas, transfer learning y ajuste fino) Como extra opcional, si da tiempo, se añade un ensemble del Tema 5.
 
 Presentación el 17 de diciembre de 2026.
 
@@ -56,9 +56,9 @@ GTZAN tiene defectos conocidos (fragmentos repetidos, etiquetas dudosas y artist
 | E5 | Con y sin data augmentation (SpecAugment, mixup, recortes) | ¿Cuánto ayuda inventar variantes de los datos? |
 | E6 | Matriz de confusión y análisis de errores | ¿Qué géneros confunde y por qué? |
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? |
-| E8 | Ensemble de las mejores redes | ¿Aciertan más juntas que por separado? |
+| E8 | Ensemble de las mejores redes (opcional, si da tiempo) | ¿Aciertan más juntas que por separado? |
 
-Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con el modelo elegido.
+Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con el modelo elegido. El detalle de cada experimento y lo que debe producir está en [`SPEC.md`](SPEC.md).
 
 ## Demo
 
@@ -80,7 +80,12 @@ genrify/
 └── presentacion/      diapositivas
 ```
 
-Los datos de audio, los espectrogramas y los pesos entrenados quedan fuera del repositorio.
+Los datos de audio, los espectrogramas y los pesos entrenados quedan fuera del repositorio. Cada carpeta tiene su propio `README.md` con lo que contiene y cómo se usa.
+
+## Documentación
+
+- [`SPEC.md`](SPEC.md) recoge los requisitos, los experimentos y cuándo se da por terminada cada pieza.
+- [`CHANGELOG.md`](CHANGELOG.md) registra los avances y las decisiones tomadas.
 
 ## Instalación
 

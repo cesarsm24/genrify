@@ -13,8 +13,10 @@ Clasificar el género musical de una canción con redes convolucionales sobre es
 - Una CNN propia desde cero, ResNet-18 preentrenada con ImageNet y CNN14 preentrenada con AudioSet.
 - Estudio de hiperparámetros y de data augmentation.
 - Análisis de errores, Grad-CAM y SHAP.
-- Ensemble de las mejores redes.
 - App en Gradio publicada en Hugging Face Spaces.
+
+**Opcional, si da tiempo**
+- Ensemble de las mejores redes (E8), como extra del Tema 5.
 
 **Fuera**
 - Otros datasets (FMA, MTG-Jamendo) y géneros que GTZAN no tiene, como reggaetón o electrónica. En la demo solo se comenta qué responde la red con ellos.
@@ -65,7 +67,7 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 | E5 | Con y sin data augmentation | ¿Cuánto ayuda? | Comparación de precisión y figura con ejemplos aumentados |
 | E6 | Evaluación final y análisis de errores | ¿Qué géneros confunde y por qué? | Precisión en test, matriz de confusión y curvas ROC por género |
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? | Mapas de calor de varios géneros y explicación |
-| E8 | Ensemble | ¿Aciertan más juntas? | Fila del ensemble en la tabla general |
+| E8 | Ensemble (opcional, si da tiempo) | ¿Aciertan más juntas? | Fila del ensemble en la tabla general |
 
 **Entrenamiento.** AdamW, planificador de tasa de aprendizaje, label smoothing, dropout y parada temprana.
 
@@ -97,7 +99,7 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 | Datos | Apartado 5 |
 | Explicabilidad (SHAP) | E7 |
 | Ejemplos, uso y despliegue | Apartado 7 |
-| Extra del Tema 5 | E8 |
+| Extra del Tema 5 (opcional) | E8 |
 
 ## 9. Entregables y fechas
 
@@ -106,7 +108,7 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 | 7 dic | Datos preparados y E1 |
 | 9 dic | E2 y E3 |
 | 10 dic | Clase de Pablo sobre las presentaciones. E4 y E5 |
-| 12 dic | E6, E7 y E8 |
+| 12 dic | E6 y E7, y E8 si da tiempo |
 | 14 dic | Demo terminada y publicada |
 | 16 dic | Memoria, diapositivas y ensayo |
 | 17 dic | Presentación sobre las 17:00 h |
