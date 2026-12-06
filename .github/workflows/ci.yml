@@ -19,17 +19,22 @@ jobs:
         run: uvx ruff@0.17.6 format --check .
 
   tests:
-    name: Tests (${{ matrix.os }})
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12"]
+        # Google Colab usa Python 3.13, así que se prueba también en Linux con esa versión.
+        include:
+          - os: ubuntu-latest
+            python: "3.13"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
           enable-cache: true
       # PyTorch para CPU, que pesa mucho menos que la versión con CUDA
       - name: Instalar dependencias

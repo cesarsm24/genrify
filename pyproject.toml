@@ -5,7 +5,7 @@ description = "Clasificación de géneros musicales con redes convolucionales y 
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "César Sánchez Montes" }]
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "torch",
     "torchvision",

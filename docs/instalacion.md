@@ -1,6 +1,6 @@
 # Instalación
 
-El entorno se gestiona con [uv](https://docs.astral.sh/uv/) y Python 3.12. uv instala la versión de Python indicada en `.python-version`, así que no hace falta tenerla antes.
+El entorno se gestiona con [uv](https://docs.astral.sh/uv/) y Python 3.12. uv instala la versión de Python indicada en `.python-version`, así que no hace falta tenerla antes. El paquete admite de Python 3.11 a 3.13, porque Google Colab usa la 3.13, y la CI lo prueba también con esa versión.
 
 ## 1. Instalar uv
 

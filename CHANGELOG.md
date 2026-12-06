@@ -14,6 +14,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - E1: `models/simple_cnn.py` (cuatro bloques convolucionales, pooling global y dropout), `training.py` (AdamW, label smoothing, decaimiento coseno y parada temprana), `evaluation.py` (voto por canción, precisión, F1 macro y matriz de confusión) y la orden `uv run genrify train`, con `configs/e1_simple_cnn.yaml`.
 - Notebook `01_datos` con la comprobación de la descarga, la división y espectrogramas por género. Figuras `datos_particiones` y `datos_espectrogramas`.
 - Celda de preparación de Colab al principio de los notebooks. `resultados/` y `figuras/` siguen a `GENRIFY_STORAGE` para no perderse en Colab.
+- Python 3.13 admitido, porque es la versión de Google Colab, con un trabajo de CI que lo prueba en Linux.
+- La celda de Colab muestra los mensajes de progreso de `logging`.
 - En Colab el comprimido de GTZAN se descarga en el disco local (`GENRIFY_DOWNLOADS`) y solo los audios descomprimidos pasan a Drive.
 - Regla `ERA` de ruff contra el código comentado.
 - Carga de datos: `data/audio.py`, `data/spectrogram.py` y `data/dataset.py`, con caché de espectrogramas en `datos/cache/` y la tarea `uv run poe prepare-data`.

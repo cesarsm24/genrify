@@ -25,7 +25,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 
 - Datos de audio, espectrogramas y pesos entrenados quedan fuera de git (ver `.gitignore`). En local van en `datos/` y `modelos/`, y para entrenar se guardan en Google Drive.
 - No descargar nada de más de 1 GB sin preguntar antes.
-- Entorno con uv (`pyproject.toml`, `uv.lock`), Python 3.12. Las tareas se lanzan con poethepoet: `uv run poe install`, `check`, `format`, `lint` y `test`.
+- Entorno con uv (`pyproject.toml`, `uv.lock`), Python 3.12 en local. El paquete admite de 3.11 a 3.13 porque Colab usa la 3.13, y la CI lo prueba con las dos. Las tareas se lanzan con poethepoet: `uv run poe install`, `check`, `format`, `lint` y `test`.
 - El código funciona igual en macOS, Linux, Windows y Google Colab. El equipo de trabajo es un Mac con Apple Silicon, GPU MPS, 8 GB de RAM y poco disco. `paths.py` y `environment.py` deciden dónde están los datos y qué dispositivo se usa, y ninguna otra parte del código lo sabe.
 - Se intenta entrenar primero en el Mac. Colab se usa solo para lo que vaya lento, como CNN14.
 - En Colab, la primera celda de cada notebook clona el repositorio, instala el paquete, llama a `environment.setup()` (monta Drive y fija `GENRIFY_STORAGE`) y prepara los datos si faltan. Datos, modelos, resultados y figuras quedan en Drive. En local esa celda no hace nada. La celda está descrita en `notebooks/README.md`.
