@@ -47,9 +47,16 @@ Las listas están en `configs/particiones/gtzan_filtrada/`, copiadas sin cambios
 
 ## Preprocesado
 
-1. Carga del audio y remuestreo a la frecuencia de cada modelo (22.050 Hz para la CNN propia y ResNet-18, 32 kHz para CNN14).
-2. Corte en trozos de pocos segundos con solape.
-3. Espectrograma mel en escala logarítmica, con los parámetros fijados en `configs/`.
+1. Carga del audio en mono y remuestreo a la frecuencia de cada modelo (22.050 Hz para la CNN propia y ResNet-18, 32 kHz para CNN14).
+2. Espectrograma mel del fragmento completo en decibelios, con el máximo de cada fragmento en 0 dB y un rango de 80 dB. Con los parámetros de `base.yaml` un fragmento de 30 s da 128 bandas y 1.292 columnas.
+3. Corte en trozos de 129 columnas (unos 3 s) con la mitad de solape. Cada fragmento da 19 trozos y lo que sobra al final se descarta.
+4. Normalización con la media y la desviación típica de entrenamiento (−42,8 y 15,7 dB), aplicadas también a validación y test.
+
+| Partición | Fragmentos | Trozos |
+|---|---|---|
+| Entrenamiento | 442 | 8.398 |
+| Validación | 197 | 3.743 |
+| Test | 290 | 5.510 |
 
 ## Límites para las conclusiones
 

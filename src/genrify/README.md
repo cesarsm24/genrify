@@ -15,9 +15,9 @@ genrify/
 ├── data/
 │   ├── download.py      descarga reproducible de GTZAN y verificación de los archivos
 │   ├── gtzan.py         géneros, lectura de la división y etiqueta de cada fragmento
-│   ├── audio.py         carga, remuestreo y corte en trozos
-│   ├── spectrogram.py   cálculo del mel y normalización
-│   └── dataset.py       Dataset de PyTorch y DataLoaders
+│   ├── audio.py         carga en mono y remuestreo
+│   ├── spectrogram.py   mel en decibelios y corte en trozos de columnas
+│   └── dataset.py       caché de espectrogramas, Dataset, normalización y DataLoaders
 ├── augmentation.py      SpecAugment, mixup y recortes aleatorios
 ├── models/
 │   ├── __init__.py      create_model(name)
@@ -69,7 +69,7 @@ Cada entrenamiento añade una fila a `resultados/resumen.csv` con el config usad
 Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/`.
 
 1. Base: `config`, `seeds`, `environment`, `paths`, `figures` y `tables`. Hechos.
-2. Datos: `data/download` y `data/gtzan` hechos. Faltan `data/audio`, `data/spectrogram` y `data/dataset`, junto con el notebook 01.
+2. Datos: `data/` hecho. Falta el notebook 01.
 3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`.
 4. E2 y E3: `models/resnet` y `models/cnn14`.
 5. E5: `augmentation`.

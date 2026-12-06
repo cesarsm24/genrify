@@ -10,6 +10,7 @@ Todas las órdenes se lanzan desde la raíz del repositorio y funcionan igual en
 | `uv run poe check` | Formato, estilo y tests, como en la CI |
 | `uv run poe format` | Formatea el código y corrige lo automático |
 | `uv run poe download-data` | Descarga y comprueba GTZAN en `datos/gtzan/` |
+| `uv run poe prepare-data` | Calcula los espectrogramas y los guarda en `datos/cache/` (unos 30 s y 590 MB) |
 | `uv run poe lint` | Solo errores y estilo |
 | `uv run poe test` | Solo los tests |
 

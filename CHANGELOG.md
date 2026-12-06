@@ -11,6 +11,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `paths.py` con las rutas del proyecto y `GENRIFY_STORAGE` para llevar datos y modelos a Drive en Colab.
 - `data/gtzan.py` con la lista de géneros y la lectura de la división (`read_split`, `label_of`). `read_split` quita por defecto el fragmento dañado `jazz.00054.wav` (`CORRUPT_CLIPS`).
 - `config.py` (carga de YAML con herencia de `base.yaml`), `seeds.py` (semillas y DataLoader determinista) y `environment.py` (Colab y elección de CUDA, MPS o CPU).
+- Carga de datos: `data/audio.py`, `data/spectrogram.py` y `data/dataset.py`, con caché de espectrogramas en `datos/cache/` y la tarea `uv run poe prepare-data`.
 - División filtrada de Kereliuk, Sturm y Larsen (2015) en `configs/particiones/gtzan_filtrada/` (443, 197 y 290 fragmentos).
 - `configs/base.yaml` con las claves comunes de audio, espectrograma, carga de datos, semilla y dispositivo, fijadas por `tests/test_configs.py`.
 - Identidad visual: logo en cuatro versiones (`docs/logo/`), un color fijo por género validado para daltonismo, tinta de marca, escalas para mapas de calor y tipografía. Documentada en `docs/identidad_visual.md` y `docs/identidad_visual.html`.
@@ -37,6 +38,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Decisiones
+- El espectrograma se calcula sobre el fragmento completo y se corta después en trozos de columnas. Todos los trozos de un fragmento comparten la referencia de 0 dB y el cálculo se hace una sola vez.
+- La normalización usa solo la estadística de entrenamiento, para que validación y test no influyan en el entrenamiento.
 - Se usa la división filtrada de Kereliuk, Sturm y Larsen (2015) en lugar de una aleatoria. Separa artistas entre particiones y quita réplicas, así que la precisión no sale inflada y se puede comparar con trabajos que usan la misma división.
 - GTZAN se descarga de Hugging Face (`marsyas/gtzan`) y no de Kaggle. El audio es el mismo, pero no hace falta cuenta, ocupa menos (solo audio) y permite una descarga automática y reproducible, también en Colab.
 - Dataset GTZAN con división filtrada y por canción. FMA y otros géneros quedan fuera del alcance.
