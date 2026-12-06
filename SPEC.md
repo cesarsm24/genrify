@@ -71,7 +71,7 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? | Mapas de calor de varios géneros y explicación |
 | E8 | Ensemble (opcional, si da tiempo) | ¿Aciertan más juntas? | Fila del ensemble en la tabla general |
 
-**Entrenamiento.** AdamW, planificador de tasa de aprendizaje, label smoothing, dropout y parada temprana.
+**Entrenamiento.** AdamW, planificador de tasa de aprendizaje, label smoothing, dropout y selección de la mejor época en validación. La parada temprana queda disponible en la configuración, pero no corta el entrenamiento, porque con una validación tan ruidosa un pico casual puede detenerlo antes de que baje la tasa de aprendizaje.
 
 **Métricas.** Accuracy global, precision, recall y F1 por género, F1 macro, matriz de confusión y curvas ROC por género. Se nombran como en las diapositivas de la asignatura.
 

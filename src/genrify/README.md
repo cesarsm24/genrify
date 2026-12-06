@@ -24,7 +24,7 @@ genrify/
 │   ├── simple_cnn.py    CNN propia (E1)
 │   ├── resnet.py        ResNet-18 de ImageNet adaptada (E2)
 │   └── cnn14.py         CNN14 de PANNs adaptada (E3)
-├── training.py          bucle de entrenamiento, validación y parada temprana
+├── training.py          bucle de entrenamiento, validación y mejor época
 ├── evaluation.py        métricas, matriz de confusión, curvas ROC y voto por canción
 ├── explainability.py    Grad-CAM y SHAP
 ├── prediction.py        de un archivo de audio al género por tramos

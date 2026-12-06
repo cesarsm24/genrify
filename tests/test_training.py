@@ -34,6 +34,20 @@ def test_fit_runs_and_records_history(fake_gtzan: Path) -> None:
     assert {"train_loss", "valid_loss", "valid_song_accuracy"} <= set(history[0])
 
 
+def test_patience_stops_early_only_when_set(fake_gtzan: Path) -> None:
+    """Sin patience se entrenan todas las épocas y con patience 1 se para antes."""
+    datasets, _ = make_datasets(CONFIG, "mini")
+    loaders = make_loaders(datasets, CONFIG, 42)
+    lengths = {}
+    for patience in (None, 1):
+        training = {**CONFIG["training"], "epochs": 6, "patience": patience, "learning_rate": 0.0}
+        model = SimpleCNN(n_classes=10, channels=[4, 8], dropout=0.0)
+        _, history = fit(model, loaders, datasets, training, torch.device("cpu"))
+        lengths[patience] = len(history)
+    assert lengths[None] == 6
+    assert lengths[1] < 6
+
+
 def test_train_loss_is_recorded_without_label_smoothing(fake_gtzan: Path) -> None:
     """La pérdida de entrenamiento registrada es la entropía cruzada sin suavizar.
 

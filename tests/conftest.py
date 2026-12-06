@@ -34,7 +34,7 @@ CONFIG = {
         "learning_rate": 0.001,
         "weight_decay": 0.0001,
         "label_smoothing": 0.1,
-        "patience": 8,
+        "patience": None,
     },
     "device": "cpu",
 }

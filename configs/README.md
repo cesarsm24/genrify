@@ -23,7 +23,7 @@ Valores comunes a todos los experimentos. Las claves van en inglés y están fij
 | `training.learning_rate` | 0.001 | Tasa inicial de AdamW, con decaimiento coseno |
 | `training.weight_decay` | 0.0001 | Penalización de los pesos |
 | `training.label_smoothing` | 0.1 | Suavizado de las etiquetas |
-| `training.patience` | 10 | Épocas sin mejorar antes de parar |
+| `training.patience` | null | Épocas sin mejorar antes de parar. Vacío entrena todas las épocas y se queda con la mejor |
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
 
 ## Experimentos

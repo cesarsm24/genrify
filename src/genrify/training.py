@@ -1,4 +1,4 @@
-"""Bucle de entrenamiento con validación, planificador y parada temprana.
+"""Bucle de entrenamiento con validación, planificador y selección de la mejor época.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo
@@ -9,8 +9,9 @@ Licencia:   MIT
 
 Optimizador AdamW, pérdida de entropía cruzada con label smoothing y tasa de aprendizaje
 con decaimiento coseno. Tras cada época se mide la accuracy por canción en validación, se
-guardan los pesos de la mejor época y se para si no mejora en patience épocas seguidas. Con
-197 canciones en validación hay muchos empates, que se deshacen con la pérdida.
+guardan los pesos de la mejor época y, si patience tiene un valor, se para cuando no mejora en
+ese número de épocas seguidas. Con 197 canciones en validación hay muchos empates, que se
+deshacen con la pérdida.
 """
 
 import copy
@@ -137,7 +138,7 @@ def fit(
         if score > best_score:
             best_score, best_epoch = score, epoch
             best_state = copy.deepcopy(model.state_dict())
-        elif epoch - best_epoch >= training["patience"]:
+        elif training["patience"] is not None and epoch - best_epoch >= training["patience"]:
             logger.info("Parada temprana. Mejor época %d", best_epoch)
             break
     model.load_state_dict(best_state)

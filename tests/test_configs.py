@@ -32,7 +32,7 @@ EXPECTED_KEYS = {
         "learning_rate": float,
         "weight_decay": float,
         "label_smoothing": float,
-        "patience": int,
+        "patience": (int, type(None)),
     },
     "device": str,
 }

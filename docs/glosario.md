@@ -13,7 +13,7 @@
 | Data augmentation | Crear variantes de los datos de entrenamiento para que la red generalice mejor |
 | SpecAugment | Aumentado que tapa franjas de tiempo y de frecuencia del espectrograma |
 | Mixup | Aumentado que mezcla dos ejemplos y sus etiquetas |
-| Parada temprana | Detener el entrenamiento cuando la validación deja de mejorar |
+| Parada temprana | Detener el entrenamiento cuando la validación deja de mejorar. Aquí se entrenan todas las épocas y se guardan los pesos de la mejor en validación |
 | Semilla | Número que fija el azar del entrenamiento. Cada configuración se entrena con tres para medir cuánto varía el resultado |
 | Label smoothing | Suavizar las etiquetas para que la red no se confíe en exceso |
 | Accuracy | Proporción de canciones bien clasificadas, sobre el total |

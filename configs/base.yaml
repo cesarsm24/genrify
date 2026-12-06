@@ -45,9 +45,11 @@ training:
   weight_decay: 0.0001
   # Suavizado de las etiquetas, para que la red no se confíe en exceso.
   label_smoothing: 0.1
-  # Épocas sin mejorar en validación antes de parar. Con 10, un tercio del entrenamiento, la
-  # parada temprana no corta por una mala época suelta.
-  patience: 10
+  # Épocas sin mejorar en validación antes de parar. Vacío (null) entrena todas las épocas y se
+  # queda con los pesos de la mejor. Con una validación tan ruidosa, un pico casual de las primeras
+  # épocas puede cortar el entrenamiento antes de que el coseno baje la tasa de aprendizaje, y
+  # entonces las semillas no son comparables.
+  patience: null
 
 # Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
 device: auto

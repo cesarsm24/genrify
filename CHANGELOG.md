@@ -52,7 +52,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - La columna `commit` de `resumen.csv` no se marca como `-dirty` por cambios en `resultados/` y `figuras/`, que escribe el propio entrenamiento.
 - Las tablas escriben la media y la desviación típica juntas (69,0 ± 1,2 %), con la negrita según la media.
 - La pérdida de entrenamiento se registra sin label smoothing, igual que la de validación, para que las curvas midan lo mismo. Se sigue optimizando con label smoothing.
-- `training.epochs` pasa de 40 a 30 y `training.patience` de 8 a 10, para que el decaimiento coseno llegue casi a cero antes de que actúe la parada temprana.
+- `training.epochs` pasa de 40 a 30, para que el decaimiento coseno llegue casi a cero al final.
+- Sin corte anticipado (`training.patience: null`). Se entrenan las 30 épocas y se guardan los pesos de la mejor en validación. La parada temprana sigue disponible con un valor de `patience`.
 - Las métricas se nombran como en las diapositivas de la asignatura (accuracy, precision, recall y F1). Lo que se llamaba «precisión por género» era el recall y la figura pasa a ser `e1_recall_genero`. También en `SPEC.md`, el glosario y los ejemplos.
 
 ### Resultados y hallazgos
@@ -66,6 +67,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Los espectrogramas se leen del disco trozo a trozo (mmap) en lugar de cargarse enteros, para respetar los 8 GB de RAM del equipo de trabajo.
 - Cada configuración se entrena con tres semillas y se presenta la media y la desviación típica, como la validación cruzada de las diapositivas. Con 197 canciones en validación, una sola ejecución varía varios puntos por azar y no distingue una mejora real del ruido.
 - El test se pasa a los modelos de las tres semillas de la configuración elegida, para no volver a elegir la mejor semilla. La demo usa el modelo de la primera semilla.
+- No se corta el entrenamiento antes de tiempo. Con paciencia 10, la semilla 44 de E1 tuvo un pico casual del 65 % en la época 6, paró en la 16 con la tasa de aprendizaje aún a la mitad y no llegó a la fase final, en la que las semillas 42 y 43 se estabilizaron entre el 63 y el 68 %. Entrenando todas las épocas, las tres semillas siguen el mismo programa y son comparables.
 - La mejor época se elige por la accuracy por canción en validación, que es la tarea real, y los empates se deshacen con la pérdida.
 - El espectrograma se calcula sobre el fragmento completo y se corta después en trozos de columnas. Todos los trozos de un fragmento comparten la referencia de 0 dB y el cálculo se hace una sola vez.
 - La normalización usa solo la estadística de entrenamiento, para que validación y test no influyan en el entrenamiento.
