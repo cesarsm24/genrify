@@ -115,7 +115,7 @@ presentacion/   diapositivas
 - Todo lo visual sigue `docs/identidad_visual.md`: logo, un color fijo por género, tinta de marca, escalas y tipografía.
 - Figuras con `figures.apply_style()` y `figures.save_figure()`, colores desde `figures.GENRE_COLORS` y `figures.MODEL_COLORS`. Ningún color escrito a mano en notebooks ni scripts.
 - Resultados en CSV con las columnas fijas de `resultados/README.md` y métricas entre 0 y 1 con cuatro decimales.
-- Tablas generadas con `genrify.tables`, en porcentaje con un decimal y coma decimal y el mejor valor en negrita. Nunca se copian cifras a mano a la memoria ni al README.
+- Tablas generadas con `genrify.tables`, en porcentaje con un decimal y coma decimal, con media ± desviación típica de las semillas y el mejor valor en negrita. Nunca se copian cifras a mano a la memoria ni al README.
 - Sin punto medio ni guion largo como separadores en textos, títulos o interfaces.
 
 ## Definición de terminado
@@ -156,8 +156,11 @@ Una pieza está terminada cuando:
 
 ## Metodología experimental
 
-- Se elige siempre mirando la validación. El test se usa una sola vez al final con el modelo elegido.
+- Se elige siempre mirando la validación. El test se usa una sola vez al final con la configuración elegida.
 - Se cambia un único factor por experimento respecto a una configuración base.
+- Cada configuración se entrena con las tres semillas de `configs/base.yaml` y se da la media y la desviación típica. Nunca se elige ni se presenta la mejor semilla por separado. La demo usa el modelo de la primera semilla.
+- El test se pasa a los modelos de las tres semillas de la configuración elegida. Si hay ensemble (E8), se decide antes de abrir el test.
+- Las métricas se nombran como en las diapositivas de la asignatura: accuracy, precision, recall (o sensibilidad) y F1. «Precisión» no se usa como traducción de accuracy.
 - Todos los trozos de una canción van a la misma partición, para que no haya fugas.
 
 ## Redacción (memoria, README y diapositivas)

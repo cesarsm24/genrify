@@ -11,10 +11,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `paths.py` con las rutas del proyecto y `GENRIFY_STORAGE` para llevar datos y modelos a Drive en Colab.
 - `data/gtzan.py` con la lista de géneros y la lectura de la división (`read_split`, `label_of`). `read_split` quita por defecto el fragmento dañado `jazz.00054.wav` (`CORRUPT_CLIPS`).
 - `config.py` (carga de YAML con herencia de `base.yaml`), `seeds.py` (semillas y DataLoader determinista) y `environment.py` (Colab y elección de CUDA, MPS o CPU).
-- E1: `models/simple_cnn.py` (cuatro bloques convolucionales, pooling global y dropout), `training.py` (AdamW, label smoothing, decaimiento coseno y parada temprana), `evaluation.py` (voto por canción, precisión, F1 macro y matriz de confusión) y la orden `uv run genrify train`, con `configs/e1_simple_cnn.yaml`.
+- E1: `models/simple_cnn.py` (cuatro bloques convolucionales, pooling global y dropout), `training.py` (AdamW, label smoothing, decaimiento coseno y parada temprana), `evaluation.py` (voto por canción, accuracy, F1 macro y matriz de confusión) y la orden `uv run genrify train`, con `configs/e1_simple_cnn.yaml`.
 - Notebook `01_datos` con la comprobación de la descarga, la división y espectrogramas por género. Figuras `datos_particiones` y `datos_espectrogramas`.
 - Celda de preparación de Colab al principio de los notebooks. `resultados/` y `figuras/` siguen a `GENRIFY_STORAGE` para no perderse en Colab.
-- Notebook `02_e1_cnn_cero` con el entrenamiento de E1, sus curvas y la precisión por género. Figuras `e1_curvas` y `e1_precision_genero`, resultados en `resultados/e1_simple_cnn.csv` y `resultados/resumen.csv`.
 - Las configuraciones se buscan también desde la raíz del repositorio, así `configs/e1_simple_cnn.yaml` funciona igual desde `notebooks/` que desde la terminal.
 - `cli.is_trained` compara la configuración guardada con los pesos y la del YAML, para que los notebooks solo entrenen cuando faltan resultados o la configuración ha cambiado.
 - Los notebooks llevan en el nombre los experimentos que recogen (`02_e1_cnn_cero`, `03_e2_e3_transfer`, `04_e4_e5_ajustes`, `05_e6_e8_evaluacion` y `06_e7_explicabilidad`).
@@ -48,6 +47,14 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - `SPEC.md` con los requisitos, los experimentos E1 a E8 y sus criterios de terminado.
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
+### Cambiado
+- Cada configuración se entrena con tres semillas (`seeds: [42, 43, 44]` en `base.yaml`). `genrify train` entrena todas o solo la de `--seed`, los pesos y el historial llevan la semilla en el nombre (`e1_simple_cnn_s42`), `resumen.csv` guarda una fila por semilla y `tables.seed_summary` las resume en media y desviación típica. `cli.pending_seeds` dice qué semillas faltan por entrenar.
+- La columna `commit` de `resumen.csv` no se marca como `-dirty` por cambios en `resultados/` y `figuras/`, que escribe el propio entrenamiento.
+- Las tablas escriben la media y la desviación típica juntas (69,0 ± 1,2 %), con la negrita según la media.
+- La pérdida de entrenamiento se registra sin label smoothing, igual que la de validación, para que las curvas midan lo mismo. Se sigue optimizando con label smoothing.
+- `training.epochs` pasa de 40 a 30 y `training.patience` de 8 a 10, para que el decaimiento coseno llegue casi a cero antes de que actúe la parada temprana.
+- Las métricas se nombran como en las diapositivas de la asignatura (accuracy, precision, recall y F1). Lo que se llamaba «precisión por género» era el recall y la figura pasa a ser `e1_recall_genero`. También en `SPEC.md`, el glosario y los ejemplos.
+
 ### Resultados y hallazgos
 - E1 (CNN desde cero): 69,0 % de precisión por canción en validación y F1 macro de 0,678, en la época 17 de 25. Entrenamiento de unos 23 minutos en el Mac (MPS).
 - Sobreajuste fuerte. La precisión de entrenamiento por trozo supera el 99 % desde la época 14 y la de validación se queda entre el 53 % y el 63 %. Motiva el transfer learning (E2 y E3) y la data augmentation (E4).
@@ -57,10 +64,12 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ### Decisiones
 - Se deja de admitir Python 3.11, que nadie usa y no se probaba. Cada versión declarada en `pyproject.toml` tiene su prueba en la CI.
 - Los espectrogramas se leen del disco trozo a trozo (mmap) en lugar de cargarse enteros, para respetar los 8 GB de RAM del equipo de trabajo.
-- El mejor modelo se elige por la precisión por canción en validación, que es la tarea real, y los empates se deshacen con la pérdida.
+- Cada configuración se entrena con tres semillas y se presenta la media y la desviación típica, como la validación cruzada de las diapositivas. Con 197 canciones en validación, una sola ejecución varía varios puntos por azar y no distingue una mejora real del ruido.
+- El test se pasa a los modelos de las tres semillas de la configuración elegida, para no volver a elegir la mejor semilla. La demo usa el modelo de la primera semilla.
+- La mejor época se elige por la accuracy por canción en validación, que es la tarea real, y los empates se deshacen con la pérdida.
 - El espectrograma se calcula sobre el fragmento completo y se corta después en trozos de columnas. Todos los trozos de un fragmento comparten la referencia de 0 dB y el cálculo se hace una sola vez.
 - La normalización usa solo la estadística de entrenamiento, para que validación y test no influyan en el entrenamiento.
-- Se usa la división filtrada de Kereliuk, Sturm y Larsen (2015) en lugar de una aleatoria. Separa artistas entre particiones y quita réplicas, así que la precisión no sale inflada y se puede comparar con trabajos que usan la misma división.
+- Se usa la división filtrada de Kereliuk, Sturm y Larsen (2015) en lugar de una aleatoria. Separa artistas entre particiones y quita réplicas, así que la accuracy no sale inflada y se puede comparar con trabajos que usan la misma división.
 - GTZAN se descarga de Hugging Face (`marsyas/gtzan`) y no de Kaggle. El audio es el mismo, pero no hace falta cuenta, ocupa menos (solo audio) y permite una descarga automática y reproducible, también en Colab.
 - Dataset GTZAN con división filtrada y por canción. FMA y otros géneros quedan fuera del alcance.
 - Comparación de una CNN propia, ResNet-18 (ImageNet) y CNN14 (AudioSet).
@@ -74,7 +83,6 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
 ### A estudiar
-- Al final, con todos los experimentos hechos, repetir E1 y el mejor modelo con tres semillas y dar media y desviación en la tabla final. Si dos modelos quedan a menos de unos 5 puntos, repetir también los dos para ver si la diferencia es real.
 - Publicar los pesos entrenados en releases de GitHub, con una tarea `uv run poe download-models` que los baje y compruebe su SHA-256, como la descarga de GTZAN. Solo se suben los pesos propios. Los preentrenados de partida (ImageNet y CNN14 original) se descargan de su fuente oficial, y los ajustados a partir de ellos se publican solo si su licencia lo permite, citada en `docs/creditos.md`. Basta con los modelos de la tabla final y de la demo. Para CNN14, que ocupa unos 300 MB, se valorará guardarla en float16. Cada release se crea con la confirmación del autor.
 - Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
 

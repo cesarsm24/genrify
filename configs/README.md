@@ -8,7 +8,7 @@ Valores comunes a todos los experimentos. Las claves van en inglés y están fij
 
 | Clave | Valor | Qué controla |
 |---|---|---|
-| `seed` | 42 | Semilla de Python, NumPy y PyTorch |
+| `seeds` | [42, 43, 44] | Semillas de Python, NumPy y PyTorch. Cada configuración se entrena una vez por semilla |
 | `audio.sample_rate` | 22050 | Frecuencia de muestreo en Hz |
 | `audio.chunk_seconds` | 3.0 | Duración de cada trozo que ve la red |
 | `audio.chunk_overlap` | 0.5 | Solape entre trozos, como fracción de su duración |
@@ -19,11 +19,11 @@ Valores comunes a todos los experimentos. Las claves van en inglés y están fij
 | `spectrogram.top_db` | 80 | Rango dinámico máximo en dB |
 | `loader.batch_size` | 32 | Trozos por lote |
 | `loader.num_workers` | 2 | Procesos que preparan los lotes |
-| `training.epochs` | 40 | Épocas máximas |
+| `training.epochs` | 30 | Épocas máximas, en las que se reparte el decaimiento coseno |
 | `training.learning_rate` | 0.001 | Tasa inicial de AdamW, con decaimiento coseno |
 | `training.weight_decay` | 0.0001 | Penalización de los pesos |
 | `training.label_smoothing` | 0.1 | Suavizado de las etiquetas |
-| `training.patience` | 8 | Épocas sin mejorar antes de parar |
+| `training.patience` | 10 | Épocas sin mejorar antes de parar |
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
 
 ## Experimentos
@@ -48,4 +48,4 @@ from genrify.config import load_config
 config = load_config("base.yaml")
 ```
 
-`load_config` busca el archivo tal cual o dentro de `configs/`, aplica la herencia y añade la clave `name` con el nombre del archivo.
+`load_config` busca el archivo tal cual, desde la raíz del repositorio o dentro de `configs/`, aplica la herencia y añade la clave `name` con el nombre del archivo.

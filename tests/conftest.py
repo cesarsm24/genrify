@@ -18,7 +18,7 @@ from genrify import paths
 
 SR = 22050
 CONFIG = {
-    "seed": 42,
+    "seeds": [42],
     "audio": {"sample_rate": SR, "chunk_seconds": 1.0, "chunk_overlap": 0.5},
     "spectrogram": {
         "n_fft": 1024,

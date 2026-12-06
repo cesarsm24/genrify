@@ -8,7 +8,7 @@ Curso:      2026/2027
 Licencia:   MIT
 
 Optimizador AdamW, pérdida de entropía cruzada con label smoothing y tasa de aprendizaje
-con decaimiento coseno. Tras cada época se mide la precisión por canción en validación, se
+con decaimiento coseno. Tras cada época se mide la accuracy por canción en validación, se
 guardan los pesos de la mejor época y se para si no mejora en patience épocas seguidas. Con
 197 canciones en validación hay muchos empates, que se deshacen con la pérdida.
 """
@@ -38,7 +38,8 @@ def train_one_epoch(
     """Recorre una vez el conjunto de entrenamiento.
 
     Returns:
-        Pérdida media y precisión por trozo.
+        Pérdida media sin label smoothing, comparable con la de validación, y accuracy por
+        trozo. Las dos se miden durante la propia época, con dropout activo.
     """
     model.train()
     total_loss, correct, seen = 0.0, 0, 0
@@ -49,7 +50,7 @@ def train_one_epoch(
         loss = criterion(logits, y)
         loss.backward()
         optimizer.step()
-        total_loss += loss.item() * len(y)
+        total_loss += nn.functional.cross_entropy(logits.detach(), y).item() * len(y)
         correct += (logits.argmax(dim=1) == y).sum().item()
         seen += len(y)
     return total_loss / seen, correct / seen
@@ -62,7 +63,7 @@ def validate(
     criterion: nn.Module,
     device: torch.device,
 ) -> dict[str, float]:
-    """Mide pérdida y precisión por trozo y por canción en un conjunto de evaluación."""
+    """Mide pérdida y accuracy por trozo y por canción en un conjunto de evaluación."""
     probabilities = predict(model, loader, device)
     labels = torch.as_tensor(dataset.labels)
     loss = criterion(torch.log(torch.as_tensor(probabilities).clamp_min(1e-8)), labels).item()
@@ -97,7 +98,8 @@ def fit(
         Modelo con los pesos de la mejor época e historial con una fila por época.
     """
     model.to(device)
-    # La pérdida con label smoothing es la que se optimiza. En validación se mide sin suavizar.
+    # Se optimiza la pérdida con label smoothing, pero en entrenamiento y en validación se
+    # registra sin suavizar, para que las dos curvas midan lo mismo.
     criterion = nn.CrossEntropyLoss(label_smoothing=training["label_smoothing"])
     nll = nn.NLLLoss()
     optimizer = torch.optim.AdamW(

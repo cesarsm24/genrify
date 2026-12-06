@@ -89,14 +89,14 @@ def summary() -> pd.DataFrame:
 
 
 def per_genre() -> pd.DataFrame:
-    """Precisión y F1 inventados por género para el mejor modelo."""
-    accuracy = [0.78, 0.97, 0.74, 0.70, 0.76, 0.86, 0.95, 0.80, 0.73, 0.55]
-    f1 = [p - rng.uniform(0.0, 0.04) for p in accuracy]
-    return pd.DataFrame({"genre": GENRES, "accuracy": accuracy, "f1": np.round(f1, 4)})
+    """Recall y F1 inventados por género para el mejor modelo."""
+    recall = [0.78, 0.97, 0.74, 0.70, 0.76, 0.86, 0.95, 0.80, 0.73, 0.55]
+    f1 = [p - rng.uniform(0.0, 0.04) for p in recall]
+    return pd.DataFrame({"genre": GENRES, "recall": recall, "f1": np.round(f1, 4)})
 
 
 def plot_comparison(df: pd.DataFrame) -> None:
-    """Barras horizontales con la precisión en validación de cada modelo."""
+    """Barras horizontales con la accuracy en validación de cada modelo."""
     labels = [
         f"{MODEL_NAMES[m]}\n{VARIANT_NAMES[v].lower()}"
         for m, v in zip(df.model, df.variant, strict=True)
@@ -106,7 +106,7 @@ def plot_comparison(df: pd.DataFrame) -> None:
     ax.barh(labels, df.accuracy * 100, color=colors, height=0.6)
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Precisión en validación (%)")
+    ax.set_xlabel("Accuracy en validación (%)")
     ax.grid(axis="y", visible=False)
     best = df.accuracy.idxmax()
     ax.annotate(
@@ -123,14 +123,14 @@ def plot_comparison(df: pd.DataFrame) -> None:
 
 
 def plot_per_genre(df: pd.DataFrame) -> None:
-    """Precisión por género con el color fijo de cada uno."""
+    """Recall por género con el color fijo de cada uno."""
     fig, ax = plt.subplots(figsize=(9, 4))
-    ax.bar(NAMES, df.accuracy * 100, color=[figures.genre_color(g) for g in GENRES], width=0.7)
+    ax.bar(NAMES, df.recall * 100, color=[figures.genre_color(g) for g in GENRES], width=0.7)
     ax.set_ylim(0, 100)
-    ax.set_ylabel("Precisión (%)")
+    ax.set_ylabel("Recall (%)")
     ax.grid(axis="x", visible=False)
     ax.tick_params(axis="x", rotation=30)
-    ax.set_title("Precisión por género (CNN14)")
+    ax.set_title("Recall por género (CNN14)")
     figures.save_figure(fig, "ejemplo_por_genero", FIGURES)
     plt.close(fig)
 
@@ -138,7 +138,7 @@ def plot_per_genre(df: pd.DataFrame) -> None:
 def plot_confusion(df: pd.DataFrame) -> None:
     """Matriz de confusión normalizada con la rampa azul del proyecto."""
     matrix = rng.uniform(0, 0.04, (10, 10))
-    np.fill_diagonal(matrix, df.accuracy)
+    np.fill_diagonal(matrix, df.recall)
     matrix[9, 0], matrix[9, 6], matrix[3, 7], matrix[2, 9] = 0.15, 0.12, 0.12, 0.10
     matrix = matrix / matrix.sum(axis=1, keepdims=True)
     fig, ax = plt.subplots(figsize=(7, 6))
@@ -175,7 +175,7 @@ def plot_curves() -> None:
         ax.plot(epochs_axis, validation * 100, color=color, label=MODEL_NAMES[model])
         ax.plot(epochs_axis, training * 100, color=color, linestyle="--", linewidth=1.2)
     ax.set_xlabel("Época")
-    ax.set_ylabel("Precisión (%)")
+    ax.set_ylabel("Accuracy (%)")
     ax.set_ylim(0, 100)
     ax.legend(title="Validación (continua)\nEntrenamiento (discontinua)", loc="lower right")
     ax.set_title("Curvas de aprendizaje")
@@ -216,14 +216,14 @@ def write_tables(df: pd.DataFrame, genre: pd.DataFrame) -> None:
         {
             "Modelo": [MODEL_NAMES[m] for m in df.model],
             "Variante": [VARIANT_NAMES[v] for v in df.variant],
-            "Precisión": df.accuracy,
+            "Accuracy": df.accuracy,
             "F1 macro": df.f1_macro,
         }
     )
     (FOLDER / "tabla_resumen.tex").write_text(
         tables.latex_table(
             view,
-            ["Precisión", "F1 macro"],
+            ["Accuracy", "F1 macro"],
             ["3.2cm", "3.2cm", "2.6cm", "2.6cm"],
             "Resultados en validación de cada modelo (datos de ejemplo).",
             "tab:resumen",
@@ -232,21 +232,21 @@ def write_tables(df: pd.DataFrame, genre: pd.DataFrame) -> None:
         encoding="utf-8",
     )
     (FOLDER / "tabla_resumen.md").write_text(
-        tables.markdown_table(view, ["Precisión", "F1 macro"]) + "\n", encoding="utf-8"
+        tables.markdown_table(view, ["Accuracy", "F1 macro"]) + "\n", encoding="utf-8"
     )
     genre_view = pd.DataFrame(
         {
             "Género": [f"\\genero{{{g}}}{{{figures.GENRE_NAMES[g]}}}" for g in genre.genre],
-            "Precisión": genre.accuracy,
+            "Recall": genre.recall,
             "F1": genre.f1,
         }
     )
     (FOLDER / "tabla_por_genero.tex").write_text(
         tables.latex_table(
             genre_view,
-            ["Precisión", "F1"],
+            ["Recall", "F1"],
             ["4cm", "2.6cm", "2.6cm"],
-            "Precisión y F1 por género del mejor modelo (datos de ejemplo).",
+            "Recall y F1 por género del mejor modelo (datos de ejemplo).",
             "tab:por_genero",
         )
         + "\n",

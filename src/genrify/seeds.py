@@ -22,7 +22,7 @@ def set_seed(seed: int) -> None:
     """Fija la semilla de todas las fuentes de azar.
 
     Args:
-        seed: Semilla común, la clave seed de la configuración.
+        seed: Semilla de la ejecución, una de las de la clave seeds de la configuración.
     """
     random.seed(seed)
     np.random.seed(seed)
@@ -38,7 +38,8 @@ def set_seed(seed: int) -> None:
 def seed_worker(worker_id: int) -> None:
     """Da a cada proceso del DataLoader una semilla derivada de la principal.
 
-    Se pasa como worker_init_fn para que los recortes aleatorios no se repitan entre procesos.
+    Se pasa como worker_init_fn para que cada proceso tenga su propio estado de NumPy y random,
+    distinto del de los demás y fijado por la semilla de la ejecución.
     """
     worker_seed = torch.initial_seed() % 2**32
     np.random.seed(worker_seed)

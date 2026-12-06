@@ -62,18 +62,20 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 
 | ID | Experimento | Pregunta | Terminado cuando hay |
 |---|---|---|---|
-| E1 | CNN propia desde cero | ¿Cuánto se acierta sin ayuda? | Precisión en validación y curvas de aprendizaje |
+| E1 | CNN propia desde cero | ¿Cuánto se acierta sin ayuda? | Accuracy en validación y curvas de aprendizaje |
 | E2 | ResNet-18 de ImageNet, congelada frente a ajuste fino | ¿Sirve lo aprendido con fotos? ¿Cuánto reentrenar? | Tabla comparativa de las dos variantes y sus curvas |
 | E3 | CNN14 de AudioSet | ¿Es mejor transferir desde sonidos? | Fila en la tabla comparativa general |
 | E4 | Hiperparámetros sobre el mejor modelo | ¿Qué configuración funciona mejor? | Tabla con tasa de aprendizaje, duración del trozo y dropout |
-| E5 | Con y sin data augmentation | ¿Cuánto ayuda? | Comparación de precisión y figura con ejemplos aumentados |
-| E6 | Evaluación final y análisis de errores | ¿Qué géneros confunde y por qué? | Precisión en test, matriz de confusión y curvas ROC por género |
+| E5 | Con y sin data augmentation | ¿Cuánto ayuda? | Comparación de accuracy y figura con ejemplos aumentados |
+| E6 | Evaluación final y análisis de errores | ¿Qué géneros confunde y por qué? | Accuracy en test, matriz de confusión y curvas ROC por género |
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? | Mapas de calor de varios géneros y explicación |
 | E8 | Ensemble (opcional, si da tiempo) | ¿Aciertan más juntas? | Fila del ensemble en la tabla general |
 
 **Entrenamiento.** AdamW, planificador de tasa de aprendizaje, label smoothing, dropout y parada temprana.
 
-**Métricas.** Precisión global y por género, F1 macro, matriz de confusión y curvas ROC por género.
+**Métricas.** Accuracy global, precision, recall y F1 por género, F1 macro, matriz de confusión y curvas ROC por género. Se nombran como en las diapositivas de la asignatura.
+
+**Semillas.** Cada configuración se entrena con tres semillas y se da la media y la desviación típica. Con 197 canciones en validación, una sola ejecución no distingue una mejora real del ruido. El test se pasa a los modelos de las tres semillas de la configuración elegida.
 
 ## 7. Demo
 

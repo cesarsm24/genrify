@@ -7,9 +7,12 @@ Autor:      César Sánchez Montes
 Curso:      2026/2027
 Licencia:   MIT
 
-Los CSV guardan las métricas entre 0 y 1. Aquí se pasan a porcentaje con un decimal y coma
-decimal, y se marca en negrita el mejor valor de cada columna de métricas.
+Los CSV guardan las métricas entre 0 y 1, con una fila por semilla. Aquí se resumen las
+semillas con su media y desviación típica, se pasan a porcentaje con un decimal y coma decimal,
+y se marca en negrita el mejor valor de cada columna de métricas.
 """
+
+import math
 
 import pandas as pd
 
@@ -28,27 +31,67 @@ SUMMARY_COLUMNS = [
 ]
 
 
-def percentage(value: float) -> str:
+# Métricas que se resumen entre semillas y columnas que identifican una configuración.
+METRIC_COLUMNS = ["accuracy", "f1_macro"]
+RUN_COLUMNS = ["experiment", "model", "variant", "split", "config"]
+
+
+def _decimal(value: float) -> str:
+    """Proporción en porcentaje con un decimal y coma decimal, sin el símbolo."""
+    return f"{value * 100:.1f}".replace(".", ",")
+
+
+def percentage(value: float, std: float | None = None) -> str:
     """Convierte una proporción en porcentaje con un decimal y coma decimal.
 
     Args:
         value: Proporción entre 0 y 1.
+        std: Desviación típica entre semillas, también como proporción. Si falta o no se puede
+            calcular, porque solo hay una semilla, se escribe solo el valor.
 
     Returns:
-        Texto como «61,3 %».
+        Texto como «61,3 %» o «61,3 ± 1,2 %».
     """
-    return f"{value * 100:.1f}".replace(".", ",") + " %"
+    if std is None or math.isnan(std):
+        return _decimal(value) + " %"
+    return f"{_decimal(value)} ± {_decimal(std)} %"
 
 
-def _format_cells(df: pd.DataFrame, metrics: list[str], bold: str) -> list[list[str]]:
+def seed_summary(summary: pd.DataFrame) -> pd.DataFrame:
+    """Resume las filas de resumen.csv de cada configuración, una por semilla.
+
+    Args:
+        summary: Contenido de resultados/resumen.csv.
+
+    Returns:
+        Una fila por configuración y partición con el número de semillas, la media de cada
+        métrica y su desviación típica muestral en la columna con el sufijo _std.
+    """
+    grouped = summary.groupby(RUN_COLUMNS, sort=False)
+    result = grouped.size().rename("seeds").to_frame()
+    for metric in METRIC_COLUMNS:
+        result[metric] = grouped[metric].mean()
+        result[f"{metric}_std"] = grouped[metric].std()
+    return result.reset_index()
+
+
+def _visible(df: pd.DataFrame, spread: dict[str, str]) -> list[str]:
+    """Columnas que se muestran, sin las de desviación típica."""
+    return [c for c in df.columns if c not in spread.values()]
+
+
+def _format_cells(
+    df: pd.DataFrame, metrics: list[str], bold: str, spread: dict[str, str]
+) -> list[list[str]]:
     """Formatea las celdas y aplica la negrita al máximo de cada métrica."""
     rows = []
     for _, row in df.iterrows():
         cells = []
-        for column in df.columns:
+        for column in _visible(df, spread):
             value = row[column]
             if column in metrics:
-                text = percentage(value)
+                std = row[spread[column]] if column in spread else None
+                text = percentage(value, std)
                 if value == df[column].max():
                     text = bold.format(text)
                 cells.append(text)
@@ -58,19 +101,25 @@ def _format_cells(df: pd.DataFrame, metrics: list[str], bold: str) -> list[list[
     return rows
 
 
-def markdown_table(df: pd.DataFrame, metrics: list[str]) -> str:
+def markdown_table(
+    df: pd.DataFrame, metrics: list[str], spread: dict[str, str] | None = None
+) -> str:
     """Genera una tabla Markdown con las métricas en porcentaje y el mejor valor en negrita.
 
     Args:
         df: Tabla con las columnas ya renombradas para mostrar.
         metrics: Columnas que contienen proporciones entre 0 y 1.
+        spread: Columna de desviación típica de cada métrica, que se escribe junto a la media
+            con «±» y no aparece como columna propia.
 
     Returns:
         Tabla en Markdown, con las métricas alineadas a la derecha.
     """
-    header = "| " + " | ".join(df.columns) + " |"
-    alignment = "|" + "|".join("---:" if c in metrics else "---" for c in df.columns) + "|"
-    body = ["| " + " | ".join(r) + " |" for r in _format_cells(df, metrics, "**{}**")]
+    spread = spread or {}
+    columns = _visible(df, spread)
+    header = "| " + " | ".join(columns) + " |"
+    alignment = "|" + "|".join("---:" if c in metrics else "---" for c in columns) + "|"
+    body = ["| " + " | ".join(r) + " |" for r in _format_cells(df, metrics, "**{}**", spread)]
     return "\n".join([header, alignment, *body])
 
 
@@ -80,6 +129,7 @@ def latex_table(
     widths: list[str],
     caption: str,
     label: str,
+    spread: dict[str, str] | None = None,
 ) -> str:
     """Genera una tabla LaTeX con el estilo de la memoria (cabecera en tinta y bordes).
 
@@ -88,23 +138,25 @@ def latex_table(
     Args:
         df: Tabla con las columnas ya renombradas para mostrar.
         metrics: Columnas que contienen proporciones entre 0 y 1.
-        widths: Ancho de cada columna, por ejemplo «3cm».
+        widths: Ancho de cada columna visible, por ejemplo «3cm».
         caption: Pie de la tabla.
         label: Etiqueta para las referencias cruzadas.
+        spread: Columna de desviación típica de cada métrica, como en markdown_table.
 
     Returns:
         Entorno table completo, listo para incluir con \\input.
     """
+    spread = spread or {}
+    columns = _visible(df, spread)
     column_types = "|".join(
-        f"C{{{w}}}" if c in metrics else f"P{{{w}}}"
-        for c, w in zip(df.columns, widths, strict=True)
+        f"C{{{w}}}" if c in metrics else f"P{{{w}}}" for c, w in zip(columns, widths, strict=True)
     )
-    header = [f"\\cabi{{{widths[0]}}}{{{df.columns[0]}}}"] + [
-        f"\\cab{{{w}}}{{{c}}}" for c, w in zip(df.columns[1:], widths[1:], strict=True)
+    header = [f"\\cabi{{{widths[0]}}}{{{columns[0]}}}"] + [
+        f"\\cab{{{w}}}{{{c}}}" for c, w in zip(columns[1:], widths[1:], strict=True)
     ]
     rows = [
         "    " + " & ".join(r).replace("%", "\\%") + r" \\ \hline"
-        for r in _format_cells(df, metrics, "\\textbf{{{}}}")
+        for r in _format_cells(df, metrics, "\\textbf{{{}}}", spread)
     ]
     return "\n".join(
         [

@@ -145,7 +145,9 @@ def make_datasets(
     return datasets, {"mean": mean, "std": std}
 
 
-def make_loaders(datasets: dict[str, GTZANChunks], config: dict[str, Any]) -> dict[str, DataLoader]:
+def make_loaders(
+    datasets: dict[str, GTZANChunks], config: dict[str, Any], seed: int
+) -> dict[str, DataLoader]:
     """Crea los DataLoaders. Solo entrenamiento baraja, con un orden fijado por la semilla."""
     loader = config["loader"]
     workers = loader["num_workers"]
@@ -157,7 +159,7 @@ def make_loaders(datasets: dict[str, GTZANChunks], config: dict[str, Any]) -> di
             num_workers=workers,
             persistent_workers=workers > 0,
             worker_init_fn=seed_worker,
-            generator=make_generator(config["seed"]),
+            generator=make_generator(seed),
         )
         for partition, dataset in datasets.items()
     }

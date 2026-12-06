@@ -14,7 +14,11 @@
 | SpecAugment | Aumentado que tapa franjas de tiempo y de frecuencia del espectrograma |
 | Mixup | Aumentado que mezcla dos ejemplos y sus etiquetas |
 | Parada temprana | Detener el entrenamiento cuando la validación deja de mejorar |
+| Semilla | Número que fija el azar del entrenamiento. Cada configuración se entrena con tres para medir cuánto varía el resultado |
 | Label smoothing | Suavizar las etiquetas para que la red no se confíe en exceso |
+| Accuracy | Proporción de canciones bien clasificadas, sobre el total |
+| Precision | De las canciones que la red asigna a un género, proporción que es de ese género |
+| Recall o sensibilidad | De las canciones de un género, proporción que la red reconoce como tal |
 | Matriz de confusión | Tabla que cruza el género real con el predicho |
 | F1 macro | Media del F1 de cada género, sin ponderar por su tamaño |
 | Grad-CAM | Mapa de calor que señala qué zonas del espectrograma pesan en la decisión |

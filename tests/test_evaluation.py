@@ -22,7 +22,7 @@ def test_song_vote_averages_chunks() -> None:
 
 
 def test_metrics_of_known_predictions() -> None:
-    """Tres aciertos de cuatro dan precisión 0,75 y la matriz de confusión esperada."""
+    """Tres aciertos de cuatro dan accuracy 0,75 y la matriz de confusión esperada."""
     labels = np.array([0, 0, 1, 1])
     probs = np.array([[0.9, 0.1], [0.2, 0.8], [0.3, 0.7], [0.4, 0.6]])
     metrics = classification_metrics(labels, probs)

@@ -85,7 +85,7 @@ GTZAN tiene defectos conocidos, como fragmentos repetidos, etiquetas dudosas y a
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? |
 | E8 | Ensemble de las mejores redes (opcional, si da tiempo) | ¿Aciertan más juntas que por separado? |
 
-Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con el modelo elegido. El detalle de cada experimento está en [`SPEC.md`](SPEC.md).
+Cada configuración se entrena con tres semillas y se da la media y la desviación típica, porque con 197 canciones en validación una sola ejecución no distingue una mejora real del ruido. Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con los modelos de las tres semillas de la configuración elegida. El detalle de cada experimento está en [`SPEC.md`](SPEC.md).
 
 ---
 

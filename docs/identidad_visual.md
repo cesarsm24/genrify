@@ -73,7 +73,7 @@ Mantienen el aspecto de las tablas de la Práctica 1.
 
 - Cabecera con fondo de tinta (`#16182d`) y texto blanco en negrita, con las macros `\cabi` y `\cab` de `memoria/estilo.tex`.
 - Bordes finos en todas las celdas. Texto a la izquierda y cifras centradas.
-- Porcentajes con un decimal y coma decimal (61,3 %). El mejor valor de cada columna en negrita.
+- Porcentajes con un decimal y coma decimal (61,3 %). Con varias semillas, media y desviación típica (61,3 ± 1,2 %). El mejor valor de cada columna en negrita, según la media.
 - Los géneros se escriben con su nombre en español y, si ayuda, con un cuadradito de su color delante (`\genero{rock}{Rock}`).
 - El pie va debajo de la tabla.
 - Se generan desde los CSV con `genrify.tables.latex_table`, nunca a mano.
@@ -91,4 +91,4 @@ Los colores están ya definidos en `memoria/estilo.tex`.
 - Coma como separador, punto decimal y UTF-8.
 - Nombres de columna en minúsculas, sin tildes y con guion bajo.
 - Métricas entre 0 y 1 con cuatro decimales. El redondeo a porcentaje se hace solo al generar las tablas.
-- Columnas fijas de `resultados/resumen.csv`: `experiment`, `model`, `variant`, `split`, `accuracy`, `f1_macro`, `epochs`, `seed`, `config` y `commit`.
+- Columnas fijas de `resultados/resumen.csv`: `experiment`, `model`, `variant`, `split`, `accuracy`, `f1_macro`, `epochs`, `seed`, `config` y `commit`, con una fila por semilla.

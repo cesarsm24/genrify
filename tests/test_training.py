@@ -9,6 +9,7 @@ Licencia:   MIT
 """
 
 import copy
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -20,60 +21,115 @@ from conftest import CONFIG
 from genrify import cli, paths
 from genrify.data.dataset import make_datasets, make_loaders
 from genrify.models.simple_cnn import SimpleCNN
-from genrify.training import fit
+from genrify.training import fit, train_one_epoch
 
 
 def test_fit_runs_and_records_history(fake_gtzan: Path) -> None:
     """Dos épocas dejan dos filas de historial con las métricas de validación."""
     datasets, _ = make_datasets(CONFIG, "mini")
-    loaders = make_loaders(datasets, CONFIG)
+    loaders = make_loaders(datasets, CONFIG, 42)
     model = SimpleCNN(n_classes=10, channels=[4, 8])
     _, history = fit(model, loaders, datasets, CONFIG["training"], torch.device("cpu"))
     assert [row["epoch"] for row in history] == [1, 2]
     assert {"train_loss", "valid_loss", "valid_song_accuracy"} <= set(history[0])
 
 
-def test_update_summary_replaces_same_config(tmp_path: Path) -> None:
-    """Volver a entrenar un config sustituye su fila en lugar de duplicarla."""
+def test_train_loss_is_recorded_without_label_smoothing(fake_gtzan: Path) -> None:
+    """La pérdida de entrenamiento registrada es la entropía cruzada sin suavizar.
+
+    Sin dropout, con tasa de aprendizaje cero y un loader sin barajar, la época no cambia el
+    modelo, así que su pérdida se puede recalcular y comparar con las dos versiones.
+    """
+    datasets, _ = make_datasets(CONFIG, "mini")
+    loader = make_loaders(datasets, CONFIG, 42)["valid"]
+    model = SimpleCNN(n_classes=10, channels=[4, 8], dropout=0.0)
+    smoothed = torch.nn.CrossEntropyLoss(label_smoothing=0.5)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.0)
+    loss, _ = train_one_epoch(model, loader, smoothed, optimizer, torch.device("cpu"))
+    with torch.no_grad():
+        batches = [(model(x), y) for x, y in loader]
+    seen = sum(len(y) for _, y in batches)
+    plain = sum(torch.nn.functional.cross_entropy(o, y).item() * len(y) for o, y in batches)
+    optimized = sum(smoothed(o, y).item() * len(y) for o, y in batches)
+    assert loss == pytest.approx(plain / seen)
+    assert loss != pytest.approx(optimized / seen)
+
+
+def test_update_summary_replaces_same_config_and_seed(tmp_path: Path) -> None:
+    """Volver a entrenar una semilla sustituye su fila y otra semilla añade una fila nueva."""
     summary = tmp_path / "resumen.csv"
-    row = {"config": "configs/e1.yaml", "split": "valid", "accuracy": 0.5}
+    row = {"config": "configs/e1.yaml", "split": "valid", "seed": 42, "accuracy": 0.5}
     cli.update_summary([row], summary)
     cli.update_summary([{**row, "accuracy": 0.6}], summary)
+    cli.update_summary([{**row, "seed": 43, "accuracy": 0.7}], summary)
     df = pd.read_csv(summary)
-    assert len(df) == 1
-    assert df.loc[0, "accuracy"] == 0.6
+    assert df["seed"].tolist() == [42, 43]
+    assert df["accuracy"].tolist() == [0.6, 0.7]
 
 
 def test_train_command_writes_results(
     fake_gtzan: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """genrify train guarda los pesos, el historial y la fila de resumen.csv."""
+    """genrify train entrena cada semilla y guarda sus pesos, su historial y su fila."""
     config = copy.deepcopy(CONFIG)
     config.update(
-        experiment="e1", model="simple_cnn", model_params={"channels": [4, 8]}, split="mini"
+        experiment="e1",
+        model="simple_cnn",
+        model_params={"channels": [4, 8]},
+        split="mini",
+        seeds=[1, 2],
     )
     path = tmp_path / "e1_prueba.yaml"
     path.write_text(yaml.safe_dump(config))
     cli.main(["train", str(path), "--epochs", "1"])
-    assert (paths.models_dir() / "e1_prueba.pt").exists()
-    assert len(pd.read_csv(paths.results_dir() / "e1_prueba.csv")) == 1
+    for seed in (1, 2):
+        assert (paths.models_dir() / f"e1_prueba_s{seed}.pt").exists()
+        assert len(pd.read_csv(paths.results_dir() / f"e1_prueba_s{seed}.csv")) == 1
     summary = pd.read_csv(paths.results_dir() / "resumen.csv")
-    assert summary.loc[0, "config"] == "configs/e1_prueba.yaml"
-    assert summary.loc[0, "split"] == "valid"
+    assert summary["seed"].tolist() == [1, 2]
+    assert set(summary["config"]) == {"configs/e1_prueba.yaml"}
+    assert set(summary["split"]) == {"valid"}
+    cli.main(["train", str(path), "--epochs", "1", "--seed", "3"])
+    assert pd.read_csv(paths.results_dir() / "resumen.csv")["seed"].tolist() == [1, 2, 3]
 
 
 def test_is_trained_detects_config_changes(fake_gtzan: Path, tmp_path: Path) -> None:
     """Los pesos solo cuentan como actuales si se entrenaron con la configuración del YAML."""
     config = copy.deepcopy(CONFIG)
     config.update(
-        experiment="e1", model="simple_cnn", model_params={"channels": [4, 8]}, split="mini"
+        experiment="e1",
+        model="simple_cnn",
+        model_params={"channels": [4, 8]},
+        split="mini",
+        seeds=[1, 2],
     )
     config["training"]["epochs"] = 1
     path = tmp_path / "e1_prueba.yaml"
     path.write_text(yaml.safe_dump(config))
-    assert not cli.is_trained(str(path))
-    cli.train(str(path))
-    assert cli.is_trained(str(path))
+    assert cli.pending_seeds(str(path)) == [1, 2]
+    cli.train(str(path), seed=1)
+    assert cli.is_trained(str(path), 1)
+    assert cli.pending_seeds(str(path)) == [2]
     config["model_params"]["dropout"] = 0.5
     path.write_text(yaml.safe_dump(config))
-    assert not cli.is_trained(str(path))
+    assert cli.pending_seeds(str(path)) == [1, 2]
+
+
+def test_git_commit_ignores_output_folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cambiar resultados/ no marca el commit como -dirty y cambiar el código sí."""
+    monkeypatch.setattr(paths, "ROOT", tmp_path)
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init")
+    for name in ("codigo.py", "resultados/resumen.csv"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text("a\n", encoding="utf-8")
+    git("add", ".")
+    git("-c", "user.name=Prueba", "-c", "user.email=prueba@example.com", "commit", "-m", "x")
+    assert not cli.git_commit().endswith("-dirty")
+    (tmp_path / "resultados" / "resumen.csv").write_text("b\n", encoding="utf-8")
+    assert not cli.git_commit().endswith("-dirty")
+    (tmp_path / "codigo.py").write_text("b\n", encoding="utf-8")
+    assert cli.git_commit().endswith("-dirty")

@@ -9,7 +9,7 @@ Los nombres de módulos, funciones y variables van en inglés. Los comentarios, 
 ```
 genrify/
 ├── config.py            carga y valida los YAML de configs/ (con herencia de base.yaml)
-├── seeds.py             fija todas las semillas
+├── seeds.py             fija todas las semillas de una ejecución
 ├── paths.py             dónde están datos, modelos y resultados (local o Colab)
 ├── environment.py       detecta local o Colab, prepara Colab y elige el dispositivo (CUDA, MPS o CPU)
 ├── data/
@@ -30,7 +30,7 @@ genrify/
 ├── prediction.py        de un archivo de audio al género por tramos
 ├── figures.py           identidad visual de las gráficas
 ├── tables.py            tablas Markdown y LaTeX desde los CSV
-└── cli.py               orden genrify train y comprobación de si un experimento está entrenado
+└── cli.py               orden genrify train, una ejecución por semilla, y semillas pendientes
 ```
 
 ## Local y Colab

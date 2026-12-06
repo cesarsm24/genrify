@@ -2,8 +2,10 @@
 # Cada experimento hereda estos valores con «base: base.yaml» y solo escribe lo que cambia.
 # Las claves van en inglés y los comentarios en español.
 
-# Semilla de Python, NumPy y PyTorch, para que los resultados se puedan repetir.
-seed: 42
+# Semillas de Python, NumPy y PyTorch. Cada configuración se entrena una vez por semilla y se
+# da la media y la desviación típica, porque con 197 canciones en validación una sola ejecución
+# no basta para distinguir una mejora real del ruido.
+seeds: [42, 43, 44]
 
 audio:
   # GTZAN está grabado a 22.050 Hz, comprobado en los 999 archivos legibles. Se trabaja a esa
@@ -34,16 +36,18 @@ loader:
   num_workers: 2
 
 training:
-  # Épocas máximas. La parada temprana suele terminar antes.
-  epochs: 40
+  # Épocas máximas. El decaimiento coseno se reparte en estas épocas y llega casi a cero al
+  # final, así que las últimas épocas se entrenan con pasos pequeños y estables.
+  epochs: 30
   # Tasa de aprendizaje inicial de AdamW, que baja con decaimiento coseno.
   learning_rate: 0.001
   # Penalización de los pesos de AdamW, que limita el sobreajuste.
   weight_decay: 0.0001
   # Suavizado de las etiquetas, para que la red no se confíe en exceso.
   label_smoothing: 0.1
-  # Épocas sin mejorar en validación antes de parar.
-  patience: 8
+  # Épocas sin mejorar en validación antes de parar. Con 10, un tercio del entrenamiento, la
+  # parada temprana no corta por una mala época suelta.
+  patience: 10
 
 # Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
 device: auto

@@ -7,15 +7,17 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | Notebook | Experimento (ver `SPEC.md`) | Produce |
 |---|---|---|
 | [`01_datos`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/01_datos.ipynb) | Exploración de GTZAN, división y espectrogramas | `datos_particiones` y `datos_espectrogramas` |
-| `02_e1_cnn_cero` | E1 | Curvas de aprendizaje |
+| `02_e1_cnn_cero` | E1 | Curvas de aprendizaje, variación entre semillas, recall por género y matriz de confusión |
 | `03_e2_e3_transfer` | E2 y E3 | Tabla comparativa |
 | `04_e4_e5_ajustes` | E4 y E5 | Tablas de hiperparámetros y data augmentation |
-| `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Matriz de confusión, curvas ROC y, opcionalmente, ensemble |
+| `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Ensemble opcional, y después test, matriz de confusión y curvas ROC |
 | `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
 
 ## Entrenar o leer
 
-Los notebooks de experimentos solo entrenan si no hay pesos entrenados con la configuración actual del YAML (`genrify.cli.is_trained`). Si el YAML cambia, vuelven a entrenar. Un cambio en el código sin tocar el YAML no se detecta y obliga a entrenar a mano con `uv run genrify train`.
+Cada configuración se entrena con las tres semillas de `base.yaml`. Los notebooks de experimentos solo entrenan las semillas que no tienen pesos entrenados con la configuración actual del YAML (`genrify.cli.pending_seeds`). Si el YAML cambia, vuelven a entrenar todas. Un cambio en el código sin tocar el YAML no se detecta y obliga a entrenar a mano con `uv run genrify train`.
+
+En `05_e6_e8_evaluacion` el ensemble, si se hace, se decide antes de abrir el test, porque el test se pasa una sola vez y a la configuración elegida.
 
 ## Local y Colab
 

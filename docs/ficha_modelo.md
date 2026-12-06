@@ -30,8 +30,8 @@ Recibe un archivo de audio y devuelve la probabilidad de cada uno de los diez g�
 
 | Métrica | Validación | Test |
 |---|---|---|
-| Precisión | Desde `resumen.csv` | Desde `resumen.csv` |
-| F1 macro | Desde `resumen.csv` | Desde `resumen.csv` |
+| Accuracy | Media ± desviación de las tres semillas, desde `resumen.csv` | Media ± desviación de las tres semillas, desde `resumen.csv` |
+| F1 macro | Media ± desviación de las tres semillas, desde `resumen.csv` | Media ± desviación de las tres semillas, desde `resumen.csv` |
 
 La matriz de confusión, las curvas ROC por género y el análisis de errores están en la memoria (E6).
 

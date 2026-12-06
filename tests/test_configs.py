@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Claves fijas de configs/base.yaml y el tipo que se espera en cada una.
 EXPECTED_KEYS = {
-    "seed": int,
+    "seeds": list,
     "audio": {"sample_rate": int, "chunk_seconds": float, "chunk_overlap": float},
     "spectrogram": {
         "n_fft": int,
@@ -65,3 +65,5 @@ def test_base_values_are_consistent() -> None:
     assert 0 <= audio["chunk_overlap"] < 1
     assert spec["hop_length"] < spec["n_fft"]
     assert base["device"] in {"auto", "cuda", "mps", "cpu"}
+    assert base["seeds"] and all(isinstance(seed, int) for seed in base["seeds"])
+    assert len(set(base["seeds"])) == len(base["seeds"])

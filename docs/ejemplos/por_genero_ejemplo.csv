@@ -1,4 +1,4 @@
-genre,accuracy,f1
+genre,recall,f1
 blues,0.7800,0.7490
 classical,0.9700,0.9524
 country,0.7400,0.7057

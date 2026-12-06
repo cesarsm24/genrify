@@ -1,4 +1,4 @@
-| Modelo | Variante | Precisión | F1 macro |
+| Modelo | Variante | Accuracy | F1 macro |
 |---|---|---:|---:|
 | CNN propia | Desde cero | 61,3 % | 60,4 % |
 | ResNet-18 | Congelada | 70,0 % | 69,1 % |

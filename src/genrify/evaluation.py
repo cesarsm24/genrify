@@ -52,7 +52,7 @@ def song_vote(
 
 
 def classification_metrics(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, Any]:
-    """Precisión global, F1 macro y matriz de confusión.
+    """Accuracy, F1 macro y matriz de confusión.
 
     Args:
         labels: Etiquetas verdaderas.

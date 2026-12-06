@@ -43,8 +43,8 @@ def test_normalization_uses_train_statistics(fake_gtzan: Path) -> None:
 def test_loaders_shuffle_reproducibly(fake_gtzan: Path) -> None:
     """Con la misma semilla el orden de los lotes de entrenamiento se repite."""
     datasets, _ = make_datasets(CONFIG, "mini")
-    first = [y.tolist() for _, y in make_loaders(datasets, CONFIG)["train"]]
-    second = [y.tolist() for _, y in make_loaders(datasets, CONFIG)["train"]]
+    first = [y.tolist() for _, y in make_loaders(datasets, CONFIG, 42)["train"]]
+    second = [y.tolist() for _, y in make_loaders(datasets, CONFIG, 42)["train"]]
     assert first == second
-    batch, _ = next(iter(make_loaders(datasets, CONFIG)["valid"]))
+    batch, _ = next(iter(make_loaders(datasets, CONFIG, 42)["valid"]))
     assert batch.shape[1:] == (1, 32, 43)

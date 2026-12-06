@@ -24,15 +24,17 @@ Cada experimento se describe en un archivo de `configs/` y se lanza sin tocar el
 uv run genrify train configs/e1_simple_cnn.yaml
 ```
 
-El entrenamiento deja los pesos en `modelos/` (fuera de git), el historial por época en `resultados/<config>.csv` y una fila con la precisión y el F1 macro por canción en validación en `resultados/resumen.csv`, junto con el config y el commit usados. Los notebooks leen esos resultados y generan las tablas y figuras.
+La orden entrena la configuración una vez por cada semilla de la clave `seeds` (42, 43 y 44 en `base.yaml`), aunque ya estuviera entrenada. Cada ejecución deja sus pesos en `modelos/` (fuera de git), su historial por época en `resultados/<config>_s<semilla>.csv` y una fila con la accuracy y el F1 macro por canción en validación en `resultados/resumen.csv`, junto con el config, la semilla y el commit usados. Los notebooks leen esos resultados y generan las tablas y figuras, con la media y la desviación típica de las semillas.
 
-Para una prueba rápida se puede limitar el número de épocas:
+Para entrenar una sola semilla o hacer una prueba rápida con pocas épocas:
 
 ```bash
-uv run genrify train configs/e1_simple_cnn.yaml --epochs 2
+uv run genrify train configs/e1_simple_cnn.yaml --seed 42
 ```
 
-En el Mac (MPS), cada época de E1 tarda unos 140 s.
+```bash
+uv run genrify train configs/e1_simple_cnn.yaml --seed 42 --epochs 2
+```
 
 ## Demo
 

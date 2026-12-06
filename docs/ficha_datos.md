@@ -31,7 +31,7 @@ B. L. Sturm analizó GTZAN en 2013 y documentó varios problemas que afectan a l
 - Muchos fragmentos del mismo artista dentro de un género.
 - Algunos fragmentos con distorsión o problemas de grabación.
 
-Con una división aleatoria, fragmentos casi iguales o del mismo artista caen a la vez en entrenamiento y en test, y la precisión sale inflada.
+Con una división aleatoria, fragmentos casi iguales o del mismo artista caen a la vez en entrenamiento y en test, y la accuracy sale inflada.
 
 ## División usada
 
