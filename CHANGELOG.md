@@ -8,7 +8,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 
 ### Añadido
 - `environment.use_local_cache` copia en Colab la caché de espectrogramas de Drive al disco local de la máquina y la usa desde allí (`GENRIFY_CACHE`, `paths.cache_root`). La celda de Colab de los notebooks la llama después de preparar los espectrogramas.
-- Notebook `03_e2_e3_transfer` con E2 frente a E1: parámetros entrenables, resultados por semilla y su media, curvas medias de los tres modelos, recall por género y matriz de confusión de la mejor variante. Figuras `e2_curvas`, `e2_recall_genero` y `e2_confusion`. E3 se añadirá al mismo notebook.
+- Notebook `03_e2_e3_transfer` con E2 frente a E1: parámetros entrenables, resultados por semilla y su media, curvas medias de los tres modelos, recall por género, matriz de confusión de la mejor variante y conclusión. Figuras `e2_curvas`, `e2_recall_genero` y `e2_confusion`. E3 se añadirá al mismo notebook.
 - E2: `models/resnet.py` con ResNet-18 de ImageNet, congelada o con ajuste fino, y `configs/e2_resnet_frozen.yaml` y `configs/e2_resnet_fine_tuned.yaml`. Los pesos de ImageNet se descargan de torchvision con comprobación de hash a `modelos/preentrenados/` (`paths.pretrained_dir`).
 - El optimizador recibe solo los pesos que se entrenan.
 - Descarga reproducible de GTZAN con `uv run poe download-data`, desde la copia de Hugging Face fijada a una revisión y comprobada con SHA-256 (`data/download.py`).
@@ -63,6 +63,11 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E2 con ajuste fino (ResNet-18 de ImageNet, todas las capas con tasa de aprendizaje 0,0001): 68,9 ± 1,6 % de accuracy por canción en validación y F1 macro de 67,9 ± 1,8 %. Supera a E1 en 0,4 puntos, menos que la desviación entre semillas, así que las dos quedan empatadas. Es el mejor resultado hasta ahora.
+- Partir de ImageNet acelera el aprendizaje, pero no mejora el resultado final. En la primera época el ajuste fino ya llega al 61,6 % en validación, frente al 48,4 % de E1. Hacia la época 17 las tres curvas se juntan entre el 63 y el 66 %, y en las cinco últimas épocas el ajuste fino promedia un 65,7 %, E1 un 65,3 % y la variante congelada un 63,9 %.
+- El ajuste fino sobreajusta antes que E1. La accuracy de entrenamiento por trozo supera el 99 % desde la época 3, frente a la 13 o 14 de E1, y al final la pérdida de validación es doce veces la de entrenamiento (1,18 frente a 0,10).
+- Por géneros, el ajuste fino es el que mejor reconoce pop (74 %, frente al 51 % de E1), disco (92 %) y hip-hop (100 %). Country sube del 22 al 41 %, pero un 35 % de sus canciones se siguen clasificando como pop. Rock baja del 53 al 38 %, y blues y reggae se quedan en el 49 %, por debajo de E1.
+- En Colab, con la caché en el disco local, cada época del ajuste fino tarda unos 16 s en una Tesla T4 y las tres semillas, unos 25 minutos.
 - E2 congelada (ResNet-18 de ImageNet, solo se entrena la capa nueva, 5.130 de 11,2 millones de parámetros): 66,5 ± 1,3 % de accuracy por canción en validación y F1 macro de 64,9 ± 1,3 %, dos puntos por debajo de E1. Cada época tarda unos 35 s en el Mac sin otras aplicaciones abiertas.
 - La red congelada no sobreajusta, pero se queda corta. La accuracy de entrenamiento por trozo se estanca en torno al 76 %, frente a más del 99 % de E1. En validación empieza más alta que E1 (63 % de media en la época 2, frente al 49 %) y termina al mismo nivel o algo por debajo.
 - Las características de fotos ayudan con unos géneros y perjudican a otros. Respecto a E1, country pasa del 22 al 43 % de recall, blues del 55 al 65 % y pop del 51 al 59 %. Rock baja del 53 al 26 %, reggae del 59 al 43 % y jazz del 76 al 65 %. Country se confunde sobre todo con pop (35 %) y rock con disco (24 %).
@@ -75,7 +80,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 
 ### Decisiones
 - En Colab se entrena leyendo la caché de espectrogramas desde el disco local y no desde Drive. En la primera prueba del ajuste fino de E2, con la caché en Drive, cada época tardó unos 58 s y el entrenamiento se quedó parado sin error después de la quinta.
-- El ajuste fino de E2 se entrena en Colab. En el Mac cada época tarda unos 200 s y las tres semillas llevarían unas cinco horas. Las tres semillas de una configuración se entrenan en el mismo dispositivo: E1 y E2 congelada en MPS, y el ajuste fino en CUDA.
+- El ajuste fino de E2 se entrena en Colab, con CUDA en una Tesla T4. En el Mac cada época tarda unos 200 s y las tres semillas llevarían unas cinco horas. Las tres semillas de una configuración se entrenan en el mismo dispositivo: E1 y E2 congelada en MPS, y el ajuste fino en CUDA.
 - E2 usa la misma entrada que E1, el espectrograma normalizado con la media y la desviación de entrenamiento, repetido en los tres canales que espera ResNet y sin reescalar a 224 x 224. Así solo cambia el modelo entre experimentos. No se usa la normalización de ImageNet porque un espectrograma no tiene los colores de una foto.
 - En la ResNet congelada la normalización por lotes queda en modo evaluación durante el entrenamiento, para que no cambie sus medias con los espectrogramas aunque sus pesos estén fijos.
 - El ajuste fino usa una tasa de aprendizaje de 0,0001, diez veces menor que la de base, para no destruir los pesos de ImageNet. Las diapositivas de la asignatura no tratan el transfer learning, así que es un valor de partida habitual y E4 estudia la tasa sobre el mejor modelo.
