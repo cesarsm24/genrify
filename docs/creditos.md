@@ -13,7 +13,8 @@ El código de este repositorio se publica con licencia MIT (ver [`LICENSE`](../L
 
 | Recurso | Autoría | Licencia | Estado |
 |---|---|---|---|
-| Pesos de CNN14 (PANNs) | Q. Kong et al. (2020), Zenodo 3987831 | CC BY 4.0 | Comprobado |
+| Pesos de CNN14 (PANNs), archivo `Cnn14_mAP=0.431.pth` | Q. Kong, Y. Cao, T. Iqbal, Y. Wang, W. Wang y M. D. Plumbley, «PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition», IEEE/ACM Transactions on Audio, Speech, and Language Processing, 28, 2880-2894 (2020). Registro de Zenodo 3987831 (DOI 10.5281/zenodo.3987831) | CC BY 4.0 | Comprobado en Zenodo. La descarga se verifica con el MD5 publicado |
+| Arquitectura de CNN14 | Q. Kong, código del repositorio `qiuqiangkong/audioset_tagging_cnn`, reescrito en `src/genrify/models/cnn14.py` | MIT (`LICENSE.MIT`, copyright 2018-2020 Qiuqiang Kong) | Comprobado en el repositorio |
 | Pesos de ResNet-18 de torchvision (`IMAGENET1K_V1`) | Arquitectura de K. He, X. Zhang, S. Ren y J. Sun, «Deep Residual Learning for Image Recognition» (CVPR 2016, arXiv 1512.03385). Pesos entrenados por torchvision con ImageNet | Sin licencia propia. La documentación de torchvision indica que los pesos pueden tener términos derivados del dataset de entrenamiento y que cada usuario debe comprobar si su uso está permitido. Uso académico | Comprobado en la documentación de torchvision |
 
 ## Librerías principales

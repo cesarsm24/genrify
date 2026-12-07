@@ -1,0 +1,38 @@
+# E3. CNN14 preentrenada con AudioSet y ajuste fino de todas sus capas.
+base: base.yaml
+experiment: e3
+model: cnn14
+variant: fine_tuned
+
+model_params:
+  # Se entrenan todas las capas a partir de los pesos de AudioSet.
+  freeze: false
+
+training:
+  # La misma que el ajuste fino de E2, diez veces menor que la de base, para mover poco a poco
+  # los pesos preentrenados sin destruir lo aprendido con AudioSet.
+  learning_rate: 0.0001
+
+# CNN14 impone su propia entrada, la del código original de PANNs (Kong et al., 2020). Es el
+# único cambio de E3 que no es el modelo, y es necesario porque su primera capa normaliza
+# exactamente 64 bandas mel con la estadística de AudioSet.
+audio:
+  # Frecuencia con la que se preentrenó. El audio de GTZAN se remuestrea al cargarlo.
+  sample_rate: 32000
+
+spectrogram:
+  # Ventana de 1.024 muestras (32 ms) y salto de 320 (10 ms), así que un trozo de 3 s tiene
+  # 300 columnas.
+  n_fft: 1024
+  hop_length: 320
+  n_mels: 64
+  f_min: 50
+  f_max: 14000
+  # Escala absoluta en dB (0 dB es una potencia de 1), sin recorte del rango dinámico y con
+  # relleno por reflexión en los bordes, igual que torchlibrosa en el original.
+  reference: 1.0
+  top_db: null
+  pad_mode: reflect
+  # Sin normalizar con la estadística de entrenamiento. La primera capa de la red ya normaliza
+  # cada banda con la media y la desviación aprendidas con AudioSet.
+  normalize: false

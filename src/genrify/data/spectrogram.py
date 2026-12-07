@@ -10,6 +10,11 @@ Licencia:   MIT
 El espectrograma se calcula una vez por fragmento completo y se corta después en trozos de
 columnas. Así todos los trozos de un fragmento comparten la misma referencia de 0 dB y el
 cálculo se puede guardar en caché.
+
+Por defecto el máximo de cada fragmento queda en 0 dB y se recorta a top_db por debajo. CNN14
+(E3) se preentrenó con una escala absoluta, sin recorte y con relleno por reflexión en los
+bordes, así que su configuración añade las claves opcionales reference y pad_mode para
+reproducir el espectrograma de su código original.
 """
 
 from typing import Any
@@ -27,8 +32,9 @@ def log_mel(signal: np.ndarray, sample_rate: int, spec: dict[str, Any]) -> np.nd
         spec: Sección spectrogram de la configuración.
 
     Returns:
-        Matriz float32 de forma (n_mels, columnas). El máximo del fragmento queda en 0 dB y el
-        mínimo en -top_db.
+        Matriz float32 de forma (n_mels, columnas). Sin reference, el máximo del fragmento
+        queda en 0 dB. Con reference, 0 dB corresponde a esa potencia fija. Con top_db, el
+        mínimo queda top_db por debajo del máximo.
     """
     mel = librosa.feature.melspectrogram(
         y=signal,
@@ -38,8 +44,10 @@ def log_mel(signal: np.ndarray, sample_rate: int, spec: dict[str, Any]) -> np.nd
         n_mels=spec["n_mels"],
         fmin=spec["f_min"],
         fmax=spec["f_max"],
+        pad_mode=spec.get("pad_mode", "constant"),
     )
-    return librosa.power_to_db(mel, ref=np.max, top_db=spec["top_db"]).astype(np.float32)
+    reference = spec.get("reference", np.max)
+    return librosa.power_to_db(mel, ref=reference, top_db=spec["top_db"]).astype(np.float32)
 
 
 def chunk_frames(chunk_seconds: float, sample_rate: int, hop_length: int) -> int:

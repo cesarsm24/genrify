@@ -9,12 +9,14 @@ Licencia:   MIT
 
 Los espectrogramas de cada fragmento se calculan una vez y se guardan en datos/cache/ (o en la
 carpeta de GENRIFY_CACHE), en una subcarpeta cuyo nombre recoge los parámetros de audio y
-espectrograma. Si cambia un parámetro,
-se usa otra carpeta y nunca se mezclan cálculos distintos.
+espectrograma. Si cambia un parámetro, se usa otra carpeta y nunca se mezclan cálculos
+distintos.
 Los espectrogramas no se cargan enteros en memoria. Cada trozo se lee del disco al pedirlo,
 con np.load en modo mmap, así que la memoria no crece con el tamaño del conjunto.
 La normalización usa la media y la desviación típica de entrenamiento, también para
-validación y test, para que ningún dato de evaluación influya en el entrenamiento.
+validación y test, para que ningún dato de evaluación influya en el entrenamiento. CNN14 (E3)
+la desactiva con spectrogram.normalize a false, porque normaliza la entrada con su propia
+capa de normalización por lotes, aprendida con AudioSet.
 Uso: uv run poe prepare-data
 """
 
@@ -37,10 +39,19 @@ logger = logging.getLogger(__name__)
 
 
 def cache_dir(config: dict[str, Any]) -> Path:
-    """Devuelve la carpeta de caché que corresponde a los parámetros de la configuración."""
+    """Devuelve la carpeta de caché que corresponde a los parámetros de la configuración.
+
+    Las claves opcionales reference y pad_mode solo entran en el nombre si la configuración las
+    tiene, así que las carpetas de E1 y E2 no cambian.
+    """
     spec = config["spectrogram"]
     keys = ("n_fft", "hop_length", "n_mels", "f_min", "f_max", "top_db")
-    values = [config["audio"]["sample_rate"], *(spec[key] for key in keys)]
+    optional = ("reference", "pad_mode")
+    values = [
+        config["audio"]["sample_rate"],
+        *(spec[key] for key in keys),
+        *(spec[key] for key in optional if key in spec),
+    ]
     return paths.cache_root() / "_".join(["mel", *map(str, values)])
 
 
@@ -134,11 +145,13 @@ def make_datasets(
 
     Returns:
         Datasets por partición y estadística de normalización, que se guarda con el modelo.
+        Con spectrogram.normalize a false, la media es 0 y la desviación 1, y los valores
+        llegan a la red sin cambios.
     """
     split = split or config.get("split")
     clips = read_split(split) if split else read_split()
     train = GTZANChunks(clips["train"], config)
-    mean, std = train.statistics()
+    mean, std = train.statistics() if config["spectrogram"].get("normalize", True) else (0.0, 1.0)
     train.mean, train.std = mean, std
     datasets = {"train": train}
     for partition in PARTITIONS[1:]:

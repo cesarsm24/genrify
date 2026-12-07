@@ -11,7 +11,8 @@ Licencia:   MIT
 import pytest
 import torch
 
-from genrify.models import create_model
+from genrify.models import cnn14, create_model
+from genrify.models.cnn14 import CNN14
 from genrify.models.resnet import ResNet18
 from genrify.models.simple_cnn import SimpleCNN
 
@@ -77,3 +78,62 @@ def test_e2_configs_create_both_variants() -> None:
         assert isinstance(model, ResNet18)
         assert model.freeze is frozen
     assert load_config("e2_resnet_fine_tuned.yaml")["training"]["learning_rate"] == 0.0001
+
+
+def test_cnn14_output_shape() -> None:
+    """Un trozo de 3 s con 64 bandas da una puntuación por género."""
+    model = CNN14(n_classes=10, pretrained=False).eval()
+    assert model(torch.zeros(2, 1, 64, 300)).shape == (2, 10)
+
+
+def test_frozen_cnn14_only_trains_the_classifier() -> None:
+    """Congelada, solo el clasificador nuevo tiene pesos entrenables."""
+    model = CNN14(n_classes=10, freeze=True, pretrained=False)
+    trainable = {name for name, p in model.named_parameters() if p.requires_grad}
+    assert trainable == {"classifier.weight", "classifier.bias"}
+    tuned = CNN14(n_classes=10, freeze=False, pretrained=False)
+    assert all(p.requires_grad for p in tuned.parameters())
+
+
+def test_frozen_cnn14_keeps_batch_norm_statistics() -> None:
+    """En modo de entrenamiento, la parte congelada sigue en evaluación y no cambia sus medias."""
+    model = CNN14(n_classes=10, freeze=True, pretrained=False).train()
+    assert not model.bn0.training
+    assert not model.conv_block1.training
+    assert model.classifier.training
+    before = model.bn0.running_mean.clone()
+    model(torch.randn(4, 1, 64, 300))
+    assert torch.equal(model.bn0.running_mean, before)
+
+
+def test_cnn14_loads_weights_with_the_original_layer_names(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    """Un archivo con las claves del original se carga sin el espectrograma ni fc_audioset."""
+    original = CNN14(n_classes=10, pretrained=False).state_dict()
+    original = {key: value for key, value in original.items() if not key.startswith("classifier")}
+    extra = {
+        "spectrogram_extractor.stft.conv_real.weight": torch.zeros(1),
+        "logmel_extractor.melW": torch.zeros(1),
+        "fc_audioset.weight": torch.zeros(527, 2048),
+        "fc_audioset.bias": torch.zeros(527),
+    }
+    weights = tmp_path / "cnn14.pth"
+    torch.save({"model": {**original, **extra}, "iteration": 0}, weights)
+    monkeypatch.setattr(cnn14, "download_weights", lambda: weights)
+    model = CNN14(n_classes=10)
+    assert torch.equal(model.fc1.weight, original["fc1.weight"])
+
+
+def test_e3_configs_create_both_variants() -> None:
+    """Las configuraciones de E3 crean la variante congelada y la de ajuste fino."""
+    from genrify.config import load_config
+
+    for name, frozen in (("e3_cnn14_frozen.yaml", True), ("e3_cnn14_fine_tuned.yaml", False)):
+        config = load_config(name)
+        config["model_params"]["pretrained"] = False
+        model = create_model(config, n_classes=10)
+        assert isinstance(model, CNN14)
+        assert model.freeze is frozen
+        assert config["spectrogram"]["n_mels"] == cnn14.MEL_BINS
+    assert load_config("e3_cnn14_fine_tuned.yaml")["training"]["learning_rate"] == 0.0001

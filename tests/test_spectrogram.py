@@ -44,6 +44,18 @@ def test_log_mel_shape_and_range() -> None:
     assert mel.min() >= -spec["top_db"]
 
 
+def test_log_mel_with_cnn14_settings() -> None:
+    """Con la configuración de E3 hay 64 bandas, 100 columnas por segundo y escala absoluta."""
+    config = load_config("e3_cnn14_frozen.yaml")
+    sample_rate, spec = config["audio"]["sample_rate"], config["spectrogram"]
+    mel = log_mel(_tone(30.0, sample_rate), sample_rate, spec)
+    assert mel.shape == (64, 3001)
+    # 0 dB es una potencia de 1, así que el máximo no se lleva a 0 y no hay recorte.
+    assert mel.max() != 0.0
+    assert mel.max() - mel.min() > 80
+    assert chunk_frames(3.0, sample_rate, spec["hop_length"]) == 300
+
+
 def test_chunks_of_gtzan_clip() -> None:
     """Un fragmento de 30 s da 19 trozos de 3 s con la mitad de solape."""
     size = chunk_frames(3.0, SR, 512)

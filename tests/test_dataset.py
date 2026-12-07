@@ -8,6 +8,7 @@ Curso:      2026/2027
 Licencia:   MIT
 """
 
+import copy
 from pathlib import Path
 
 import numpy as np
@@ -38,6 +39,25 @@ def test_normalization_uses_train_statistics(fake_gtzan: Path) -> None:
     train = torch.cat([datasets["train"][i][0].flatten() for i in range(len(datasets["train"]))])
     assert abs(float(train.mean())) < 0.1
     assert abs(float(train.std()) - 1) < 0.1
+
+
+def test_normalization_can_be_disabled(fake_gtzan: Path) -> None:
+    """Con spectrogram.normalize a false los trozos llegan en dB, sin restar ni dividir."""
+    config = copy.deepcopy(CONFIG)
+    config["spectrogram"]["normalize"] = False
+    datasets, stats = make_datasets(config, "mini")
+    assert stats == {"mean": 0.0, "std": 1.0}
+    chunk, _ = datasets["train"][0]
+    assert float(chunk.max()) <= 0.0
+    assert float(chunk.min()) >= -80.0
+
+
+def test_optional_spectrogram_keys_change_the_cache_folder() -> None:
+    """reference y pad_mode solo cambian la carpeta si la configuración los tiene."""
+    config = copy.deepcopy(CONFIG)
+    assert cache_dir(config).name == "mel_22050_1024_512_32_0_11025_80"
+    config["spectrogram"].update({"reference": 1.0, "pad_mode": "reflect", "normalize": False})
+    assert cache_dir(config).name == "mel_22050_1024_512_32_0_11025_80_1.0_reflect"
 
 
 def test_loaders_shuffle_reproducibly(fake_gtzan: Path) -> None:

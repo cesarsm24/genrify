@@ -35,6 +35,16 @@ Cada experimento hereda de `base.yaml` y solo escribe lo que cambia. El nombre d
 | `e1_simple_cnn.yaml` | E1 | CNN propia desde cero |
 | `e2_resnet_frozen.yaml` | E2 | ResNet-18 de ImageNet congelada, solo se entrena la capa final |
 | `e2_resnet_fine_tuned.yaml` | E2 | ResNet-18 de ImageNet con ajuste fino de todas las capas y tasa de aprendizaje 0,0001 |
+| `e3_cnn14_frozen.yaml` | E3 | CNN14 de AudioSet congelada, con su propia entrada (32 kHz, 64 bandas y escala absoluta en dB) |
+| `e3_cnn14_fine_tuned.yaml` | E3 | CNN14 de AudioSet con ajuste fino de todas las capas, su propia entrada y tasa de aprendizaje 0,0001 |
+
+E3 cambia también el espectrograma, porque la primera capa de CNN14 normaliza exactamente 64 bandas con la estadística de AudioSet. Sus valores son los del código original de PANNs y usan tres claves opcionales que `base.yaml` no tiene.
+
+| Clave opcional | Valor en E3 | Qué controla |
+|---|---|---|
+| `spectrogram.reference` | 1.0 | Potencia que corresponde a 0 dB. Sin ella, el máximo de cada fragmento queda en 0 dB |
+| `spectrogram.pad_mode` | reflect | Relleno de los bordes antes de la STFT. Sin ella, ceros |
+| `spectrogram.normalize` | false | Si es false, no se normaliza con la estadística de entrenamiento |
 
 ```yaml
 base: base.yaml

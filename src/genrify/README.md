@@ -23,7 +23,7 @@ genrify/
 │   ├── __init__.py      create_model(name)
 │   ├── simple_cnn.py    CNN propia (E1)
 │   ├── resnet.py        ResNet-18 de ImageNet, congelada o con ajuste fino (E2)
-│   └── cnn14.py         CNN14 de PANNs adaptada (E3)
+│   └── cnn14.py         CNN14 de PANNs con pesos de AudioSet, congelada o con ajuste fino (E3)
 ├── training.py          bucle de entrenamiento, validación y mejor época
 ├── evaluation.py        métricas, matriz de confusión, curvas ROC y voto por canción
 ├── explainability.py    Grad-CAM y SHAP
@@ -76,7 +76,7 @@ Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/
 2. Datos: `data/` y notebook 01. Hechos.
 3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`. Hechos.
 4. E2: `models/resnet`. Hecho.
-5. E3: `models/cnn14`.
+5. E3: `models/cnn14`. Hecho.
 6. E5: `augmentation`.
 7. E7: `explainability`.
 8. Demo: `prediction`.

@@ -7,8 +7,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- E3: `models/cnn14.py` con CNN14 de PANNs (Kong et al., 2020), congelada o con ajuste fino, y `configs/e3_cnn14_frozen.yaml` y `configs/e3_cnn14_fine_tuned.yaml`. La arquitectura se reescribe a partir del código original (MIT) con los mismos nombres de capa, y los pesos de AudioSet (`Cnn14_mAP=0.431.pth`, CC BY 4.0) se descargan de Zenodo a `modelos/preentrenados/` y se comprueban con su MD5.
+- Claves opcionales del espectrograma `reference`, `pad_mode` y `normalize`, para reproducir la entrada de CNN14. Las configuraciones que no las usan no cambian, ni sus carpetas de caché ni sus pesos entrenados.
 - `environment.use_local_cache` copia en Colab la caché de espectrogramas de Drive al disco local de la máquina y la usa desde allí (`GENRIFY_CACHE`, `paths.cache_root`). La celda de Colab de los notebooks la llama después de preparar los espectrogramas.
-- Notebook `03_e2_e3_transfer` con E2 frente a E1: parámetros entrenables, resultados por semilla y su media, curvas medias de los tres modelos, recall por género, matriz de confusión de la mejor variante y conclusión. Figuras `e2_curvas`, `e2_recall_genero` y `e2_confusion`. E3 se añadirá al mismo notebook.
+- Notebook `03_e2_e3_transfer` con E2 y E3 frente a E1: parámetros entrenables, resultados por semilla y su media, curvas medias, recall por género, matriz de confusión de la mejor variante y conclusión. Las figuras pasan a llamarse `e2_e3_curvas`, `e2_e3_recall_genero` y `e2_e3_confusion` cuando el notebook se ejecute con E3, y entonces se borran las de E2 solo.
 - E2: `models/resnet.py` con ResNet-18 de ImageNet, congelada o con ajuste fino, y `configs/e2_resnet_frozen.yaml` y `configs/e2_resnet_fine_tuned.yaml`. Los pesos de ImageNet se descargan de torchvision con comprobación de hash a `modelos/preentrenados/` (`paths.pretrained_dir`).
 - El optimizador recibe solo los pesos que se entrenan.
 - Descarga reproducible de GTZAN con `uv run poe download-data`, desde la copia de Hugging Face fijada a una revisión y comprobada con SHA-256 (`data/download.py`).
@@ -63,6 +65,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- El espectrograma de E3 calculado con librosa reproduce el de torchlibrosa del código original de PANNs. En 10 fragmentos de validación, uno por género, la mayor diferencia es de 0,0017 dB, con valores entre -100 y 26 dB.
 - E2 con ajuste fino (ResNet-18 de ImageNet, todas las capas con tasa de aprendizaje 0,0001): 68,9 ± 1,6 % de accuracy por canción en validación y F1 macro de 67,9 ± 1,8 %. Supera a E1 en 0,4 puntos, menos que la desviación entre semillas, así que las dos quedan empatadas. Es el mejor resultado hasta ahora.
 - Partir de ImageNet acelera el aprendizaje, pero no mejora el resultado final. En la primera época el ajuste fino ya llega al 61,6 % en validación, frente al 48,4 % de E1. Hacia la época 17 las tres curvas se juntan entre el 63 y el 66 %, y en las cinco últimas épocas el ajuste fino promedia un 65,7 %, E1 un 65,3 % y la variante congelada un 63,9 %.
 - El ajuste fino sobreajusta antes que E1. La accuracy de entrenamiento por trozo supera el 99 % desde la época 3, frente a la 13 o 14 de E1, y al final la pérdida de validación es doce veces la de entrenamiento (1,18 frente a 0,10).
@@ -79,6 +82,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- E3 usa la entrada de CNN14 y no la de E1 y E2. Son 32 kHz, ventana de 1.024 y salto de 320, 64 bandas entre 50 y 14.000 Hz y escala absoluta en dB sin recorte. Su primera capa normaliza exactamente 64 bandas con la estadística de AudioSet, así que con el espectrograma de E1 se perdería buena parte de lo aprendido. Por la misma razón no se normaliza con la estadística de entrenamiento.
+- El espectrograma de CNN14 se calcula con librosa y se guarda en la caché, en lugar de hacerlo dentro de la red con torchlibrosa. Así no se añade una dependencia y el cálculo se hace una sola vez.
+- CNN14 se entrena sin el SpecAugment ni el mixup que su código original aplica con AudioSet, para que E3 se entrene igual que E1 y E2. La data augmentation se estudia en E5.
+- En la CNN14 congelada solo se entrena el clasificador nuevo, de 2.048 entradas, y la normalización por lotes y el dropout interno quedan en modo evaluación. El dropout del embedding sigue activo, como el del clasificador de la ResNet congelada.
 - En Colab se entrena leyendo la caché de espectrogramas desde el disco local y no desde Drive. En la primera prueba del ajuste fino de E2, con la caché en Drive, cada época tardó unos 58 s y el entrenamiento se quedó parado sin error después de la quinta.
 - El ajuste fino de E2 se entrena en Colab, con CUDA en una Tesla T4. En el Mac cada época tarda unos 200 s y las tres semillas llevarían unas cinco horas. Las tres semillas de una configuración se entrenan en el mismo dispositivo: E1 y E2 congelada en MPS, y el ajuste fino en CUDA.
 - E2 usa la misma entrada que E1, el espectrograma normalizado con la media y la desviación de entrenamiento, repetido en los tres canales que espera ResNet y sin reescalar a 224 x 224. Así solo cambia el modelo entre experimentos. No se usa la normalización de ImageNet porque un espectrograma no tiene los colores de una foto.
