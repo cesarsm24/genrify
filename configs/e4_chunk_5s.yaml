@@ -1,0 +1,9 @@
+# E4. CNN14 congelada (e3_cnn14_frozen) con trozos de 5 s en lugar de 3 s.
+base: e3_cnn14_frozen.yaml
+experiment: e4
+variant: chunk_5s
+
+audio:
+  # Con el mismo solape del 50 %, cada canción da 11 trozos de 500 columnas en lugar de 19 de
+  # 300. La caché no cambia, porque guarda el espectrograma entero y el trozo se corta al leerlo.
+  chunk_seconds: 5.0

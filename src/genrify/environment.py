@@ -63,7 +63,7 @@ def setup(storage: str = DRIVE_STORAGE) -> None:
     logger.info("Datos, modelos, resultados y figuras en %s", storage)
 
 
-def use_local_cache(local: str = LOCAL_CACHE) -> None:
+def use_local_cache(local: str = LOCAL_CACHE, folders: list[str] | None = None) -> None:
     """En Colab, copia la caché de espectrogramas de Drive al disco local y la usa desde allí.
 
     Cada época lee miles de trozos pequeños. Leídos desde Drive, el entrenamiento va más lento
@@ -73,12 +73,16 @@ def use_local_cache(local: str = LOCAL_CACHE) -> None:
 
     Args:
         local: Carpeta del disco local de la máquina donde se copia la caché.
+        folders: Subcarpetas de la caché que se copian, una por configuración de espectrograma
+            (el nombre de dataset.cache_dir). Si es None se copia la caché entera. Copiar solo
+            las que usa el notebook ahorra varios minutos al empezar cada sesión.
     """
     if not in_colab():
         logger.info("Ejecución local, la caché se lee de su carpeta")
         return
     source = paths.data_dir() / "cache"
-    shutil.copytree(source, local, dirs_exist_ok=True)
+    for folder in folders if folders is not None else [""]:
+        shutil.copytree(source / folder, os.path.join(local, folder), dirs_exist_ok=True)
     os.environ["GENRIFY_CACHE"] = local
     logger.info("Caché de espectrogramas copiada de %s a %s", source, local)
 

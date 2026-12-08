@@ -1,0 +1,8 @@
+# E4. CNN14 congelada (e3_cnn14_frozen) con más dropout sobre el embedding.
+base: e3_cnn14_frozen.yaml
+experiment: e4
+variant: dropout_0.7
+
+model_params:
+  # Comprueba si regularizar más el clasificador mejora la validación.
+  dropout: 0.7

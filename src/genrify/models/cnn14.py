@@ -41,6 +41,10 @@ WEIGHTS_MD5 = "541141fa2ee191a88f24a3219fff024e"
 MEL_BINS = 64
 # Canales de salida de cada bloque convolucional.
 CHANNELS = (64, 128, 256, 512, 1024, 2048)
+# Dropout del código original. El de los bloques y el del pooling solo actúan con ajuste fino.
+# El del embedding es el valor por defecto del parámetro dropout, que estudia E4.
+BLOCK_DROPOUT = 0.2
+EMBEDDING_DROPOUT = 0.5
 
 
 class ConvBlock(nn.Module):
@@ -64,17 +68,26 @@ class ConvBlock(nn.Module):
 class CNN14(nn.Module):
     """CNN14 de AudioSet con un clasificador nuevo para los géneros."""
 
-    def __init__(self, n_classes: int, freeze: bool = False, pretrained: bool = True) -> None:
+    def __init__(
+        self,
+        n_classes: int,
+        freeze: bool = False,
+        pretrained: bool = True,
+        dropout: float = EMBEDDING_DROPOUT,
+    ) -> None:
         """Construye la red.
 
         Args:
             n_classes: Número de géneros.
             freeze: Si es True, solo se entrena el clasificador nuevo.
+            dropout: Probabilidad de dropout sobre el embedding, antes del clasificador nuevo.
+                Actúa también con la red congelada.
             pretrained: Si es True, carga los pesos de AudioSet. Los tests usan False para
                 no descargar nada.
         """
         super().__init__()
         self.freeze = freeze
+        self.dropout = dropout
         self.bn0 = nn.BatchNorm2d(MEL_BINS)
         inputs = (1, *CHANNELS[:-1])
         for i, (in_channels, out_channels) in enumerate(zip(inputs, CHANNELS, strict=True), 1):
@@ -117,13 +130,13 @@ class CNN14(nn.Module):
         for i in range(1, len(CHANNELS) + 1):
             pool = (2, 2) if i < len(CHANNELS) else (1, 1)
             x = getattr(self, f"conv_block{i}")(x, pool)
-            x = nn.functional.dropout(x, p=0.2, training=inner)
+            x = nn.functional.dropout(x, p=BLOCK_DROPOUT, training=inner)
         # Media en frecuencia y, en el tiempo, suma del máximo y la media.
         x = torch.mean(x, dim=3)
         x = torch.amax(x, dim=2) + torch.mean(x, dim=2)
-        x = nn.functional.dropout(x, p=0.5, training=inner)
+        x = nn.functional.dropout(x, p=EMBEDDING_DROPOUT, training=inner)
         embedding = nn.functional.dropout(
-            nn.functional.relu(self.fc1(x)), p=0.5, training=self.training
+            nn.functional.relu(self.fc1(x)), p=self.dropout, training=self.training
         )
         return self.classifier(embedding)
 

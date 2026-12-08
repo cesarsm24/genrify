@@ -70,3 +70,22 @@ def test_local_cache_copies_and_switches_in_colab(
     assert os.environ["GENRIFY_CACHE"] == str(local)
     assert paths.cache_root() == local
     assert (local / "mel_prueba" / "blues" / "blues.00000.npy").read_bytes() == b"datos"
+
+
+def test_local_cache_copies_only_the_requested_folders(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Con folders solo se copian esas subcarpetas de la caché."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path / "drive"))
+    monkeypatch.setenv("GENRIFY_CACHE", "")
+    monkeypatch.delenv("GENRIFY_CACHE")
+    monkeypatch.setattr(environment, "in_colab", lambda: True)
+    for folder in ("mel_usada", "mel_otra"):
+        spectrogram = paths.data_dir() / "cache" / folder / "blues" / "blues.00000.npy"
+        spectrogram.parent.mkdir(parents=True)
+        spectrogram.write_bytes(b"datos")
+    local = tmp_path / "local"
+    use_local_cache(str(local), folders=["mel_usada"])
+    assert (local / "mel_usada" / "blues" / "blues.00000.npy").exists()
+    assert not (local / "mel_otra").exists()
+    assert paths.cache_root() == local

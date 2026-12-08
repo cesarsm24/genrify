@@ -1,0 +1,9 @@
+# E4. CNN14 congelada (e3_cnn14_frozen) con trozos de 10 s, la duración de los clips de
+# AudioSet con los que se preentrenó.
+base: e3_cnn14_frozen.yaml
+experiment: e4
+variant: chunk_10s
+
+audio:
+  # Con el mismo solape del 50 %, cada canción da 5 trozos de 1.000 columnas.
+  chunk_seconds: 10.0

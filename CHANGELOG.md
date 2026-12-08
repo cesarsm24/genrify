@@ -7,6 +7,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- E4: seis configuraciones que parten de `e3_cnn14_frozen.yaml` y cambian un solo valor, la tasa de aprendizaje (`e4_lr_00001`, `e4_lr_001`), la duración del trozo (`e4_chunk_5s`, `e4_chunk_10s`) y el dropout del embedding (`e4_dropout_02`, `e4_dropout_07`).
+- Notebook `04_e4_e5_ajustes` con la parte de E4: tabla frente a la configuración de partida, figuras `e4_ajustes` y `e4_curvas` y elección de la configuración. Una variante solo sustituye a la de partida si su media la supera por más de la desviación típica combinada de las dos. Se probó con resultados inventados antes de entrenar.
+- `model_params.dropout` en CNN14 para el dropout del embedding, con 0,5 por defecto, el del código original. Las configuraciones de E3 no cambian.
 - E3: `models/cnn14.py` con CNN14 de PANNs (Kong et al., 2020), congelada o con ajuste fino, y `configs/e3_cnn14_frozen.yaml` y `configs/e3_cnn14_fine_tuned.yaml`. La arquitectura se reescribe a partir del código original (MIT) con los mismos nombres de capa, y los pesos de AudioSet (`Cnn14_mAP=0.431.pth`, CC BY 4.0) se descargan de Zenodo a `modelos/preentrenados/` y se comprueban con su MD5.
 - Claves opcionales del espectrograma `reference`, `pad_mode` y `normalize`, para reproducir la entrada de CNN14. Las configuraciones que no las usan no cambian, ni sus carpetas de caché ni sus pesos entrenados.
 - `environment.use_local_cache` copia en Colab la caché de espectrogramas de Drive al disco local de la máquina y la usa desde allí (`GENRIFY_CACHE`, `paths.cache_root`). La celda de Colab de los notebooks la llama después de preparar los espectrogramas.
@@ -54,6 +57,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- `environment.use_local_cache` acepta `folders` para copiar a Colab solo las carpetas de caché que usa el notebook. El notebook 04 copia solo la de CNN14, que comparten todas las variantes de E4.
 - `notebooks/README.md` explica cómo repartir un notebook entre local y Colab. Antes de abrirlo en Colab se suben a Drive los pesos y `resultados/` ya entrenados en local, y al volver se añaden las filas nuevas de `resumen.csv` al archivo local sin sustituirlo. Los notebooks 02 y 03 tienen enlace para abrirlos en Colab.
 - Cada configuración se entrena con tres semillas (`seeds: [42, 43, 44]` en `base.yaml`). `genrify train` entrena todas o solo la de `--seed`, los pesos y el historial llevan la semilla en el nombre (`e1_simple_cnn_s42`), `resumen.csv` guarda una fila por semilla y `tables.seed_summary` las resume en media y desviación típica. `cli.pending_seeds` dice qué semillas faltan por entrenar.
 - La columna `commit` de `resumen.csv` no se marca como `-dirty` por cambios en `resultados/` y `figuras/`, que escribe el propio entrenamiento.
@@ -89,7 +93,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
-- CNN14 congelada es la configuración de partida de E4. El ajuste fino de CNN14 se deja con la misma receta que el de E2 (tasa de aprendizaje diez veces menor) para que E2 y E3 sean comparables. Ajustar su tasa de aprendizaje o descongelar solo los últimos bloques queda para E4.
+- CNN14 congelada es la configuración de partida de E4. El ajuste fino de CNN14 se deja con la misma receta que el de E2 (tasa de aprendizaje diez veces menor) para que E2 y E3 sean comparables. E4 estudia la variante congelada, así que no se prueban otras tasas para el ajuste fino ni descongelar solo los últimos bloques.
 - E3 se entrena en Colab, con CUDA en una Tesla T4, y el notebook 03 se ejecuta allí entero porque los pesos de CNN14 (unos 320 MB por semilla) no caben en el disco del Mac. Para ello se suben a Drive los resultados y pesos de E1 y E2 entrenados en local.
 - E3 usa la entrada de CNN14 y no la de E1 y E2. Son 32 kHz, ventana de 1.024 y salto de 320, 64 bandas entre 50 y 14.000 Hz y escala absoluta en dB sin recorte. Su primera capa normaliza exactamente 64 bandas con la estadística de AudioSet, así que con el espectrograma de E1 se perdería buena parte de lo aprendido. Por la misma razón no se normaliza con la estadística de entrenamiento.
 - El espectrograma de CNN14 se calcula con librosa y se guarda en la caché, en lugar de hacerlo dentro de la red con torchlibrosa. Así no se añade una dependencia y el cálculo se hace una sola vez.

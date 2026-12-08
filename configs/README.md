@@ -38,6 +38,17 @@ Cada experimento hereda de `base.yaml` y solo escribe lo que cambia. El nombre d
 | `e3_cnn14_frozen.yaml` | E3 | CNN14 de AudioSet congelada, con su propia entrada (32 kHz, 64 bandas y escala absoluta en dB) |
 | `e3_cnn14_fine_tuned.yaml` | E3 | CNN14 de AudioSet con ajuste fino de todas las capas, su propia entrada y tasa de aprendizaje 0,0001 |
 
+Los archivos de E4 heredan de `e3_cnn14_frozen.yaml`, la mejor configuración de E3, y cada uno cambia un solo valor.
+
+| Archivo | Qué cambia respecto a `e3_cnn14_frozen.yaml` |
+|---|---|
+| `e4_lr_00001.yaml` | Tasa de aprendizaje 0,0001 en lugar de 0,001 |
+| `e4_lr_001.yaml` | Tasa de aprendizaje 0,01 |
+| `e4_chunk_5s.yaml` | Trozos de 5 s en lugar de 3 s |
+| `e4_chunk_10s.yaml` | Trozos de 10 s, la duración de los clips de AudioSet |
+| `e4_dropout_02.yaml` | Dropout del embedding 0,2 en lugar de 0,5 |
+| `e4_dropout_07.yaml` | Dropout del embedding 0,7 |
+
 E3 cambia también el espectrograma, porque la primera capa de CNN14 normaliza exactamente 64 bandas con la estadística de AudioSet. Sus valores son los del código original de PANNs y usan tres claves opcionales que `base.yaml` no tiene.
 
 | Clave opcional | Valor en E3 | Qué controla |

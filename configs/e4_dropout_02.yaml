@@ -1,0 +1,9 @@
+# E4. CNN14 congelada (e3_cnn14_frozen) con menos dropout sobre el embedding.
+base: e3_cnn14_frozen.yaml
+experiment: e4
+variant: dropout_0.2
+
+model_params:
+  # El de partida es 0,5, el del código original. La red congelada apenas sobreajusta, así que
+  # con menos dropout el clasificador puede aprovechar más el embedding.
+  dropout: 0.2

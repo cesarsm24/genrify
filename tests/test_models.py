@@ -95,6 +95,16 @@ def test_frozen_cnn14_only_trains_the_classifier() -> None:
     assert all(p.requires_grad for p in tuned.parameters())
 
 
+def test_cnn14_dropout_is_configurable() -> None:
+    """El dropout del embedding sale de model_params y vale 0,5 por defecto, como en el original."""
+    assert CNN14(n_classes=10, pretrained=False).dropout == cnn14.EMBEDDING_DROPOUT == 0.5
+    model = CNN14(n_classes=10, freeze=True, pretrained=False, dropout=0.0).train()
+    x = torch.randn(2, 1, cnn14.MEL_BINS, 100)
+    # Sin dropout y con la red congelada, el modo entrenamiento da la misma salida que evaluación.
+    with torch.no_grad():
+        assert torch.allclose(model(x), model.eval()(x))
+
+
 def test_frozen_cnn14_keeps_batch_norm_statistics() -> None:
     """En modo de entrenamiento, la parte congelada sigue en evaluación y no cambia sus medias."""
     model = CNN14(n_classes=10, freeze=True, pretrained=False).train()

@@ -1,0 +1,8 @@
+# E4. CNN14 congelada (e3_cnn14_frozen) con una tasa de aprendizaje diez veces mayor.
+base: e3_cnn14_frozen.yaml
+experiment: e4
+variant: lr_0.01
+
+training:
+  # Comprueba si el clasificador sigue siendo estable con pasos más grandes.
+  learning_rate: 0.01
