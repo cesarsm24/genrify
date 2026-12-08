@@ -8,3 +8,9 @@ e2,resnet18,frozen,valid,0.6802,0.6637,30,44,configs/e2_resnet_frozen.yaml,16290
 e2,resnet18,fine_tuned,valid,0.6701,0.6614,30,42,configs/e2_resnet_fine_tuned.yaml,e35ec79
 e2,resnet18,fine_tuned,valid,0.7005,0.6974,30,43,configs/e2_resnet_fine_tuned.yaml,e35ec79
 e2,resnet18,fine_tuned,valid,0.6954,0.6770,30,44,configs/e2_resnet_fine_tuned.yaml,e35ec79
+e3,cnn14,frozen,valid,0.7716,0.7693,30,42,configs/e3_cnn14_frozen.yaml,c0accc7
+e3,cnn14,frozen,valid,0.7868,0.7828,30,43,configs/e3_cnn14_frozen.yaml,c0accc7
+e3,cnn14,frozen,valid,0.7766,0.7699,30,44,configs/e3_cnn14_frozen.yaml,c0accc7
+e3,cnn14,fine_tuned,valid,0.7716,0.7638,30,42,configs/e3_cnn14_fine_tuned.yaml,c0accc7
+e3,cnn14,fine_tuned,valid,0.7513,0.7485,30,43,configs/e3_cnn14_fine_tuned.yaml,c0accc7
+e3,cnn14,fine_tuned,valid,0.7614,0.7588,30,44,configs/e3_cnn14_fine_tuned.yaml,c0accc7
