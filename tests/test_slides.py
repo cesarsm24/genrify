@@ -22,9 +22,12 @@ from genrify.prediction import Prediction
 
 def overview() -> pd.DataFrame:
     """Resumen inventado con todas las configuraciones de E1 a E4."""
-    configs = [c for c, _, _ in slides.BASELINES] + [
-        c for f in slides.E4_FACTORS.values() for c in f.values()
-    ]
+    configs = (
+        [c for c, _, _ in slides.BASELINES]
+        + [c for f in slides.E4_FACTORS.values() for c in f.values()]
+        + [c for f in slides.E5_FROZEN.values() for c in f.values()]
+        + [slides.E5_FINE_TUNED]
+    )
     rows = {}
     for i, config in enumerate(dict.fromkeys(configs)):
         model = "simple_cnn" if "e1" in config else "resnet18" if "resnet" in config else "cnn14"
@@ -79,6 +82,14 @@ def test_factor_chart_has_a_dot_per_value() -> None:
     assert chart.count('class="band"') == len(slides.E4_FACTORS)
 
 
+def test_factor_chart_highlights_the_chosen() -> None:
+    """En E5 va en tinta la configuración elegida y no la de partida."""
+    chosen = slides.E5_FROZEN["Red congelada"]["Las tres"]
+    chart = slides.factor_chart(overview(), slides.E5_FROZEN, slides.E4_BASE, highlight=chosen)
+    assert chart.count(f'fill="{figures.INK}"') == 1
+    assert chart.count('class="band"') == 1
+
+
 def test_waveform_has_one_column_per_step() -> None:
     """La onda se dibuja con el número de columnas pedido."""
     svg = slides.waveform_svg(np.sin(np.linspace(0, 60, 9_000)), columns=90)
@@ -113,7 +124,7 @@ def test_template_holes_are_filled() -> None:
     known = {
         **slides.asset_values(),
         **slides.split_values(),
-        **slides.result_values(slides.summary_by_config()),
+        **slides.result_values(slides.summary_by_config(), "configs/e5_frozen_all.yaml"),
     }
     missing = set(template.get_identifiers()) - set(known)
     assert missing

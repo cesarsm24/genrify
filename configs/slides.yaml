@@ -8,6 +8,9 @@ weights: e1_simple_cnn_s42.pt
 # que se ve bien cómo se pasa de los tramos a la canción.
 example: metal/metal.00016.wav
 
+# Configuración elegida en validación al cerrar E5, la que pasa a test en E6.
+chosen: configs/e5_frozen_all.yaml
+
 # Segundos que se analizan del ejemplo, como en la demo.
 max_seconds: 30
 

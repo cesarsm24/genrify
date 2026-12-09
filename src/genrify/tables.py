@@ -13,6 +13,7 @@ y se marca en negrita el mejor valor de cada columna de métricas.
 """
 
 import math
+from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
@@ -37,8 +38,15 @@ RUN_COLUMNS = ["experiment", "model", "variant", "split", "config"]
 
 
 def _decimal(value: float) -> str:
-    """Proporción en porcentaje con un decimal y coma decimal, sin el símbolo."""
-    return f"{value * 100:.1f}".replace(".", ",")
+    """Proporción en porcentaje con un decimal y coma decimal, sin el símbolo.
+
+    Las métricas llevan cuatro decimales, así que la media de tres semillas cae a menudo justo
+    en la mitad, como 76,65 %. En coma flotante esa media sale un poco por encima o por debajo
+    según la plataforma, y el redondeo cambiaría de un equipo a otro. Por eso se recorta antes
+    a seis decimales y se redondea la mitad hacia arriba.
+    """
+    percent = Decimal(f"{value * 100:.6f}").quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return str(percent).replace(".", ",")
 
 
 def percentage(value: float, std: float | None = None) -> str:

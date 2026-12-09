@@ -7,6 +7,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Diapositiva de E5 en la presentación, con la accuracy de cada técnica sobre la banda de la red sin aumentos y la configuración elegida en tinta. La configuración elegida está en `configs/slides.yaml`.
 - Presentación en HTML (`presentacion/slides.py` y `template.html`), un único archivo que funciona sin conexión con lienzo fijo de 1920 × 1080, Inter incrustada, separadores de sección con las barras del logo y avance paso a paso. Las gráficas de E1 a E4 se dibujan en SVG desde `resultados/resumen.csv` y la diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`. Se regenera con `uv run poe slides`.
 - Inter 4.1 en `docs/fuente/`, con su licencia SIL OFL 1.1. La demo y la presentación la incrustan, así que se ven igual sin conexión.
 - `prediction.py`, que clasifica un audio cualquiera por tramos con el mismo espectrograma, corte y voto que la evaluación. Lee la configuración y la normalización del propio archivo de pesos, así que cambiar de modelo es cambiar de archivo.
@@ -66,6 +67,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- `tables.percentage` redondea la mitad hacia arriba tras recortar a seis decimales. La media de tres semillas con cuatro decimales cae a menudo justo en la mitad, y en coma flotante salía 76,6 % en el Mac y 76,7 % en Colab para la misma media.
 - `test_patience_stops_early_only_when_set` fija la estadística de la normalización por lotes. Con tasa de aprendizaje cero esa estadística seguía cambiando, y el test dependía del orden en que se ejecutaban los demás.
 - El mensaje de inicio de cada entrenamiento dice qué configuración y semilla empiezan (`e4_lr_001, semilla 44`), además del entorno.
 - El historial por época guarda la tasa de aprendizaje con cuatro cifras significativas (`cli.save_history`). Con cuatro decimales las de 0,0001 o menos salían como 0.0000. Los historiales ya guardados no cambian.
@@ -81,10 +83,15 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E5 (data augmentation sobre CNN14, tres semillas): pasa a E6 CNN14 congelada con las tres técnicas juntas, con un 78,7 ± 0,0 % de accuracy por canción en validación y un F1 macro de 77,9 ± 0,4 %. Supera a la red sin aumentos en 0,85 puntos frente a un umbral de 0,77 y es la única de E5 que pasa la regla de E4. La ganancia equivale a menos de dos canciones de 197. Lo que más cambia es la estabilidad, porque las tres semillas dan la misma cifra.
+- Por separado ninguna técnica llega al umbral. SpecAugment se queda más cerca (78,5 ± 0,3 %, 0,68 puntos frente a 0,83), el recorte aleatorio llega a un 78,3 ± 0,6 % y mixup se queda en un 77,7 ± 0,5 %.
+- La accuracy de entrenamiento por trozo, medida sobre los trozos ya aumentados, baja del 83,4 % sin aumentos al 76,0 % con SpecAugment, al 62,2 % con mixup y al 55,5 % con las tres. La validación no baja con ninguna. La red congelada apenas sobreajusta, así que la data augmentation tiene poco que corregir.
+- Con ajuste fino las tres técnicas bajan la accuracy de entrenamiento del 100 % al 74,0 % y suben la validación de un 76,1 ± 1,0 % a un 76,7 ± 0,9 %, lejos del umbral de 1,35. El ajuste fino sigue por debajo de la red congelada.
+- E5 se repartió entre dos cuentas de Colab al agotarse el cupo de GPU. La segunda recibió una copia de `resultados/` y entrenó solo las configuraciones que faltaban. Cada época tarda unos 31 s congelada y 81 s con ajuste fino en una Tesla T4.
 - E4 (CNN14 congelada, un factor cada vez, tres semillas): ninguna variante supera a la configuración de E3 por más de la desviación típica combinada, así que se mantiene la de E3 (77,8 ± 0,8 %) y no se entrena ninguna combinación. La regla se fijó antes de entrenar.
 - La tasa de aprendizaje es el único factor con un efecto claro, y solo cuando baja. Con 0,0001 la red llega a un 75,0 ± 0,3 %, 2,9 puntos menos, porque el decaimiento coseno reduce la tasa antes de que termine de converger. Con 0,01 llega a un 78,5 ± 0,8 %, con una curva de validación el doble de inestable y la mejor época al final, cuando la tasa ya ha bajado a 0,001 o menos.
 - Los trozos de 5 s (78,5 ± 0,8 %) y de 10 s (77,5 ± 0,6 %) mejoran la accuracy por trozo, del 70,5 % al 72,8 y al 73,4 % en las cinco últimas épocas, pero casi no cambian la accuracy por canción. Con 10 s cada época tarda 28 s en lugar de 34.
-- El dropout de 0,2 da la media más alta de E4, un 78,8 ± 0,8 % y un F1 macro de 78,2 ± 0,9 %. Su ganancia de 1,0 puntos se queda a menos de una décima del umbral de 1,1. Con 0,7 baja a un 77,3 ± 0,8 %.
+- El dropout de 0,2 da la media más alta de E4, un 78,9 ± 0,8 % y un F1 macro de 78,2 ± 0,9 %. Su ganancia de 1,0 puntos se queda a menos de una décima del umbral de 1,1. Con 0,7 baja a un 77,3 ± 0,8 %.
 - El dropout de 0,2 y los trozos de 5 s mejoran a la partida en la mejor época y en la media de las cinco últimas (77,2 y 77,5 %, frente al 76,7 %), siempre por menos de un punto. Quedan anotados como los cambios que conviene probar si se ajusta la configuración final.
 - E3 congelada (CNN14 de AudioSet, solo se entrena la capa nueva, 20.490 de 79,7 millones de parámetros): 77,8 ± 0,8 % de accuracy por canción en validación y F1 macro de 77,4 ± 0,8 %. Es el mejor resultado hasta ahora, 8,9 puntos por encima del ajuste fino de E2 y 9,3 por encima de E1. Transferir desde sonidos funciona mucho mejor que desde fotos.
 - E3 congelada es estable. En la primera época ya llega al 73,4 % de media en validación, en las cinco últimas promedia un 76,7 % y la accuracy de entrenamiento por trozo se queda en torno al 83 %. Elegir la mejor época suma 1,1 puntos, frente a unos 3 en E1.

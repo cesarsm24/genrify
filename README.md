@@ -106,10 +106,17 @@ Resultados en validación, como media ± desviación típica de las semillas. El
 | E4 | CNN14 congelada, tasa de aprendizaje 0,01 | 3 | 78,5 ± 0,8 % | 77,8 ± 0,9 % |
 | E4 | CNN14 congelada, trozos de 5 s | 3 | 78,5 ± 0,8 % | 78,0 ± 0,9 % |
 | E4 | CNN14 congelada, trozos de 10 s | 3 | 77,5 ± 0,6 % | 77,1 ± 0,6 % |
-| E4 | CNN14 congelada, dropout 0,2 | 3 | **78,8 ± 0,8 %** | **78,2 ± 0,9 %** |
+| E4 | CNN14 congelada, dropout 0,2 | 3 | **78,9 ± 0,8 %** | **78,2 ± 0,9 %** |
 | E4 | CNN14 congelada, dropout 0,7 | 3 | 77,3 ± 0,8 % | 76,8 ± 0,7 % |
+| E5 | CNN14 congelada, recorte aleatorio | 3 | 78,3 ± 0,6 % | 78,0 ± 0,6 % |
+| E5 | CNN14 congelada, SpecAugment | 3 | 78,5 ± 0,3 % | 77,9 ± 0,4 % |
+| E5 | CNN14 congelada, mixup | 3 | 77,7 ± 0,5 % | 77,0 ± 0,5 % |
+| E5 | CNN14 congelada, las tres técnicas | 3 | 78,7 ± 0,0 % | 77,9 ± 0,4 % |
+| E5 | CNN14 con ajuste fino, las tres técnicas | 3 | 76,7 ± 0,9 % | 75,9 ± 1,1 % |
 
 Cada variante de E4 cambia un solo valor de E3 congelada, que usa una tasa de aprendizaje de 0,001, trozos de 3 s y un dropout de 0,5. La configuración elegida sigue siendo la de E3 congelada, porque ninguna variante supera su media por más de la desviación típica combinada de las dos.
+
+E5 aplica la data augmentation solo a los trozos de entrenamiento y sigue la misma regla. Solo la pasan las tres técnicas juntas sobre CNN14 congelada, con 0,85 puntos más y un umbral de 0,77. Es la configuración que se evalúa en test.
 
 ---
 

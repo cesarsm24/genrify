@@ -41,6 +41,12 @@ def test_latex_uses_report_style() -> None:
     assert r"\label{tab:res}" in tex
 
 
+def test_percentage_rounds_halves_the_same_everywhere() -> None:
+    """Una media justo en la mitad se redondea hacia arriba, venga por encima o por debajo."""
+    assert tables.percentage(0.7664999999999998) == "76,7 %"
+    assert tables.percentage(0.7665000000000002) == "76,7 %"
+
+
 def test_percentage_with_standard_deviation() -> None:
     """Con desviación se escribe «media ± desviación %», y sin ella o con NaN solo la media."""
     assert tables.percentage(0.6904, 0.0123) == "69,0 ± 1,2 %"

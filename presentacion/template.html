@@ -346,7 +346,7 @@ $cover_bars
   <h2>Ocho experimentos</h2>
   <div class="content"><div class="map">
     <div><b>E1</b>CNN propia desde cero</div>
-    <div><b>E5</b>Data augmentation<em>en curso</em></div>
+    <div><b>E5</b>Data augmentation</div>
     <div><b>E2</b>ResNet-18 de ImageNet</div>
     <div class="is-pending"><b>E6</b>Evaluación en test</div>
     <div><b>E3</b>CNN14 de AudioSet</div>
@@ -375,8 +375,15 @@ $cover_bars
     <div class="column"><h3>Recorte aleatorio</h3><p>Cada trozo empieza en un punto distinto del fragmento.</p></div>
     <div class="column"><h3>SpecAugment</h3><p>Tapa franjas de tiempo y de frecuencia del espectrograma.</p></div>
     <div class="column"><h3>Mixup</h3><p>Mezcla dos trozos y sus etiquetas en la misma proporción.</p></div>
-  </div>
-  <p class="pending">Resultados en cuanto terminen los entrenamientos de E5.</p></div>
+  </div></div>
+</section>
+
+<section class="slide" data-section="Experimentos">
+  <h2>Juntas ganan por poco</h2>
+  <p class="note" style="margin-top: 18px">E5 sobre CNN14 congelada. La banda gris es la red sin data augmentation</p>
+  $e5_chart
+  <p class="takeaway" data-step="1">Las tres juntas, $chosen_accuracy. <span>$chosen_gain puntos más, igual en las tres semillas.</span></p>
+  <p class="takeaway" data-step="2" style="margin-top: 14px"><span>Con ajuste fino se quedan en $e5_fine_tuned_accuracy.</span></p>
 </section>
 
 <section class="slide divider" data-section="Resultado en test">

@@ -74,6 +74,18 @@ E4_FACTORS = {
     },
 }
 
+# Técnicas de E5 sobre CNN14 congelada, de menos a más, y su versión con ajuste fino.
+E5_FROZEN = {
+    "Red congelada": {
+        "Ninguna": E4_BASE,
+        "Recorte aleatorio": "configs/e5_frozen_crop.yaml",
+        "SpecAugment": "configs/e5_frozen_spec_augment.yaml",
+        "Mixup": "configs/e5_frozen_mixup.yaml",
+        "Las tres": "configs/e5_frozen_all.yaml",
+    }
+}
+E5_FINE_TUNED = "configs/e5_fine_tuned_all.yaml"
+
 
 def data_uri(content: bytes, mime: str) -> str:
     """Incrusta un archivo en el HTML para no depender de rutas ni de conexión."""
@@ -147,13 +159,31 @@ def baseline_chart(overview: pd.DataFrame) -> str:
     )
 
 
-def factor_chart(overview: pd.DataFrame, factors: dict[str, dict[str, str]], base: str) -> str:
+def factor_chart(
+    overview: pd.DataFrame,
+    factors: dict[str, dict[str, str]],
+    base: str,
+    highlight: str | None = None,
+    label: str = "Accuracy por canción de cada variante de E4",
+    height: int = 560,
+) -> str:
     """Puntos con su desviación para cada valor de cada factor, sobre la banda de la partida.
 
     Un panel por factor, con el eje vertical común. La banda gris es la media ± desviación de
     la configuración de partida, así se ve de un vistazo qué valores se salen de ella.
+
+    Args:
+        overview: Resumen por configuración de summary_by_config.
+        factors: Nombre de cada panel con sus valores y la configuración de cada uno.
+        base: Configuración de partida, que marca la banda.
+        highlight: Configuración que va en tinta. Si no se da, es la de partida.
+        label: Descripción de la gráfica para los lectores de pantalla.
+        height: Alto del dibujo en el lienzo, con las etiquetas de abajo incluidas.
     """
-    panel, gap, height, top, bottom = 470, 70, 560, 20, 90
+    gap, top, bottom = 70, 20, 90
+    # Los paneles se reparten el mismo ancho total, haya uno o varios.
+    panel = (1620 - gap * (len(factors) - 1)) / len(factors)
+    highlight = highlight or base
     values = [overview.loc[c, "accuracy"] for f in factors.values() for c in f.values()]
     spreads = [overview.loc[c, "accuracy_std"] for f in factors.values() for c in f.values()]
     low = np.floor((min(values) - max(spreads)) * 100 - 0.5) / 100
@@ -175,7 +205,7 @@ def factor_chart(overview: pd.DataFrame, factors: dict[str, dict[str, str]], bas
         for k, (label, config) in enumerate(options.items()):
             mean, std = overview.loc[config, ["accuracy", "accuracy_std"]]
             x = x0 + panel * (k + 0.5) / len(options)
-            is_base = config == base
+            is_base = config == highlight
             color = figures.INK if is_base else figures.TEXT_SECONDARY
             parts.append(
                 f'<g class="dot" style="--i: {p * len(options) + k}">'
@@ -197,8 +227,8 @@ def factor_chart(overview: pd.DataFrame, factors: dict[str, dict[str, str]], bas
         )
     width = 120 + len(factors) * (panel + gap)
     return (
-        f'<svg class="chart" viewBox="0 0 {width} {height + 40}" role="img"'
-        f' aria-label="Accuracy por canción de cada variante de E4">{"".join(parts)}</svg>'
+        f'<svg class="chart" viewBox="0 0 {width:.0f} {height + 40}" role="img"'
+        f' aria-label="{escape(label)}">{"".join(parts)}</svg>'
     )
 
 
@@ -345,10 +375,17 @@ def example_values(settings: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def result_values(overview: pd.DataFrame) -> dict[str, str]:
-    """Cifras de los resultados que aparecen en el texto de las diapositivas."""
+def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
+    """Cifras de los resultados que aparecen en el texto de las diapositivas.
+
+    Args:
+        overview: Resumen por configuración de summary_by_config.
+        chosen: Configuración elegida en validación, la que pasa a test.
+    """
     e1 = overview.loc["configs/e1_simple_cnn.yaml", "accuracy"]
     e3 = overview.loc[E4_BASE]
+    best = overview.loc[chosen]
+    fine_tuned = overview.loc[E5_FINE_TUNED]
     gain = (e3["accuracy"] - e1) * 100
     return {
         "e1_accuracy": percent(e1),
@@ -356,6 +393,19 @@ def result_values(overview: pd.DataFrame) -> dict[str, str]:
         "e3_gain": f"{gain:.0f}",
         "baseline_chart": baseline_chart(overview),
         "e4_chart": factor_chart(overview, E4_FACTORS, E4_BASE),
+        "e5_chart": factor_chart(
+            overview,
+            E5_FROZEN,
+            E4_BASE,
+            highlight=chosen,
+            label="Accuracy por canción de cada técnica de E5 sobre CNN14 congelada",
+            height=430,
+        ),
+        "chosen_accuracy": tables.percentage(best["accuracy"], best["accuracy_std"]),
+        "chosen_gain": f"{(best['accuracy'] - e3['accuracy']) * 100:.1f}".replace(".", ","),
+        "e5_fine_tuned_accuracy": tables.percentage(
+            fine_tuned["accuracy"], fine_tuned["accuracy_std"]
+        ),
     }
 
 
@@ -399,7 +449,7 @@ def build(settings: dict[str, Any]) -> str:
     values = {
         **asset_values(),
         **split_values(),
-        **result_values(overview),
+        **result_values(overview, settings["chosen"]),
         **example_values(settings),
     }
     template = Template((HERE / "template.html").read_text(encoding="utf-8"))
