@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- `genrify evaluate` y `cli.evaluate`, que pasan unos pesos ya entrenados por una partición, añaden su fila a `resumen.csv` y guardan la probabilidad de cada género para cada canción. Rechazan pesos entrenados con otra configuración que la del YAML (`cli.load_trained`).
+- Notebook 05 de E6, que evalúa en test las tres semillas de CNN14 congelada con las tres técnicas de E5. Compara test con validación y da las métricas por género, la matriz de confusión, las curvas ROC y las canciones que fallan las tres semillas. Se probó antes en local con E1 sobre validación, que reproduce sus cifras, sin abrir el test.
 - Diapositiva de E5 en la presentación, con la accuracy de cada técnica sobre la banda de la red sin aumentos y la configuración elegida en tinta. La configuración elegida está en `configs/slides.yaml`.
 - Presentación en HTML (`presentacion/slides.py` y `template.html`), un único archivo que funciona sin conexión con lienzo fijo de 1920 × 1080, Inter incrustada, separadores de sección con las barras del logo y avance paso a paso. Las gráficas de E1 a E4 se dibujan en SVG desde `resultados/resumen.csv` y la diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`. Se regenera con `uv run poe slides`.
 - Inter 4.1 en `docs/fuente/`, con su licencia SIL OFL 1.1. La demo y la presentación la incrustan, así que se ven igual sin conexión.
@@ -67,6 +69,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- El notebook 04 filtra la partición de validación al resumir `resumen.csv`, que a partir de E6 tiene también filas de test.
 - `tables.percentage` redondea la mitad hacia arriba tras recortar a seis decimales. La media de tres semillas con cuatro decimales cae a menudo justo en la mitad, y en coma flotante salía 76,6 % en el Mac y 76,7 % en Colab para la misma media.
 - `test_patience_stops_early_only_when_set` fija la estadística de la normalización por lotes. Con tasa de aprendizaje cero esa estadística seguía cambiando, y el test dependía del orden en que se ejecutaban los demás.
 - El mensaje de inicio de cada entrenamiento dice qué configuración y semilla empiezan (`e4_lr_001, semilla 44`), además del entorno.

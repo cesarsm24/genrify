@@ -17,10 +17,11 @@ import pandas as pd
 import pytest
 import torch
 import yaml
-from conftest import CONFIG
+from conftest import CONFIG, SPLIT
 
 from genrify import cli, paths
 from genrify.data.dataset import make_datasets, make_loaders
+from genrify.data.gtzan import GENRES
 from genrify.models.simple_cnn import SimpleCNN
 from genrify.training import fit, train_one_epoch
 
@@ -118,6 +119,49 @@ def test_train_command_writes_results(
     assert set(summary["split"]) == {"valid"}
     cli.main(["train", str(path), "--epochs", "1", "--seed", "3"])
     assert pd.read_csv(paths.results_dir() / "resumen.csv")["seed"].tolist() == [1, 2, 3]
+
+
+def test_evaluate_writes_row_and_predictions(fake_gtzan: Path, tmp_path: Path) -> None:
+    """genrify evaluate añade la fila de la partición y guarda las probabilidades por canción."""
+    config = copy.deepcopy(CONFIG)
+    config.update(
+        experiment="e1",
+        model="simple_cnn",
+        model_params={"channels": [4, 8]},
+        split="mini",
+        seeds=[1],
+    )
+    config["training"]["epochs"] = 1
+    path = tmp_path / "e1_prueba.yaml"
+    path.write_text(yaml.safe_dump(config))
+    cli.train(str(path), seed=1)
+    cli.main(["evaluate", str(path)])
+    cli.main(["evaluate", str(path)])
+    summary = pd.read_csv(paths.results_dir() / "resumen.csv")
+    assert sorted(summary["split"]) == ["test", "valid"]
+    predictions = pd.read_csv(paths.results_dir() / "e1_prueba_s1_test.csv")
+    assert len(predictions) == len(SPLIT["test"])
+    assert predictions[list(GENRES)].sum(axis=1).round(3).eq(1).all()
+    result = cli.evaluate(str(path), 1, "valid")
+    assert result["confusion"].sum() == len(SPLIT["valid"])
+
+
+def test_evaluate_rejects_outdated_weights(fake_gtzan: Path, tmp_path: Path) -> None:
+    """No se evalúan pesos entrenados con otra configuración ni semillas sin entrenar."""
+    config = copy.deepcopy(CONFIG)
+    config.update(
+        experiment="e1", model="simple_cnn", model_params={"channels": [4, 8]}, split="mini"
+    )
+    config["training"]["epochs"] = 1
+    path = tmp_path / "e1_prueba.yaml"
+    path.write_text(yaml.safe_dump(config))
+    with pytest.raises(FileNotFoundError):
+        cli.evaluate(str(path), 1)
+    cli.train(str(path), seed=1)
+    config["model_params"]["dropout"] = 0.5
+    path.write_text(yaml.safe_dump(config))
+    with pytest.raises(ValueError, match="otra configuración"):
+        cli.evaluate(str(path), 1)
 
 
 def test_is_trained_detects_config_changes(fake_gtzan: Path, tmp_path: Path) -> None:

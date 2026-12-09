@@ -10,7 +10,7 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | [`02_e1_cnn_cero`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/02_e1_cnn_cero.ipynb) | E1 | Curvas de aprendizaje, variación entre semillas, recall por género y matriz de confusión |
 | [`03_e2_e3_transfer`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/03_e2_e3_transfer.ipynb) | E2 y E3 | Tabla comparativa, curvas de aprendizaje, recall por género y matriz de confusión |
 | [`04_e4_e5_ajustes`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/04_e4_e5_ajustes.ipynb) | E4 y E5 | Tabla y figura de hiperparámetros, curvas de aprendizaje y configuración elegida. Data augmentation de E5 con figura de ejemplos aumentados, tabla, curvas y configuración final |
-| `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Ensemble opcional, y después test, matriz de confusión y curvas ROC |
+| [`05_e6_e8_evaluacion`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/05_e6_e8_evaluacion.ipynb) | E6, y E8 si da tiempo | Accuracy y F1 en test frente a validación, métricas por género, matriz de confusión, curvas ROC y canciones que fallan las tres semillas |
 | `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
 
 ## Entrenar o leer
@@ -28,7 +28,7 @@ Cada notebook empieza con la misma celda de preparación. En local no hace nada,
 3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive. El comprimido se descarga en el disco local de Colab, más rápido que Drive, y se borra al descomprimirlo.
 4. Copia la caché de espectrogramas de Drive al disco local de Colab (`environment.use_local_cache`) y entrena leyendo de allí. Leídos desde Drive, los miles de trozos de cada época hacen que el entrenamiento vaya lento y llegue a quedarse parado.
 
-La última celda del notebook 04 llama a `environment.flush_drive`, que termina de subir a Drive los pesos y resultados y lo desmonta. Conviene esperar a que acabe antes de cerrar la sesión. El entrenamiento se para con un error si Colab no tiene GPU, pero leer resultados y generar figuras funciona también en CPU.
+La última celda de los notebooks 04 y 05 llama a `environment.flush_drive`, que termina de subir a Drive los pesos y resultados y lo desmonta. Conviene esperar a que acabe antes de cerrar la sesión. El entrenamiento se para con un error si Colab no tiene GPU, pero leer resultados y generar figuras funciona también en CPU.
 
 Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones.
 

@@ -30,7 +30,7 @@ genrify/
 ├── prediction.py        de un archivo de audio al género por tramos
 ├── figures.py           identidad visual de las gráficas
 ├── tables.py            tablas Markdown y LaTeX desde los CSV
-└── cli.py               orden genrify train, una ejecución por semilla, y semillas pendientes
+└── cli.py               órdenes genrify train y evaluate, una ejecución por semilla, y semillas pendientes
 ```
 
 ## Local y Colab

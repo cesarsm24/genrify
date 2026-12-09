@@ -36,6 +36,14 @@ uv run genrify train configs/e1_simple_cnn.yaml --seed 42
 uv run genrify train configs/e1_simple_cnn.yaml --seed 42 --epochs 2
 ```
 
+Para evaluar en test los pesos ya entrenados de una configuración, con cada una de sus semillas:
+
+```bash
+uv run genrify evaluate configs/e5_frozen_all.yaml
+```
+
+Comprueba que los pesos se entrenaron con el YAML actual, añade la fila de la partición a `resultados/resumen.csv` y guarda la probabilidad de cada género para cada canción en `resultados/<config>_s<semilla>_test.csv`. Con `--split valid` evalúa validación y con `--seed` una sola semilla. El test se pasa una sola vez, a la configuración elegida en validación.
+
 ## Presentación
 
 ```bash
