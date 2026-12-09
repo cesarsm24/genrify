@@ -42,6 +42,8 @@ uv run genrify train configs/e1_simple_cnn.yaml --seed 42 --epochs 2
 uv run python demo/app.py
 ```
 
-Abre la app de Gradio en el navegador. Funciona sin conexión con los ejemplos incluidos.
+Abre la app de Gradio en http://127.0.0.1:7860. Funciona sin conexión, porque lee los pesos de `modelos/` y los ejemplos de `datos/gtzan`. El modelo y los ejemplos se eligen en `configs/demo.yaml`.
 
-La demo se documenta aquí cuando se cree.
+La pestaña **Analizar una canción** clasifica un ejemplo, que se analiza al elegirlo, o un audio propio, con el botón Analizar. De un audio largo se toman los 30 s centrales. Se ve el género de la canción, la probabilidad de cada género, el espectrograma con el género de cada tramo debajo y el detalle del tramo que se elija con el deslizador.
+
+La pestaña **Adivinar el género** hace sonar 3 s de un ejemplo al azar. El público elige un género y la demo muestra su respuesta, la del modelo y el género real, con un marcador de aciertos.

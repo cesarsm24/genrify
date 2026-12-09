@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- `prediction.py`, que clasifica un audio cualquiera por tramos con el mismo espectrograma, corte y voto que la evaluación. Lee la configuración y la normalización del propio archivo de pesos, así que cambiar de modelo es cambiar de archivo.
+- Demo de Gradio en `demo/` (`app.py` y `views.py`) con dos pestañas. La principal enseña el género de la canción, la probabilidad de cada género, el espectrograma con la franja del género de cada tramo y el detalle de un tramo. La de juego enfrenta al público con el modelo. Sigue la identidad visual, con fondo claro y letra grande para el proyector, y funciona sin conexión. Sus parámetros están en `configs/demo.yaml`. Mientras termina E5 usa la CNN propia de E1.
 - E5: `data/augmentation.py` con recortes aleatorios, SpecAugment (Park et al., 2019) y mixup (Zhang et al., 2018), solo para los trozos de entrenamiento. La sección opcional `augmentation` de la configuración los activa, y sin ella nada cambia. El bucle de entrenamiento combina las dos etiquetas de cada trozo mezclado en la pérdida (`training.mixed_loss`).
 - Cinco configuraciones de E5, cuatro sobre CNN14 congelada (`e5_frozen_crop`, `e5_frozen_spec_augment`, `e5_frozen_mixup`, `e5_frozen_all`) y una con ajuste fino (`e5_fine_tuned_all`).
 - Parte de E5 en el notebook 04, con la figura `e5_aumentos` (un trozo con cada técnica), la tabla frente a la red sin data augmentation, las curvas `e5_curvas` y la elección de la configuración que pasa a E6. Se probó con resultados de E4 renombrados antes de entrenar.

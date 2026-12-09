@@ -82,6 +82,20 @@ experiment: e1
 model: simple_cnn
 ```
 
+## demo.yaml
+
+Parámetros de la app de `demo/`. No hereda de `base.yaml`, porque la configuración del modelo viaja dentro de su archivo de pesos.
+
+| Clave | Valor | Qué controla |
+|---|---|---|
+| `weights` | e1_simple_cnn_s42.pt | Pesos de `modelos/` que usa la demo. Al cerrar E6 pasa a la primera semilla de la configuración elegida |
+| `max_seconds` | 30 | Segundos que se analizan. De un audio más largo se toman los centrales |
+| `examples.partition` | test | Partición de la que salen los ejemplos |
+| `examples.per_genre` | 1 | Ejemplos por género |
+| `examples.seed` | 42 | Semilla que fija qué ejemplos salen y en qué orden |
+| `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
+| `server_port` | 7860 | Puerto local de la app |
+
 ## particiones/
 
 Divisiones fijas de GTZAN en entrenamiento, validación y test. Se usa la filtrada de Kereliuk, Sturm y Larsen (2015), descrita en [`particiones/README.md`](particiones/README.md).

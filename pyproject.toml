@@ -59,6 +59,8 @@ quote-style = "double"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# La demo no es un paquete, así que sus módulos se importan desde su carpeta.
+pythonpath = ["demo"]
 
 # Tareas del proyecto. Se lanzan igual en macOS, Linux y Windows con «uv run poe <tarea>».
 [tool.poe.tasks]

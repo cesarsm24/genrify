@@ -79,6 +79,6 @@ Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/
 5. E3: `models/cnn14`. Hecho.
 6. E5: `data/augmentation`. Hecho.
 7. E7: `explainability`.
-8. Demo: `prediction`.
+8. Demo: `prediction`. Hecho, con la app en `demo/`.
 
 Este archivo se actualiza al crear cada módulo.
