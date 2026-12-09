@@ -49,6 +49,25 @@ Los archivos de E4 heredan de `e3_cnn14_frozen.yaml`, la mejor configuración de
 | `e4_dropout_02.yaml` | Dropout del embedding 0,2 en lugar de 0,5 |
 | `e4_dropout_07.yaml` | Dropout del embedding 0,7 |
 
+E4 mantiene `e3_cnn14_frozen.yaml`. Los archivos de E5 heredan de ella o del ajuste fino de E3 y añaden la sección `augmentation`, que solo afecta a los trozos de entrenamiento.
+
+| Archivo | Hereda de | Qué añade |
+|---|---|---|
+| `e5_frozen_crop.yaml` | `e3_cnn14_frozen.yaml` | Recortes aleatorios |
+| `e5_frozen_spec_augment.yaml` | `e3_cnn14_frozen.yaml` | SpecAugment |
+| `e5_frozen_mixup.yaml` | `e3_cnn14_frozen.yaml` | Mixup |
+| `e5_frozen_all.yaml` | `e3_cnn14_frozen.yaml` | Las tres técnicas |
+| `e5_fine_tuned_all.yaml` | `e3_cnn14_fine_tuned.yaml` | Las tres técnicas |
+
+La sección `augmentation` es opcional. Sin ella no se aplica nada, así que las configuraciones de E1 a E4 no cambian ni cuentan como desfasadas. Los valores de SpecAugment y mixup son los del código original de PANNs.
+
+| Clave | Valor en E5 | Qué controla |
+|---|---|---|
+| `augmentation.random_crop` | true | Cada trozo empieza en una columna al azar de su fragmento |
+| `augmentation.spec_augment.time_masks`, `time_width` | 2 y 64 | Franjas de tiempo tapadas y su anchura máxima en columnas |
+| `augmentation.spec_augment.freq_masks`, `freq_width` | 2 y 8 | Franjas de bandas mel tapadas y su anchura máxima |
+| `augmentation.mixup_alpha` | 1.0 | Parámetro de la Beta de la que sale la proporción de mezcla |
+
 E3 cambia también el espectrograma, porque la primera capa de CNN14 normaliza exactamente 64 bandas con la estadística de AudioSet. Sus valores son los del código original de PANNs y usan tres claves opcionales que `base.yaml` no tiene.
 
 | Clave opcional | Valor en E3 | Qué controla |

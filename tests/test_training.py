@@ -36,17 +36,24 @@ def test_fit_runs_and_records_history(fake_gtzan: Path) -> None:
 
 
 def test_patience_stops_early_only_when_set(fake_gtzan: Path) -> None:
-    """Sin patience se entrenan todas las épocas y con patience 1 se para antes."""
+    """Sin patience se entrenan todas las épocas y con patience 1 se para antes.
+
+    Con tasa de aprendizaje cero y la estadística de la normalización por lotes fija, el modelo
+    no cambia y la validación no mejora nunca después de la primera época.
+    """
     datasets, _ = make_datasets(CONFIG, "mini")
     loaders = make_loaders(datasets, CONFIG, 42)
     lengths = {}
     for patience in (None, 1):
         training = {**CONFIG["training"], "epochs": 6, "patience": patience, "learning_rate": 0.0}
         model = SimpleCNN(n_classes=10, channels=[4, 8], dropout=0.0)
+        for module in model.modules():
+            if isinstance(module, torch.nn.BatchNorm2d):
+                module.momentum = 0.0
         _, history = fit(model, loaders, datasets, training, torch.device("cpu"))
         lengths[patience] = len(history)
     assert lengths[None] == 6
-    assert lengths[1] < 6
+    assert lengths[1] == 2
 
 
 def test_train_loss_is_recorded_without_label_smoothing(fake_gtzan: Path) -> None:

@@ -25,6 +25,7 @@ import torch
 
 from genrify import paths
 from genrify.config import load_config
+from genrify.data.augmentation import augmentation_settings
 from genrify.data.dataset import make_datasets, make_loaders
 from genrify.data.gtzan import GENRES
 from genrify.environment import check_training_device, describe, select_device
@@ -157,7 +158,8 @@ def train(config_path: str, seed: int, epochs: int | None = None) -> dict[str, A
     datasets.pop("test")
     loaders = make_loaders(datasets, config, seed)
     model = create_model(config, n_classes=len(GENRES))
-    model, history = fit(model, loaders, datasets, config["training"], device)
+    mixup_alpha = augmentation_settings(config)["mixup_alpha"]
+    model, history = fit(model, loaders, datasets, config["training"], device, mixup_alpha)
 
     probabilities = predict(model, loaders["valid"], device)
     valid = datasets["valid"]

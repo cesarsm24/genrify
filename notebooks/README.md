@@ -9,7 +9,7 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | [`01_datos`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/01_datos.ipynb) | Exploración de GTZAN, división y espectrogramas | `datos_particiones` y `datos_espectrogramas` |
 | [`02_e1_cnn_cero`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/02_e1_cnn_cero.ipynb) | E1 | Curvas de aprendizaje, variación entre semillas, recall por género y matriz de confusión |
 | [`03_e2_e3_transfer`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/03_e2_e3_transfer.ipynb) | E2 y E3 | Tabla comparativa, curvas de aprendizaje, recall por género y matriz de confusión |
-| [`04_e4_e5_ajustes`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/04_e4_e5_ajustes.ipynb) | E4 y E5 | Tabla y figura de hiperparámetros, curvas de aprendizaje y configuración elegida. Data augmentation de E5 |
+| [`04_e4_e5_ajustes`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/04_e4_e5_ajustes.ipynb) | E4 y E5 | Tabla y figura de hiperparámetros, curvas de aprendizaje y configuración elegida. Data augmentation de E5 con figura de ejemplos aumentados, tabla, curvas y configuración final |
 | `05_e6_e8_evaluacion` | E6, y E8 si da tiempo | Ensemble opcional, y después test, matriz de confusión y curvas ROC |
 | `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
 

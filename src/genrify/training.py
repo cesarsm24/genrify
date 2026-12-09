@@ -11,22 +11,48 @@ Optimizador AdamW, pérdida de entropía cruzada con label smoothing y tasa de a
 con decaimiento coseno. Tras cada época se mide la accuracy por canción en validación, se
 guardan los pesos de la mejor época y, si patience tiene un valor, se para cuando no mejora en
 ese número de épocas seguidas. Con 197 canciones en validación hay muchos empates, que se
-deshacen con la pérdida.
+deshacen con la pérdida. Si la configuración pide mixup (E5), cada lote de entrenamiento se
+mezcla con una permutación de sí mismo y la pérdida combina las dos etiquetas.
 """
 
 import copy
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 import torch
-from torch import nn
+from torch import Tensor, nn
 from torch.utils.data import DataLoader
 
+from genrify.data.augmentation import mixup
 from genrify.data.dataset import GTZANChunks
 from genrify.evaluation import classification_metrics, predict, song_vote
 
 logger = logging.getLogger(__name__)
+
+
+def mixed_loss(
+    loss: Callable[[Tensor, Tensor], Tensor],
+    logits: Tensor,
+    y: Tensor,
+    mixed: tuple[Tensor, Tensor, Tensor, float] | None,
+) -> Tensor:
+    """Pérdida de un lote, combinando las dos etiquetas si el lote se mezcló con mixup.
+
+    Args:
+        loss: Función de pérdida.
+        logits: Salida del modelo.
+        y: Etiquetas del lote.
+        mixed: Resultado de mixup, o None si el lote no se mezcló.
+
+    Returns:
+        loss(logits, y), o lam por esa pérdida más (1 - lam) por la de las etiquetas mezcladas.
+    """
+    if mixed is None:
+        return loss(logits, y)
+    _, _, y_mixed, lam = mixed
+    return lam * loss(logits, y) + (1 - lam) * loss(logits, y_mixed)
 
 
 def train_one_epoch(
@@ -35,24 +61,42 @@ def train_one_epoch(
     criterion: nn.Module,
     optimizer: torch.optim.Optimizer,
     device: torch.device,
+    mixup_alpha: float | None = None,
 ) -> tuple[float, float]:
     """Recorre una vez el conjunto de entrenamiento.
 
+    Args:
+        model: Modelo que se entrena.
+        loader: DataLoader de entrenamiento.
+        criterion: Pérdida que se optimiza, con label smoothing.
+        optimizer: Optimizador.
+        device: Dispositivo de cálculo.
+        mixup_alpha: Parámetro de mixup. None entrena con los lotes sin mezclar.
+
     Returns:
         Pérdida media sin label smoothing, comparable con la de validación, y accuracy por
-        trozo. Las dos se miden durante la propia época, con dropout activo.
+        trozo. Las dos se miden durante la propia época, con dropout activo. Con mixup se
+        ponderan las dos etiquetas de cada trozo con la proporción de la mezcla.
     """
     model.train()
-    total_loss, correct, seen = 0.0, 0, 0
+    total_loss, correct, seen = 0.0, 0.0, 0
     for x, y in loader:
         x, y = x.to(device), y.to(device)
+        mixed = mixup(x, y, mixup_alpha) if mixup_alpha else None
+        if mixed is not None:
+            x = mixed[0]
         optimizer.zero_grad()
         logits = model(x)
-        loss = criterion(logits, y)
+        loss = mixed_loss(criterion, logits, y, mixed)
         loss.backward()
         optimizer.step()
-        total_loss += nn.functional.cross_entropy(logits.detach(), y).item() * len(y)
-        correct += (logits.argmax(dim=1) == y).sum().item()
+        detached = logits.detach()
+        total_loss += mixed_loss(nn.functional.cross_entropy, detached, y, mixed).item() * len(y)
+        hits = (detached.argmax(dim=1) == y).float()
+        if mixed is not None:
+            _, _, y_mixed, lam = mixed
+            hits = lam * hits + (1 - lam) * (detached.argmax(dim=1) == y_mixed).float()
+        correct += hits.sum().item()
         seen += len(y)
     return total_loss / seen, correct / seen
 
@@ -85,6 +129,7 @@ def fit(
     datasets: dict[str, GTZANChunks],
     training: dict[str, Any],
     device: torch.device,
+    mixup_alpha: float | None = None,
 ) -> tuple[nn.Module, list[dict[str, float]]]:
     """Entrena el modelo y devuelve el de la mejor época en validación.
 
@@ -94,6 +139,7 @@ def fit(
         datasets: Datasets de train y valid, para el voto por canción.
         training: Sección training de la configuración.
         device: Dispositivo de cálculo.
+        mixup_alpha: Parámetro de mixup. None entrena sin mezclar los lotes.
 
     Returns:
         Modelo con los pesos de la mejor época e historial con una fila por época.
@@ -115,7 +161,7 @@ def fit(
     for epoch in range(1, training["epochs"] + 1):
         start = time.perf_counter()
         train_loss, train_accuracy = train_one_epoch(
-            model, loaders["train"], criterion, optimizer, device
+            model, loaders["train"], criterion, optimizer, device, mixup_alpha
         )
         valid = validate(model, loaders["valid"], datasets["valid"], nll, device)
         history.append(

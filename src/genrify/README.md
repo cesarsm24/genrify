@@ -17,8 +17,8 @@ genrify/
 │   ├── gtzan.py         géneros, lectura de la división y etiqueta de cada fragmento
 │   ├── audio.py         carga en mono y remuestreo
 │   ├── spectrogram.py   mel en decibelios y corte en trozos de columnas
+│   ├── augmentation.py  recortes aleatorios, SpecAugment y mixup (E5)
 │   └── dataset.py       caché de espectrogramas, Dataset, normalización y DataLoaders
-├── augmentation.py      SpecAugment, mixup y recortes aleatorios
 ├── models/
 │   ├── __init__.py      create_model(name)
 │   ├── simple_cnn.py    CNN propia (E1)
@@ -57,7 +57,7 @@ configs/e2_resnet_fine_tuned.yaml
         ▼
 uv run genrify train configs/e2_resnet_fine_tuned.yaml
         │
-        ├─ seeds → data → augmentation → create_model → training   (una vez por semilla)
+        ├─ seeds → data (con augmentation) → create_model → training   (una vez por semilla)
         │
         ├─► modelos/e2_resnet_fine_tuned_s42.pt       pesos (fuera de git)
         └─► resultados/e2_resnet_fine_tuned_s42.csv   métricas por época
@@ -77,7 +77,7 @@ Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/
 3. E1: `models/simple_cnn`, `training`, `evaluation` y `cli`. Hechos.
 4. E2: `models/resnet`. Hecho.
 5. E3: `models/cnn14`. Hecho.
-6. E5: `augmentation`.
+6. E5: `data/augmentation`. Hecho.
 7. E7: `explainability`.
 8. Demo: `prediction`.
 

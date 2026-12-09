@@ -1,0 +1,14 @@
+# E5. CNN14 con ajuste fino (e3_cnn14_fine_tuned) con las tres técnicas juntas.
+base: e3_cnn14_fine_tuned.yaml
+experiment: e5
+variant: fine_tuned_all
+
+# Los mismos valores que las configuraciones de E5 con una sola técnica.
+augmentation:
+  random_crop: true
+  spec_augment:
+    time_masks: 2
+    time_width: 64
+    freq_masks: 2
+    freq_width: 8
+  mixup_alpha: 1.0

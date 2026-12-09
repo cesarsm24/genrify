@@ -1,0 +1,14 @@
+# E5. CNN14 congelada (e3_cnn14_frozen) con SpecAugment.
+base: e3_cnn14_frozen.yaml
+experiment: e5
+variant: frozen_spec_augment
+
+augmentation:
+  # Valores del código original de PANNs, con los que se preentrenó CNN14. Dos franjas de
+  # tiempo de hasta 64 columnas (0,64 s con el salto de 10 ms) y dos de hasta 8 de las 64
+  # bandas mel, tapadas con la media del trozo.
+  spec_augment:
+    time_masks: 2
+    time_width: 64
+    freq_masks: 2
+    freq_width: 8

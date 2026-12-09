@@ -7,6 +7,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- E5: `data/augmentation.py` con recortes aleatorios, SpecAugment (Park et al., 2019) y mixup (Zhang et al., 2018), solo para los trozos de entrenamiento. La sección opcional `augmentation` de la configuración los activa, y sin ella nada cambia. El bucle de entrenamiento combina las dos etiquetas de cada trozo mezclado en la pérdida (`training.mixed_loss`).
+- Cinco configuraciones de E5, cuatro sobre CNN14 congelada (`e5_frozen_crop`, `e5_frozen_spec_augment`, `e5_frozen_mixup`, `e5_frozen_all`) y una con ajuste fino (`e5_fine_tuned_all`).
+- Parte de E5 en el notebook 04, con la figura `e5_aumentos` (un trozo con cada técnica), la tabla frente a la red sin data augmentation, las curvas `e5_curvas` y la elección de la configuración que pasa a E6. Se probó con resultados de E4 renombrados antes de entrenar.
 - `environment.check_training_device` para el entrenamiento con un error claro si Colab no tiene GPU en la sesión. Antes empezaba en la CPU y avanzaba muy despacio sin avisar. Leer resultados y generar figuras sigue funcionando sin GPU.
 - `environment.flush_drive` termina de subir a Drive lo pendiente y lo desmonta. El notebook 04 la llama en su última celda, para no perder pesos ni filas de `resumen.csv` al cerrar la sesión justo después de entrenar.
 - E4: seis configuraciones que parten de `e3_cnn14_frozen.yaml` y cambian un solo valor, la tasa de aprendizaje (`e4_lr_00001`, `e4_lr_001`), la duración del trozo (`e4_chunk_5s`, `e4_chunk_10s`) y el dropout del embedding (`e4_dropout_02`, `e4_dropout_07`).
@@ -59,6 +62,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- `test_patience_stops_early_only_when_set` fija la estadística de la normalización por lotes. Con tasa de aprendizaje cero esa estadística seguía cambiando, y el test dependía del orden en que se ejecutaban los demás.
 - El mensaje de inicio de cada entrenamiento dice qué configuración y semilla empiezan (`e4_lr_001, semilla 44`), además del entorno.
 - El historial por época guarda la tasa de aprendizaje con cuatro cifras significativas (`cli.save_history`). Con cuatro decimales las de 0,0001 o menos salían como 0.0000. Los historiales ya guardados no cambian.
 - `environment.use_local_cache` acepta `folders` para copiar a Colab solo las carpetas de caché que usa el notebook. El notebook 04 copia solo la de CNN14, que comparten todas las variantes de E4.
@@ -102,6 +106,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- E5 usa los valores de SpecAugment y mixup del código original de PANNs, con los que se preentrenó CNN14 (dos franjas de hasta 64 columnas, dos de hasta 8 bandas y alfa 1). Las franjas se tapan con la media del trozo, porque se aplican antes de la red sobre dB absolutos y no después de normalizar cada banda como en el original.
+- E5 prueba cada técnica sola sobre CNN14 congelada y las tres juntas también con ajuste fino, que en E3 sobreajustaba. No se prueban las técnicas por separado con ajuste fino porque cada semilla tarda unos 40 minutos en una Tesla T4.
+- Con mixup, la accuracy de entrenamiento por trozo se mide frente a las dos etiquetas mezcladas, ponderadas con la proporción de la mezcla.
 - E5 parte de la configuración de E3 congelada sin cambios, la que mantiene E4. Ninguna variante congelada pasa del 88 % de accuracy de entrenamiento por trozo, así que la data augmentation tiene más margen en el ajuste fino.
 - E4 se entrenó en Colab con dos sesiones. Cuando una sesión se corta, la semilla a medias se vuelve a entrenar desde cero y da exactamente las mismas cifras época a época, porque el entrenamiento es determinista.
 - CNN14 congelada es la configuración de partida de E4. El ajuste fino de CNN14 se deja con la misma receta que el de E2 (tasa de aprendizaje diez veces menor) para que E2 y E3 sean comparables. E4 estudia la variante congelada, así que no se prueban otras tasas para el ajuste fino ni descongelar solo los últimos bloques.

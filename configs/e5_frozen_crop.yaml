@@ -1,0 +1,9 @@
+# E5. CNN14 congelada (e3_cnn14_frozen) con recortes aleatorios.
+base: e3_cnn14_frozen.yaml
+experiment: e5
+variant: frozen_crop
+
+augmentation:
+  # Cada trozo de entrenamiento empieza en una columna al azar de su fragmento en lugar de en
+  # su posición fija, así que en cada época la red ve trozos algo distintos.
+  random_crop: true

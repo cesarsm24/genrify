@@ -17,6 +17,8 @@ La normalización usa la media y la desviación típica de entrenamiento, tambi�
 validación y test, para que ningún dato de evaluación influya en el entrenamiento. CNN14 (E3)
 la desactiva con spectrogram.normalize a false, porque normaliza la entrada con su propia
 capa de normalización por lotes, aprendida con AudioSet.
+El dataset de entrenamiento aplica la data augmentation de E5 (data/augmentation.py) que pida
+la configuración. Validación y test se leen siempre sin cambios.
 Uso: uv run poe prepare-data
 """
 
@@ -31,6 +33,7 @@ from tqdm import tqdm
 
 from genrify import paths
 from genrify.data.audio import load_audio
+from genrify.data.augmentation import augmentation_settings, random_start, spec_augment
 from genrify.data.gtzan import PARTITIONS, label_of, read_split
 from genrify.data.spectrogram import chunk_frames, chunk_starts, log_mel
 from genrify.seeds import make_generator, seed_worker
@@ -87,7 +90,12 @@ class GTZANChunks(Dataset):
     """
 
     def __init__(
-        self, clips: list[str], config: dict[str, Any], mean: float = 0.0, std: float = 1.0
+        self,
+        clips: list[str],
+        config: dict[str, Any],
+        mean: float = 0.0,
+        std: float = 1.0,
+        augmentation: dict[str, Any] | None = None,
     ) -> None:
         """Asegura la caché de espectrogramas y prepara el índice de trozos.
 
@@ -96,15 +104,17 @@ class GTZANChunks(Dataset):
             config: Configuración completa.
             mean: Media para normalizar.
             std: Desviación típica para normalizar.
+            augmentation: Ajustes de augmentation_settings. None lee los trozos sin cambios.
         """
         audio, spec = config["audio"], config["spectrogram"]
         self.clips = list(clips)
         self.size = chunk_frames(audio["chunk_seconds"], audio["sample_rate"], spec["hop_length"])
         self.mean, self.std = mean, std
+        self.augmentation = augmentation or {}
         self.files = [cached_log_mel(clip, config) for clip in self.clips]
+        self.frames = [np.load(file, mmap_mode="r").shape[1] for file in self.files]
         self.index: list[tuple[int, int]] = []
-        for i, file in enumerate(self.files):
-            n_frames = np.load(file, mmap_mode="r").shape[1]
+        for i, n_frames in enumerate(self.frames):
             starts = chunk_starts(n_frames, self.size, audio["chunk_overlap"])
             self.index.extend((i, start) for start in starts)
         self.chunk_clip = np.array([i for i, _ in self.index])
@@ -115,11 +125,20 @@ class GTZANChunks(Dataset):
         return len(self.index)
 
     def __getitem__(self, item: int) -> tuple[torch.Tensor, int]:
-        """Devuelve un trozo normalizado de forma (1, n_mels, size) y su etiqueta."""
+        """Devuelve un trozo normalizado de forma (1, n_mels, size) y su etiqueta.
+
+        Con recorte aleatorio el trozo empieza en una columna al azar de su fragmento, y con
+        SpecAugment se tapan algunas franjas. El número de trozos por época no cambia.
+        """
         clip, start = self.index[item]
+        if self.augmentation.get("random_crop"):
+            start = random_start(self.frames[clip], self.size)
         spectrogram = np.load(self.files[clip], mmap_mode="r")
         chunk = (np.array(spectrogram[:, start : start + self.size]) - self.mean) / self.std
-        return torch.from_numpy(chunk).unsqueeze(0), int(self.labels[item])
+        tensor = torch.from_numpy(chunk).unsqueeze(0)
+        if self.augmentation.get("spec_augment"):
+            tensor = spec_augment(tensor, **self.augmentation["spec_augment"])
+        return tensor, int(self.labels[item])
 
     def statistics(self) -> tuple[float, float]:
         """Media y desviación típica de todos los valores, leyendo un fragmento cada vez."""
@@ -145,12 +164,13 @@ def make_datasets(
 
     Returns:
         Datasets por partición y estadística de normalización, que se guarda con el modelo.
+        Solo el de entrenamiento lleva la data augmentation de la configuración.
         Con spectrogram.normalize a false, la media es 0 y la desviación 1, y los valores
         llegan a la red sin cambios.
     """
     split = split or config.get("split")
     clips = read_split(split) if split else read_split()
-    train = GTZANChunks(clips["train"], config)
+    train = GTZANChunks(clips["train"], config, augmentation=augmentation_settings(config))
     mean, std = train.statistics() if config["spectrogram"].get("normalize", True) else (0.0, 1.0)
     train.mean, train.std = mean, std
     datasets = {"train": train}
