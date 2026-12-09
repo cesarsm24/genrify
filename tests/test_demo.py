@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 import torch
-from app import ANALYSIS_OUTPUTS, NEW_SCORE, Demo, build
+from app import ANALYSIS_OUTPUTS, FONT, NEW_SCORE, Demo, build
 from conftest import SR
 from test_prediction import classifier, tone  # noqa: F401
 from views import (
@@ -115,9 +115,15 @@ def test_score_and_reveal_texts() -> None:
     assert html.count("Acierta") == 1 and html.count("Falla") == 1
 
 
+def test_stylesheet_embeds_inter() -> None:
+    """La fuente va incrustada en el CSS, así la demo no depende de la conexión."""
+    assert 'font-family: "Inter"' in stylesheet(FONT)
+    assert "data:font/woff2;base64," in stylesheet(FONT)
+
+
 def test_stylesheet_has_every_genre_color() -> None:
     """El CSS define el color de cada género desde la identidad visual."""
-    css = stylesheet()
+    css = stylesheet(FONT)
     assert all(color in css for color in figures.GENRE_COLORS.values())
 
 

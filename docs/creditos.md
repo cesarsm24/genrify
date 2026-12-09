@@ -34,7 +34,7 @@ El código de este repositorio se publica con licencia MIT (ver [`LICENSE`](../L
 
 | Fuente | Uso | Licencia |
 |---|---|---|
-| Inter | Diapositivas, README y demo | SIL Open Font License 1.1 |
+| Inter 4.1 (R. Andersson, versión variable en `docs/fuente/inter_variable.woff2`, descargada de la publicación oficial de `rsms/inter`) | Diapositivas y demo, incrustada para que funcionen sin conexión | SIL Open Font License 1.1, copiada en `docs/fuente/inter_licencia.txt` y comprobada en el archivo de la publicación |
 | DejaVu Sans | Figuras de matplotlib | Licencia libre de DejaVu (derivada de Bitstream Vera) |
 
 Cada recurso nuevo se añade a esta página antes de usarlo, con su licencia comprobada en la fuente.

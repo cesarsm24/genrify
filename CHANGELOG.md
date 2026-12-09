@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Presentación en HTML (`presentacion/slides.py` y `template.html`), un único archivo que funciona sin conexión con lienzo fijo de 1920 × 1080, Inter incrustada, separadores de sección con las barras del logo y avance paso a paso. Las gráficas de E1 a E4 se dibujan en SVG desde `resultados/resumen.csv` y la diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`. Se regenera con `uv run poe slides`.
+- Inter 4.1 en `docs/fuente/`, con su licencia SIL OFL 1.1. La demo y la presentación la incrustan, así que se ven igual sin conexión.
 - `prediction.py`, que clasifica un audio cualquiera por tramos con el mismo espectrograma, corte y voto que la evaluación. Lee la configuración y la normalización del propio archivo de pesos, así que cambiar de modelo es cambiar de archivo.
 - Demo de Gradio en `demo/` (`app.py` y `views.py`) con dos pestañas. La principal enseña el género de la canción, la probabilidad de cada género, el espectrograma con la franja del género de cada tramo y el detalle de un tramo. La de juego enfrenta al público con el modelo. Sigue la identidad visual, con fondo claro y letra grande para el proyector, y funciona sin conexión. Sus parámetros están en `configs/demo.yaml`. Mientras termina E5 usa la CNN propia de E1.
 - E5: `data/augmentation.py` con recortes aleatorios, SpecAugment (Park et al., 2019) y mixup (Zhang et al., 2018), solo para los trozos de entrenamiento. La sección opcional `augmentation` de la configuración los activa, y sin ella nada cambia. El bucle de entrenamiento combina las dos etiquetas de cada trozo mezclado en la pérdida (`training.mixed_loss`).

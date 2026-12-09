@@ -13,6 +13,7 @@ contraste sobre blanco. La interfaz es clara y con letra grande para que se lea 
 proyector.
 """
 
+import base64
 from pathlib import Path
 
 import librosa.display
@@ -348,12 +349,26 @@ def reveal_html(guess: str, net: str, truth: str, probability: float) -> str:
     )
 
 
-def stylesheet() -> str:
-    """CSS de la demo, con los colores de la identidad visual."""
+def font_face(font: Path) -> str:
+    """Regla @font-face con la fuente incrustada, para que se vea igual sin conexión."""
+    encoded = base64.b64encode(font.read_bytes()).decode("ascii")
+    return (
+        '@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; '
+        f'src: url("data:font/woff2;base64,{encoded}") format("woff2"); }}'
+    )
+
+
+def stylesheet(font: Path) -> str:
+    """CSS de la demo, con la fuente Inter y los colores de la identidad visual.
+
+    Args:
+        font: Archivo woff2 de Inter que se incrusta en la hoja de estilo.
+    """
     genre_rules = "\n".join(
         f".genre-{genre} {{ --genre: {color}; }}" for genre, color in figures.GENRE_COLORS.items()
     )
     return f"""
+{font_face(font)}
 :root {{
   --ink: {figures.INK};
   --text: {figures.TEXT};

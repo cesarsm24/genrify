@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genrify</title>
+<link rel="icon" type="image/png" href="$icon">
+<!--
+  Plantilla de la presentación. presentacion/slides.py rellena los huecos con la fuente, los
+  logos, las gráficas y las cifras de resultados/resumen.csv. No se edita el HTML generado.
+-->
+<style>
+@font-face {
+  font-family: "Inter";
+  src: url("$font") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --ink: $ink;
+  --text: $text;
+  --muted: $muted;
+  --grid: $grid;
+  --soft: $soft;
+  --w: ${slide_width}px;
+  --h: ${slide_height}px;
+  --margin: 150px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+$genre_css
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #e9ecef; overflow: hidden; }
+body {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-feature-settings: "tnum" 1, "cv11" 1, "ss01" 1;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lienzo fijo de 1920 x 1080 que se escala a la pantalla, así el espaciado es el mismo en
+   cualquier proyector. */
+.deck {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--w); height: var(--h);
+  transform-origin: center;
+}
+.slide {
+  position: absolute; inset: 0;
+  background: white;
+  padding: 120px var(--margin) 130px;
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.35s ease; }
+
+/* Tipografía. Ningún texto baja de 28 px en el lienzo. */
+h1, h2, h3, p { margin: 0; }
+h2 {
+  font-size: 76px; font-weight: 780; letter-spacing: -0.025em; line-height: 1.05;
+  color: var(--ink); max-width: 1500px;
+}
+.lead { font-size: 40px; line-height: 1.35; color: var(--text); max-width: 1400px; }
+.note { font-size: 30px; line-height: 1.4; color: var(--muted); }
+.content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.content.top { justify-content: flex-start; padding-top: 70px; }
+
+/* Pie con la sección y el número, como en las presentaciones anteriores. */
+.footer {
+  position: absolute; left: var(--margin); right: var(--margin); bottom: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 28px; color: var(--muted);
+}
+.footer-section { display: flex; align-items: center; gap: 16px; }
+.footer-section img { width: 34px; height: 34px; border-radius: 7px; }
+.footer-number { font-weight: 700; color: var(--ink); font-size: 30px; }
+
+/* Pasos que aparecen al avanzar. */
+[data-step] {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+[data-step].is-shown { opacity: 1; transform: none; }
+
+/* Portada. El logo es lo único que se mueve sin que se pulse nada. */
+.cover { padding: 130px var(--margin) 110px; justify-content: space-between; }
+.cover .logo { width: 920px; height: auto; margin-left: -64px; }
+$cover_bars
+.cover-title {
+  font-size: 60px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
+  color: var(--ink); max-width: 1300px; margin-top: 40px;
+}
+.cover-meta { display: flex; justify-content: space-between; align-items: flex-end; }
+.cover-author { font-size: 38px; font-weight: 650; color: var(--ink); }
+.cover-course { font-size: 30px; color: var(--muted); line-height: 1.45; margin-top: 12px; }
+.cover-logos { display: flex; align-items: center; gap: 48px; }
+.cover-logos img:first-child { height: 96px; }
+.cover-logos img:last-child { height: 104px; }
+.cover-fade { animation: none; }
+.cover.is-active .cover-fade { animation: fade 0.8s ease 0.7s both; }
+
+/* Índice. */
+.index { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+.index li { display: flex; align-items: baseline; gap: 44px; font-size: 52px; font-weight: 600;
+  color: var(--ink); }
+.index b { font-size: 52px; font-weight: 800; color: var(--muted); min-width: 1.6em;
+  font-variant-numeric: tabular-nums; }
+
+/* Separadores de sección con las barras del logo a la derecha. */
+.divider { flex-direction: row; align-items: center; justify-content: space-between; }
+.divider-number { font-size: 260px; font-weight: 820; letter-spacing: -0.05em; color: var(--ink);
+  line-height: 0.9; }
+.divider-title { font-size: 104px; font-weight: 780; letter-spacing: -0.03em; color: var(--ink);
+  line-height: 1.02; margin-top: 30px; }
+.divider-note { font-size: 36px; color: var(--muted); margin-top: 28px; max-width: 1000px; }
+.bars { display: flex; align-items: flex-end; gap: 22px; height: 520px; }
+.bars span {
+  width: 46px; border-radius: 23px; background: var(--genre);
+  transform-origin: bottom; transform: scaleY(0.04);
+}
+.slide.is-active .bars span {
+  transform: scaleY(1);
+  transition: transform 0.8s var(--ease) calc(var(--i) * 0.05s + 0.1s);
+}
+
+/* Diez géneros. */
+.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; margin-top: 0; }
+.chip {
+  font-size: 44px; font-weight: 650; color: var(--ink); padding: 34px 34px 34px 42px;
+  background: var(--soft); border-radius: 12px; border-left: 14px solid var(--genre);
+  opacity: 0; transform: translateY(18px);
+}
+.slide.is-active .chip {
+  opacity: 1; transform: none;
+  transition: opacity 0.4s ease calc(var(--i) * 0.06s), transform 0.4s var(--ease) calc(var(--i) * 0.06s);
+}
+
+/* Cifras grandes. */
+.figures-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 60px; }
+.big { font-size: 170px; font-weight: 820; letter-spacing: -0.045em; color: var(--ink); line-height: 1; }
+.big-label { font-size: 40px; color: var(--text); margin-top: 14px; }
+
+/* Barra de particiones. */
+.split { margin-top: 90px; }
+.split-bar { display: flex; height: 92px; border-radius: 10px; overflow: hidden; gap: 6px; }
+.split-bar span { display: flex; align-items: center; padding-left: 28px; font-size: 34px;
+  font-weight: 700; color: white; }
+.split-bar .train { background: var(--ink); }
+.split-bar .valid { background: var(--muted); }
+.split-bar .test { background: #8c959f; }
+.split-legend { display: flex; margin-top: 18px; font-size: 30px; color: var(--muted); gap: 6px; }
+
+/* Proceso del audio a la clasificación. */
+.pipeline { display: grid; grid-template-columns: 330px 1fr; column-gap: 50px; row-gap: 34px;
+  align-items: center; margin-top: 56px; }
+.pipeline .label { font-size: 34px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.pipeline .label small { display: block; font-size: 28px; font-weight: 450; color: var(--muted);
+  margin-top: 4px; }
+.wave { width: 100%; height: 110px; display: block; }
+.wave line { stroke: var(--ink); stroke-width: 1.1; }
+.spectrogram { width: 100%; height: 250px; display: block; border-radius: 6px; }
+.chunks { position: relative; height: 64px; }
+.chunk {
+  position: absolute; height: 46%; border-radius: 5px; background: var(--genre);
+  border: 2px solid white; opacity: 0;
+}
+.is-shown .chunk { opacity: 1; transition: opacity 0.2s ease calc(var(--i) * 0.05s); }
+.votes { display: grid; gap: 12px; }
+.vote { display: grid; grid-template-columns: 220px 1fr 170px; align-items: center; gap: 28px;
+  font-size: 32px; }
+.vote-track { height: 22px; background: var(--soft); border-radius: 11px; overflow: hidden; }
+.vote-bar { display: block; height: 100%; background: var(--genre); border-radius: 11px;
+  transform-origin: left; transform: scaleX(0); }
+.is-shown .vote-bar { transform: scaleX(1);
+  transition: transform 0.7s var(--ease) calc(var(--i) * 0.1s + 0.1s); }
+.vote-value { text-align: right; font-variant-numeric: tabular-nums; }
+.vote.is-top { font-weight: 750; color: var(--ink); }
+
+/* Mapa de experimentos. */
+.map { display: grid; grid-template-columns: 1fr 1fr; column-gap: 110px; row-gap: 30px;
+  margin-top: 0; }
+.map div { display: flex; align-items: baseline; gap: 30px; font-size: 40px; color: var(--ink);
+  padding-bottom: 24px; border-bottom: 2px solid var(--grid); }
+.map b { font-weight: 800; min-width: 2.2em; }
+.map .is-pending { color: var(--muted); }
+.map em { font-style: normal; font-size: 28px; color: var(--muted); margin-left: auto; }
+
+/* Gráficas generadas en SVG. */
+.chart { width: 100%; height: auto; display: block; margin-top: 40px; overflow: visible; }
+.chart text { font-family: inherit; }
+.chart-label { font-size: 36px; fill: var(--ink); }
+.chart-note { font-size: 28px; fill: var(--muted); }
+.chart-value { font-size: 36px; fill: var(--ink); }
+.chart-value.small { font-size: 30px; }
+.chart .axis { stroke: var(--ink); stroke-width: 2; }
+.chart .whisker { stroke: var(--ink); stroke-width: 3; opacity: 0.55; }
+.chart .band { fill: var(--grid); opacity: 0.55; }
+.chart .bar { transform-box: fill-box; transform-origin: left; transform: scaleX(0); }
+.slide.is-active .chart .bar { transform: scaleX(1);
+  transition: transform 0.9s var(--ease) calc(var(--i) * 0.12s + 0.2s); }
+.chart-row .whisker, .chart-row .chart-value { opacity: 0; }
+.slide.is-active .chart-row .whisker { opacity: 0.55;
+  transition: opacity 0.3s ease calc(var(--i) * 0.12s + 0.9s); }
+.slide.is-active .chart-row .chart-value { opacity: 1;
+  transition: opacity 0.3s ease calc(var(--i) * 0.12s + 0.9s); }
+.chart .dot { opacity: 0; }
+.slide.is-active .chart .dot { opacity: 1; transition: opacity 0.4s ease calc(var(--i) * 0.08s + 0.2s); }
+.takeaway { font-size: 40px; font-weight: 650; color: var(--ink); margin-top: 36px; max-width: 1500px; }
+.takeaway span { color: var(--muted); font-weight: 450; }
+
+/* Técnicas de data augmentation. */
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 0; }
+.column h3 { font-size: 48px; font-weight: 760; color: var(--ink); margin-bottom: 22px; }
+.column h3 { font-size: 54px; }
+.column p { font-size: 38px; line-height: 1.4; color: var(--text); }
+
+/* Diapositivas que esperan a experimentos en curso. */
+.pending { margin-top: 60px; padding: 46px 56px; border: 3px dashed var(--grid); border-radius: 14px;
+  font-size: 36px; color: var(--muted); max-width: 1300px; }
+
+/* Conclusiones. */
+.conclusions { list-style: none; padding: 0; margin: 0; display: grid; gap: 54px; }
+.conclusions li { display: grid; grid-template-columns: 90px 1fr; font-size: 46px; line-height: 1.3;
+  color: var(--ink); font-weight: 560; }
+.conclusions b { font-weight: 820; color: var(--muted); }
+
+/* Cierre. */
+.closing { align-items: center; justify-content: center; text-align: center; }
+.closing .big { font-size: 220px; }
+.closing .lead { margin-top: 30px; font-size: 52px; color: var(--muted); }
+.closing .note { margin-top: 70px; font-size: 34px; color: var(--ink); }
+
+@keyframes rise { from { transform: scaleY(0.05); } to { transform: scaleY(1); } }
+@keyframes fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-step] { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide cover no-footer">
+  <div>
+    $logo
+    <p class="cover-title cover-fade">Clasificación de géneros musicales con redes convolucionales y transfer learning</p>
+  </div>
+  <div class="cover-meta cover-fade">
+    <div>
+      <p class="cover-author">César Sánchez Montes</p>
+      <p class="cover-course">Aprendizaje Automático y Profundo<br>Máster en Ingeniería Informática<br>17 de diciembre de 2026</p>
+    </div>
+    <div class="cover-logos">
+      <img src="$uex" alt="Universidad de Extremadura">
+      <img src="$epcc" alt="Escuela Politécnica de Cáceres">
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="Índice">
+  <h2>Índice</h2>
+  <div class="content">
+  <ol class="index">
+    <li><b>01</b>El problema</li>
+    <li><b>02</b>Datos y entrada de la red</li>
+    <li><b>03</b>Experimentos</li>
+    <li><b>04</b>Resultado en test</li>
+    <li><b>05</b>Explicabilidad</li>
+    <li><b>06</b>Demo en directo</li>
+  </ol>
+  </div>
+</section>
+
+<section class="slide divider" data-section="El problema">
+  <div>
+    <p class="divider-number">01</p>
+    <p class="divider-title">El problema</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="El problema">
+  <h2>¿Qué género suena?</h2>
+  <p class="lead" style="margin-top: 28px">La red escucha tres segundos de una canción y elige uno de diez géneros.</p>
+  <div class="content"><div class="chips">$genre_chips</div></div>
+</section>
+
+<section class="slide divider" data-section="Datos">
+  <div>
+    <p class="divider-number">02</p>
+    <p class="divider-title">Datos y entrada<br>de la red</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="Datos">
+  <h2>GTZAN</h2>
+  <div class="figures-row">
+    <div><p class="big">1.000</p><p class="big-label">fragmentos de canciones</p></div>
+    <div><p class="big">30 s</p><p class="big-label">por fragmento</p></div>
+    <div><p class="big">10</p><p class="big-label">géneros, 100 de cada uno</p></div>
+  </div>
+  <div class="split" data-step="1">
+    <div class="split-bar">
+      <span class="train" style="flex: $split_train_share">$split_train</span>
+      <span class="valid" style="flex: $split_valid_share">$split_valid</span>
+      <span class="test" style="flex: $split_test_share">$split_test</span>
+    </div>
+    <div class="split-legend">
+      <span style="flex: $split_train_share">Entrenamiento</span>
+      <span style="flex: $split_valid_share">Validación</span>
+      <span style="flex: $split_test_share">Test</span>
+    </div>
+    <p class="note" style="margin-top: 26px">División filtrada de Kereliuk et al. (2015), con $split_total fragmentos. Todos los trozos de una canción van a la misma partición.</p>
+  </div>
+</section>
+
+<section class="slide" data-section="Datos">
+  <h2>Del audio a la imagen</h2>
+  <div class="pipeline">
+    <p class="label" data-step="1">Onda<small>30 s de $example_genre</small></p>
+    <div data-step="1">$example_wave</div>
+    <p class="label" data-step="2">Espectrograma mel<small>Tiempo y frecuencia</small></p>
+    <img class="spectrogram" data-step="2" src="$example_spectrogram" alt="Espectrograma mel del ejemplo">
+    <p class="label" data-step="3">$example_chunk_count tramos<small>De $example_chunk_seconds s, solapados</small></p>
+    <div data-step="3">$example_chunks</div>
+    <p class="label" data-step="4">Canción<small>Media de los tramos</small></p>
+    <div class="votes" data-step="4">$example_vote</div>
+  </div>
+</section>
+
+<section class="slide divider" data-section="Experimentos">
+  <div>
+    <p class="divider-number">03</p>
+    <p class="divider-title">Experimentos</p>
+    <p class="divider-note">Un factor por experimento, tres semillas por configuración y decisiones siempre en validación.</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="Experimentos">
+  <h2>Ocho experimentos</h2>
+  <div class="content"><div class="map">
+    <div><b>E1</b>CNN propia desde cero</div>
+    <div><b>E5</b>Data augmentation<em>en curso</em></div>
+    <div><b>E2</b>ResNet-18 de ImageNet</div>
+    <div class="is-pending"><b>E6</b>Evaluación en test</div>
+    <div><b>E3</b>CNN14 de AudioSet</div>
+    <div class="is-pending"><b>E7</b>Explicabilidad</div>
+    <div><b>E4</b>Hiperparámetros</div>
+    <div class="is-pending"><b>E8</b>Ensemble<em>opcional</em></div>
+  </div></div>
+</section>
+
+<section class="slide" data-section="Experimentos">
+  <h2>Preentrenar con audio marca la diferencia</h2>
+  <p class="note" style="margin-top: 18px">Accuracy por canción en validación, media de tres semillas</p>
+  $baseline_chart
+  <p class="takeaway" data-step="1">CNN14 congelada, $e3_accuracy. <span>$e3_gain puntos más que la CNN propia.</span></p>
+</section>
+
+<section class="slide" data-section="Experimentos">
+  <h2>Ningún ajuste gana con claridad</h2>
+  <p class="note" style="margin-top: 18px">E4 sobre CNN14 congelada. La banda gris es la partida, con su variación entre semillas</p>
+  $e4_chart
+</section>
+
+<section class="slide" data-section="Experimentos">
+  <h2>Data augmentation</h2>
+  <div class="content"><div class="columns">
+    <div class="column"><h3>Recorte aleatorio</h3><p>Cada trozo empieza en un punto distinto del fragmento.</p></div>
+    <div class="column"><h3>SpecAugment</h3><p>Tapa franjas de tiempo y de frecuencia del espectrograma.</p></div>
+    <div class="column"><h3>Mixup</h3><p>Mezcla dos trozos y sus etiquetas en la misma proporción.</p></div>
+  </div>
+  <p class="pending">Resultados en cuanto terminen los entrenamientos de E5.</p></div>
+</section>
+
+<section class="slide divider" data-section="Resultado en test">
+  <div>
+    <p class="divider-number">04</p>
+    <p class="divider-title">Resultado en test</p>
+    <p class="divider-note">La configuración elegida en validación se evalúa una sola vez.</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="Resultado en test">
+  <h2>$split_test canciones que la red nunca ha visto</h2>
+  <p class="pending">Accuracy, F1 macro y matriz de confusión de E6.</p>
+</section>
+
+<section class="slide divider" data-section="Explicabilidad">
+  <div>
+    <p class="divider-number">05</p>
+    <p class="divider-title">Explicabilidad</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="Explicabilidad">
+  <h2>¿En qué se fija la red?</h2>
+  <p class="pending">Mapas Grad-CAM de E7 sobre el espectrograma de varios géneros.</p>
+</section>
+
+<section class="slide divider" data-section="Demo">
+  <div>
+    <p class="divider-number">06</p>
+    <p class="divider-title">Demo en directo</p>
+    <p class="divider-note">Analizar una canción y jugar contra el modelo.</p>
+  </div>
+  <div class="bars">$logo_bars</div>
+</section>
+
+<section class="slide" data-section="Conclusiones">
+  <h2>Conclusiones</h2>
+  <div class="content"><ul class="conclusions">
+    <li data-step="1"><b>01</b>Una red preentrenada con audio gana $e3_gain puntos a una CNN entrenada desde cero con $split_train canciones.</li>
+    <li data-step="2"><b>02</b>Con $split_valid canciones de validación, los ajustes de hiperparámetros quedan dentro de la variación entre semillas.</li>
+    <li data-step="3"><b>03</b>Decidir en validación y abrir el test una sola vez da una cifra en la que se puede confiar.</li>
+  </ul></div>
+</section>
+
+<section class="slide closing no-footer">
+  <p class="big">Gracias</p>
+  <p class="lead">¿Preguntas?</p>
+  <p class="note">github.com/cesarsm24/genrify</p>
+</section>
+
+</div>
+<script>
+// Navegación con teclado, ratón o mando de presentación. Cada diapositiva avanza primero
+// por sus pasos (data-step) y después pasa a la siguiente. El número va en la dirección.
+const deck = document.querySelector(".deck");
+const slides = Array.from(document.querySelectorAll(".slide"));
+const icon = document.querySelector('link[rel="icon"]').href;
+let current = 0;
+let step = 0;
+
+slides.forEach((slide, index) => {
+  if (slide.classList.contains("no-footer")) return;
+  const footer = document.createElement("div");
+  footer.className = "footer";
+  const section = slide.dataset.section || "";
+  footer.innerHTML =
+    '<span class="footer-section"><img src="' + icon + '" alt="">' + section + "</span>" +
+    '<span class="footer-number">' + String(index + 1).padStart(2, "0") + "</span>";
+  slide.appendChild(footer);
+});
+
+function stepsOf(slide) {
+  const values = Array.from(slide.querySelectorAll("[data-step]")).map((el) => Number(el.dataset.step));
+  return values.length ? Math.max(...values) : 0;
+}
+
+function render() {
+  slides.forEach((slide, index) => slide.classList.toggle("is-active", index === current));
+  slides[current].querySelectorAll("[data-step]").forEach((el) => {
+    el.classList.toggle("is-shown", Number(el.dataset.step) <= step);
+  });
+  history.replaceState(null, "", "#" + (current + 1));
+}
+
+function go(index, atEnd) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  step = atEnd ? stepsOf(slides[current]) : 0;
+  render();
+}
+
+function next() {
+  if (step < stepsOf(slides[current])) { step += 1; render(); }
+  else if (current < slides.length - 1) go(current + 1, false);
+}
+
+function previous() {
+  if (step > 0) { step -= 1; render(); }
+  else if (current > 0) go(current - 1, true);
+}
+
+function fit() {
+  const scale = Math.min(window.innerWidth / $slide_width, window.innerHeight / $slide_height);
+  deck.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+}
+
+document.addEventListener("keydown", (event) => {
+  const keys = {
+    ArrowRight: next, ArrowDown: next, PageDown: next, " ": next, Enter: next,
+    ArrowLeft: previous, ArrowUp: previous, PageUp: previous, Backspace: previous,
+    Home: () => go(0, false), End: () => go(slides.length - 1, false),
+  };
+  if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
+  if (event.key === "f") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+});
+document.addEventListener("click", (event) => (event.clientX > window.innerWidth / 3 ? next() : previous()));
+window.addEventListener("resize", fit);
+
+fit();
+go(Number(location.hash.slice(1)) - 1 || 0, false);
+</script>
+</body>
+</html>

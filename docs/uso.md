@@ -36,6 +36,14 @@ uv run genrify train configs/e1_simple_cnn.yaml --seed 42
 uv run genrify train configs/e1_simple_cnn.yaml --seed 42 --epochs 2
 ```
 
+## Presentación
+
+```bash
+uv run poe slides
+```
+
+Genera `presentacion/presentacion.html` con las cifras de `resultados/resumen.csv`. Se abre con cualquier navegador y funciona sin conexión. Las flechas, la barra espaciadora y los mandos de presentación avanzan paso a paso, `Inicio` y `Fin` van a la primera y a la última diapositiva y `F` pone la pantalla completa.
+
 ## Demo
 
 ```bash

@@ -55,7 +55,7 @@ El azul solo significa «cantidad» en un mapa de calor, aparte de ser el color 
 
 | Dónde | Fuente |
 |---|---|
-| Diapositivas, README y demo | Inter |
+| Diapositivas, README y demo | Inter, incrustada desde `docs/fuente/inter_variable.woff2` en la demo y las diapositivas |
 | Figuras de matplotlib | DejaVu Sans, incluida con matplotlib, de modo que sale igual en todos los sistemas |
 | Memoria | Times New Roman, como el resto de memorias de la asignatura |
 

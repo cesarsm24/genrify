@@ -96,6 +96,18 @@ Parámetros de la app de `demo/`. No hereda de `base.yaml`, porque la configurac
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
 | `server_port` | 7860 | Puerto local de la app |
 
+## slides.yaml
+
+Parámetros de la presentación (`presentacion/slides.py`). No hereda de `base.yaml`.
+
+| Clave | Valor | Qué controla |
+|---|---|---|
+| `weights` | e1_simple_cnn_s42.pt | Pesos con los que se calcula el ejemplo de la diapositiva del proceso |
+| `example` | metal/metal.00016.wav | Canción de validación del ejemplo, en la que E1 acierta todos los tramos |
+| `max_seconds` | 30 | Segundos que se analizan del ejemplo |
+| `vote_top` | 3 | Géneros que se muestran en la votación del ejemplo |
+| `output` | presentacion/presentacion.html | Archivo que se genera |
+
 ## particiones/
 
 Divisiones fijas de GTZAN en entrenamiento, validación y test. Se usa la filtrada de Kereliuk, Sturm y Larsen (2015), descrita en [`particiones/README.md`](particiones/README.md).

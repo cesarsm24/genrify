@@ -53,6 +53,7 @@ logger = logging.getLogger(__name__)
 
 LOGO = paths.ROOT / "docs" / "logo" / "genrify_horizontal_claro.svg"
 ICON = paths.ROOT / "docs" / "logo" / "genrify_icono.png"
+FONT = paths.ROOT / "docs" / "fuente" / "inter_variable.woff2"
 # Fuerza el tema claro aunque el sistema esté en modo oscuro, porque se proyecta, y quita la
 # pantalla de carga cuando la app ya está montada.
 LIGHT_MODE_JS = """
@@ -387,7 +388,7 @@ def main() -> None:
         server_name="127.0.0.1",
         server_port=settings["server_port"],
         theme=theme(),
-        css=stylesheet(),
+        css=stylesheet(FONT),
         js=LIGHT_MODE_JS,
         favicon_path=str(ICON),
         head='<link rel="icon" type="image/png" href="/favicon.ico">' + loader_head(),
