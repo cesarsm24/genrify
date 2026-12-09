@@ -28,6 +28,8 @@ Cada notebook empieza con la misma celda de preparación. En local no hace nada,
 3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive. El comprimido se descarga en el disco local de Colab, más rápido que Drive, y se borra al descomprimirlo.
 4. Copia la caché de espectrogramas de Drive al disco local de Colab (`environment.use_local_cache`) y entrena leyendo de allí. Leídos desde Drive, los miles de trozos de cada época hacen que el entrenamiento vaya lento y llegue a quedarse parado.
 
+La última celda del notebook 04 llama a `environment.flush_drive`, que termina de subir a Drive los pesos y resultados y lo desmonta. Conviene esperar a que acabe antes de cerrar la sesión. El entrenamiento se para con un error si Colab no tiene GPU, pero leer resultados y generar figuras funciona también en CPU.
+
 Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones.
 
 Un mismo notebook puede entrenar unas configuraciones en local y otras en Colab. Como cada lado solo ve sus propias carpetas, los archivos se copian a mano entre la copia local y `MyDrive/genrify`.

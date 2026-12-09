@@ -10,8 +10,9 @@ Licencia:   MIT
 En Colab, la primera celda del notebook instala el paquete y después llama a setup(), que
 monta Drive, apunta GENRIFY_STORAGE a la carpeta genrify y deja las descargas temporales en el
 disco local. Cuando la caché de espectrogramas ya está en Drive, use_local_cache() la copia al
-disco local para entrenar desde allí. En local ninguna de las dos hace nada. El resto del
-código solo usa select_device() y paths.
+disco local para entrenar desde allí, y flush_drive() termina de subir a Drive lo pendiente al
+final del notebook. En local ninguna de las tres hace nada. El resto del código solo usa
+select_device(), check_training_device() y paths.
 """
 
 import importlib.util
@@ -85,6 +86,42 @@ def use_local_cache(local: str = LOCAL_CACHE, folders: list[str] | None = None) 
         shutil.copytree(source / folder, os.path.join(local, folder), dirs_exist_ok=True)
     os.environ["GENRIFY_CACHE"] = local
     logger.info("Caché de espectrogramas copiada de %s a %s", source, local)
+
+
+def check_training_device(device: torch.device) -> None:
+    """Impide entrenar en la CPU de Colab, donde una semilla de CNN14 tardaría horas.
+
+    Colab da una máquina sin GPU cuando se agota el cupo o no se elige el tipo de entorno. El
+    entrenamiento empezaría igual y avanzaría muy despacio sin dar ningún aviso. Fuera de Colab
+    no se comprueba nada, porque en local la CPU o MPS son una elección.
+
+    Args:
+        device: Dispositivo elegido para entrenar.
+
+    Raises:
+        RuntimeError: Si el código se ejecuta en Colab y el dispositivo es la CPU.
+    """
+    if in_colab() and device.type == "cpu":
+        raise RuntimeError(
+            "Colab no tiene GPU en esta sesión. Elige una GPU en Entorno de ejecución, "
+            "Cambiar tipo de entorno de ejecución, o espera a que se renueve el cupo."
+        )
+
+
+def flush_drive() -> None:
+    """En Colab, termina de escribir en Drive lo pendiente y lo desmonta.
+
+    Drive sube los archivos a la nube poco a poco. Si la sesión se cierra justo después de
+    entrenar, los pesos o la última fila de resumen.csv pueden no llegar. Se llama en la última
+    celda del notebook. Después hay que volver a ejecutar la celda de Colab para usar Drive.
+    """
+    if not in_colab():
+        logger.info("Ejecución local, no hay nada que sincronizar")
+        return
+    from google.colab import drive
+
+    drive.flush_and_unmount()
+    logger.info("Drive sincronizado y desmontado. Ya se puede cerrar la sesión")
 
 
 def select_device(preference: str = "auto") -> torch.device:

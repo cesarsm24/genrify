@@ -100,8 +100,16 @@ Resultados en validación, como media ± desviación típica de las semillas. El
 | E1 | CNN propia desde cero | 3 | 68,5 ± 2,2 % | 67,3 ± 2,3 % |
 | E2 | ResNet-18 de ImageNet, congelada | 3 | 66,5 ± 1,3 % | 64,9 ± 1,3 % |
 | E2 | ResNet-18 de ImageNet, ajuste fino | 3 | 68,9 ± 1,6 % | 67,9 ± 1,8 % |
-| E3 | CNN14 de AudioSet, congelada | 3 | **77,8 ± 0,8 %** | **77,4 ± 0,8 %** |
+| E3 | CNN14 de AudioSet, congelada | 3 | 77,8 ± 0,8 % | 77,4 ± 0,8 % |
 | E3 | CNN14 de AudioSet, ajuste fino | 3 | 76,1 ± 1,0 % | 75,7 ± 0,8 % |
+| E4 | CNN14 congelada, tasa de aprendizaje 0,0001 | 3 | 75,0 ± 0,3 % | 74,5 ± 0,4 % |
+| E4 | CNN14 congelada, tasa de aprendizaje 0,01 | 3 | 78,5 ± 0,8 % | 77,8 ± 0,9 % |
+| E4 | CNN14 congelada, trozos de 5 s | 3 | 78,5 ± 0,8 % | 78,0 ± 0,9 % |
+| E4 | CNN14 congelada, trozos de 10 s | 3 | 77,5 ± 0,6 % | 77,1 ± 0,6 % |
+| E4 | CNN14 congelada, dropout 0,2 | 3 | **78,8 ± 0,8 %** | **78,2 ± 0,9 %** |
+| E4 | CNN14 congelada, dropout 0,7 | 3 | 77,3 ± 0,8 % | 76,8 ± 0,7 % |
+
+Cada variante de E4 cambia un solo valor de E3 congelada, que usa una tasa de aprendizaje de 0,001, trozos de 3 s y un dropout de 0,5. La configuración elegida sigue siendo la de E3 congelada, porque ninguna variante supera su media por más de la desviación típica combinada de las dos.
 
 ---
 

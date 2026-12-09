@@ -27,7 +27,7 @@ from genrify import paths
 from genrify.config import load_config
 from genrify.data.dataset import make_datasets, make_loaders
 from genrify.data.gtzan import GENRES
-from genrify.environment import describe, select_device
+from genrify.environment import check_training_device, describe, select_device
 from genrify.evaluation import classification_metrics, predict, song_vote
 from genrify.models import create_model
 from genrify.seeds import set_seed
@@ -119,6 +119,22 @@ def pending_seeds(config_path: str) -> list[int]:
     return [seed for seed in load_config(config_path)["seeds"] if not is_trained(config_path, seed)]
 
 
+def save_history(history: list[dict[str, float]], path: Path) -> None:
+    """Guarda el historial por época con cuatro decimales.
+
+    La tasa de aprendizaje se guarda con cuatro cifras significativas, porque con cuatro
+    decimales las de 0,0001 o menos se verían como 0.0000.
+
+    Args:
+        history: Una fila por época, como la devuelve training.fit.
+        path: Archivo CSV de salida.
+    """
+    df = pd.DataFrame(history)
+    if "learning_rate" in df:
+        df["learning_rate"] = df["learning_rate"].map(lambda value: f"{value:.4g}")
+    df.to_csv(path, index=False, float_format="%.4f")
+
+
 def train(config_path: str, seed: int, epochs: int | None = None) -> dict[str, Any]:
     """Entrena el experimento descrito en una configuración con una semilla y guarda el resultado.
 
@@ -135,7 +151,8 @@ def train(config_path: str, seed: int, epochs: int | None = None) -> dict[str, A
         config["training"]["epochs"] = epochs
     set_seed(seed)
     device = select_device(config["device"])
-    logger.info("Entorno: %s. Semilla %d", describe(device), seed)
+    check_training_device(device)
+    logger.info("%s, semilla %d. Entorno: %s", config["name"], seed, describe(device))
     datasets, stats = make_datasets(config)
     datasets.pop("test")
     loaders = make_loaders(datasets, config, seed)
@@ -154,9 +171,7 @@ def train(config_path: str, seed: int, epochs: int | None = None) -> dict[str, A
         paths.models_dir() / f"{name}.pt",
     )
     paths.results_dir().mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(history).to_csv(
-        paths.results_dir() / f"{name}.csv", index=False, float_format="%.4f"
-    )
+    save_history(history, paths.results_dir() / f"{name}.csv")
     update_summary(
         [
             {

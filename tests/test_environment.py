@@ -9,13 +9,22 @@ Licencia:   MIT
 """
 
 import os
+import sys
+import types
 from pathlib import Path
 
 import pytest
 import torch
 
 from genrify import environment, paths
-from genrify.environment import describe, in_colab, select_device, use_local_cache
+from genrify.environment import (
+    check_training_device,
+    describe,
+    flush_drive,
+    in_colab,
+    select_device,
+    use_local_cache,
+)
 
 
 def test_cpu_is_always_available() -> None:
@@ -89,3 +98,34 @@ def test_local_cache_copies_only_the_requested_folders(
     assert (local / "mel_usada" / "blues" / "blues.00000.npy").exists()
     assert not (local / "mel_otra").exists()
     assert paths.cache_root() == local
+
+
+def test_training_device_allows_cpu_outside_colab() -> None:
+    """En local se puede entrenar en la CPU."""
+    check_training_device(torch.device("cpu"))
+
+
+def test_training_device_rejects_cpu_in_colab(monkeypatch: pytest.MonkeyPatch) -> None:
+    """En Colab sin GPU el entrenamiento se para con un mensaje claro en lugar de ir lento."""
+    monkeypatch.setattr(environment, "in_colab", lambda: True)
+    with pytest.raises(RuntimeError, match="GPU"):
+        check_training_device(torch.device("cpu"))
+    check_training_device(torch.device("cuda"))
+
+
+def test_flush_drive_does_nothing_outside_colab() -> None:
+    """Fuera de Colab no hay Drive que sincronizar."""
+    flush_drive()
+
+
+def test_flush_drive_unmounts_in_colab(monkeypatch: pytest.MonkeyPatch) -> None:
+    """En Colab se llama a flush_and_unmount para que Drive suba lo pendiente."""
+    calls = []
+    drive = types.SimpleNamespace(flush_and_unmount=lambda: calls.append("flush"))
+    colab = types.ModuleType("google.colab")
+    colab.drive = drive
+    monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    monkeypatch.setattr(environment, "in_colab", lambda: True)
+    flush_drive()
+    assert calls == ["flush"]

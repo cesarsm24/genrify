@@ -9,6 +9,7 @@ Licencia:   MIT
 """
 
 import copy
+import logging
 import subprocess
 from pathlib import Path
 
@@ -82,7 +83,10 @@ def test_update_summary_replaces_same_config_and_seed(tmp_path: Path) -> None:
 
 
 def test_train_command_writes_results(
-    fake_gtzan: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    fake_gtzan: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """genrify train entrena cada semilla y guarda sus pesos, su historial y su fila."""
     config = copy.deepcopy(CONFIG)
@@ -95,7 +99,9 @@ def test_train_command_writes_results(
     )
     path = tmp_path / "e1_prueba.yaml"
     path.write_text(yaml.safe_dump(config))
-    cli.main(["train", str(path), "--epochs", "1"])
+    with caplog.at_level(logging.INFO):
+        cli.main(["train", str(path), "--epochs", "1"])
+    assert "e1_prueba, semilla 1" in caplog.text
     for seed in (1, 2):
         assert (paths.models_dir() / f"e1_prueba_s{seed}.pt").exists()
         assert len(pd.read_csv(paths.results_dir() / f"e1_prueba_s{seed}.csv")) == 1
@@ -147,3 +153,18 @@ def test_git_commit_ignores_output_folders(tmp_path: Path, monkeypatch: pytest.M
     assert not cli.git_commit().endswith("-dirty")
     (tmp_path / "codigo.py").write_text("b\n", encoding="utf-8")
     assert cli.git_commit().endswith("-dirty")
+
+
+def test_history_keeps_small_learning_rates(tmp_path: Path) -> None:
+    """La tasa de aprendizaje conserva sus cifras y las métricas se quedan en cuatro decimales."""
+    path = tmp_path / "historial.csv"
+    cli.save_history(
+        [
+            {"epoch": 1, "learning_rate": 0.0001, "train_loss": 1.234567},
+            {"epoch": 2, "learning_rate": 0.0000123456, "train_loss": 0.5},
+        ],
+        path,
+    )
+    df = pd.read_csv(path)
+    assert df["learning_rate"].tolist() == pytest.approx([0.0001, 0.00001235])
+    assert df["train_loss"].tolist() == [1.2346, 0.5]

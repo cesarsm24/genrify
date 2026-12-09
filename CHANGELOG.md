@@ -7,8 +7,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- `environment.check_training_device` para el entrenamiento con un error claro si Colab no tiene GPU en la sesión. Antes empezaba en la CPU y avanzaba muy despacio sin avisar. Leer resultados y generar figuras sigue funcionando sin GPU.
+- `environment.flush_drive` termina de subir a Drive lo pendiente y lo desmonta. El notebook 04 la llama en su última celda, para no perder pesos ni filas de `resumen.csv` al cerrar la sesión justo después de entrenar.
 - E4: seis configuraciones que parten de `e3_cnn14_frozen.yaml` y cambian un solo valor, la tasa de aprendizaje (`e4_lr_00001`, `e4_lr_001`), la duración del trozo (`e4_chunk_5s`, `e4_chunk_10s`) y el dropout del embedding (`e4_dropout_02`, `e4_dropout_07`).
-- Notebook `04_e4_e5_ajustes` con la parte de E4: tabla frente a la configuración de partida, figuras `e4_ajustes` y `e4_curvas` y elección de la configuración. Una variante solo sustituye a la de partida si su media la supera por más de la desviación típica combinada de las dos. Se probó con resultados inventados antes de entrenar.
+- Notebook `04_e4_e5_ajustes` con la parte de E4: tabla frente a la configuración de partida, figuras `e4_ajustes` y `e4_curvas`, elección de la configuración y conclusión. Una variante solo sustituye a la de partida si su media la supera por más de la desviación típica combinada de las dos. Se probó con resultados inventados antes de entrenar.
 - `model_params.dropout` en CNN14 para el dropout del embedding, con 0,5 por defecto, el del código original. Las configuraciones de E3 no cambian.
 - E3: `models/cnn14.py` con CNN14 de PANNs (Kong et al., 2020), congelada o con ajuste fino, y `configs/e3_cnn14_frozen.yaml` y `configs/e3_cnn14_fine_tuned.yaml`. La arquitectura se reescribe a partir del código original (MIT) con los mismos nombres de capa, y los pesos de AudioSet (`Cnn14_mAP=0.431.pth`, CC BY 4.0) se descargan de Zenodo a `modelos/preentrenados/` y se comprueban con su MD5.
 - Claves opcionales del espectrograma `reference`, `pad_mode` y `normalize`, para reproducir la entrada de CNN14. Las configuraciones que no las usan no cambian, ni sus carpetas de caché ni sus pesos entrenados.
@@ -57,6 +59,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- El mensaje de inicio de cada entrenamiento dice qué configuración y semilla empiezan (`e4_lr_001, semilla 44`), además del entorno.
+- El historial por época guarda la tasa de aprendizaje con cuatro cifras significativas (`cli.save_history`). Con cuatro decimales las de 0,0001 o menos salían como 0.0000. Los historiales ya guardados no cambian.
 - `environment.use_local_cache` acepta `folders` para copiar a Colab solo las carpetas de caché que usa el notebook. El notebook 04 copia solo la de CNN14, que comparten todas las variantes de E4.
 - `notebooks/README.md` explica cómo repartir un notebook entre local y Colab. Antes de abrirlo en Colab se suben a Drive los pesos y `resultados/` ya entrenados en local, y al volver se añaden las filas nuevas de `resumen.csv` al archivo local sin sustituirlo. Los notebooks 02 y 03 tienen enlace para abrirlos en Colab.
 - Cada configuración se entrena con tres semillas (`seeds: [42, 43, 44]` en `base.yaml`). `genrify train` entrena todas o solo la de `--seed`, los pesos y el historial llevan la semilla en el nombre (`e1_simple_cnn_s42`), `resumen.csv` guarda una fila por semilla y `tables.seed_summary` las resume en media y desviación típica. `cli.pending_seeds` dice qué semillas faltan por entrenar.
@@ -69,6 +73,11 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E4 (CNN14 congelada, un factor cada vez, tres semillas): ninguna variante supera a la configuración de E3 por más de la desviación típica combinada, así que se mantiene la de E3 (77,8 ± 0,8 %) y no se entrena ninguna combinación. La regla se fijó antes de entrenar.
+- La tasa de aprendizaje es el único factor con un efecto claro, y solo cuando baja. Con 0,0001 la red llega a un 75,0 ± 0,3 %, 2,9 puntos menos, porque el decaimiento coseno reduce la tasa antes de que termine de converger. Con 0,01 llega a un 78,5 ± 0,8 %, con una curva de validación el doble de inestable y la mejor época al final, cuando la tasa ya ha bajado a 0,001 o menos.
+- Los trozos de 5 s (78,5 ± 0,8 %) y de 10 s (77,5 ± 0,6 %) mejoran la accuracy por trozo, del 70,5 % al 72,8 y al 73,4 % en las cinco últimas épocas, pero casi no cambian la accuracy por canción. Con 10 s cada época tarda 28 s en lugar de 34.
+- El dropout de 0,2 da la media más alta de E4, un 78,8 ± 0,8 % y un F1 macro de 78,2 ± 0,9 %. Su ganancia de 1,0 puntos se queda a menos de una décima del umbral de 1,1. Con 0,7 baja a un 77,3 ± 0,8 %.
+- El dropout de 0,2 y los trozos de 5 s mejoran a la partida en la mejor época y en la media de las cinco últimas (77,2 y 77,5 %, frente al 76,7 %), siempre por menos de un punto. Quedan anotados como los cambios que conviene probar si se ajusta la configuración final.
 - E3 congelada (CNN14 de AudioSet, solo se entrena la capa nueva, 20.490 de 79,7 millones de parámetros): 77,8 ± 0,8 % de accuracy por canción en validación y F1 macro de 77,4 ± 0,8 %. Es el mejor resultado hasta ahora, 8,9 puntos por encima del ajuste fino de E2 y 9,3 por encima de E1. Transferir desde sonidos funciona mucho mejor que desde fotos.
 - E3 congelada es estable. En la primera época ya llega al 73,4 % de media en validación, en las cinco últimas promedia un 76,7 % y la accuracy de entrenamiento por trozo se queda en torno al 83 %. Elegir la mejor época suma 1,1 puntos, frente a unos 3 en E1.
 - E3 con ajuste fino (todas las capas, tasa de aprendizaje 0,0001): 76,1 ± 1,0 % y F1 macro de 75,7 ± 0,8 %, por debajo de la variante congelada. Sobreajusta desde la primera época. La mejor época es la 1 en dos semillas y la 6 en la tercera, la accuracy de entrenamiento llega casi al 100 % y en las cinco últimas épocas la validación baja al 71,2 %. Al revés que en E2, donde el ajuste fino ganaba a la red congelada.
@@ -93,6 +102,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- E5 parte de la configuración de E3 congelada sin cambios, la que mantiene E4. Ninguna variante congelada pasa del 88 % de accuracy de entrenamiento por trozo, así que la data augmentation tiene más margen en el ajuste fino.
+- E4 se entrenó en Colab con dos sesiones. Cuando una sesión se corta, la semilla a medias se vuelve a entrenar desde cero y da exactamente las mismas cifras época a época, porque el entrenamiento es determinista.
 - CNN14 congelada es la configuración de partida de E4. El ajuste fino de CNN14 se deja con la misma receta que el de E2 (tasa de aprendizaje diez veces menor) para que E2 y E3 sean comparables. E4 estudia la variante congelada, así que no se prueban otras tasas para el ajuste fino ni descongelar solo los últimos bloques.
 - E3 se entrena en Colab, con CUDA en una Tesla T4, y el notebook 03 se ejecuta allí entero porque los pesos de CNN14 (unos 320 MB por semilla) no caben en el disco del Mac. Para ello se suben a Drive los resultados y pesos de E1 y E2 entrenados en local.
 - E3 usa la entrada de CNN14 y no la de E1 y E2. Son 32 kHz, ventana de 1.024 y salto de 320, 64 bandas entre 50 y 14.000 Hz y escala absoluta en dB sin recorte. Su primera capa normaliza exactamente 64 bandas con la estadística de AudioSet, así que con el espectrograma de E1 se perdería buena parte de lo aprendido. Por la misma razón no se normaliza con la estadística de entrenamiento.
