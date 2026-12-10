@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Resultados de E6 en `resultados/` (las tres filas de test de `resumen.csv` y `e5_frozen_all_s4{2,3,4}_test.csv`), el notebook 05 ejecutado con su conclusión y las figuras `e6_confusion` y `e6_roc`.
+- Dos diapositivas de test en la presentación. La primera compara la accuracy y el F1 de test con la accuracy de validación. La segunda tiene el recall por canción de cada género en su color y las dos confusiones más frecuentes. Las cifras salen de `resumen.csv` y de los archivos de predicciones de test.
 - `genrify evaluate` y `cli.evaluate`, que pasan unos pesos ya entrenados por una partición, añaden su fila a `resumen.csv` y guardan la probabilidad de cada género para cada canción. Rechazan pesos entrenados con otra configuración que la del YAML (`cli.load_trained`).
 - Notebook 05 de E6, que evalúa en test las tres semillas de CNN14 congelada con las tres técnicas de E5. Compara test con validación y da las métricas por género, la matriz de confusión, las curvas ROC y las canciones que fallan las tres semillas. Se probó antes en local con E1 sobre validación, que reproduce sus cifras, sin abrir el test.
 - Diapositiva de E5 en la presentación, con la accuracy de cada técnica sobre la banda de la red sin aumentos y la configuración elegida en tinta. La configuración elegida está en `configs/slides.yaml`.
@@ -69,6 +71,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- Las cifras grandes de la presentación no se parten en dos líneas, y las de porcentaje van a 136 px para que quepan tres por fila.
+- E6 ya no aparece como pendiente en el mapa de experimentos, y su caja discontinua se sustituye por las dos diapositivas de test.
 - El notebook 04 filtra la partición de validación al resumir `resumen.csv`, que a partir de E6 tiene también filas de test.
 - `tables.percentage` redondea la mitad hacia arriba tras recortar a seis decimales. La media de tres semillas con cuatro decimales cae a menudo justo en la mitad, y en coma flotante salía 76,6 % en el Mac y 76,7 % en Colab para la misma media.
 - `test_patience_stops_early_only_when_set` fija la estadística de la normalización por lotes. Con tasa de aprendizaje cero esa estadística seguía cambiando, y el test dependía del orden en que se ejecutaban los demás.
@@ -86,6 +90,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E6 (test, tres semillas): CNN14 congelada con las tres técnicas de E5 obtiene un 80,7 ± 0,7 % de accuracy por canción y un F1 macro de 80,2 ± 0,8 %, dos puntos más que en validación (78,7 ± 0,0 %). La diferencia es menor que el error de muestreo de una accuracy con 290 canciones, unos 2,3 puntos, así que no se ve el sesgo optimista de elegir la mejor época en validación.
+- En test, clásica acierta las 31 canciones con las tres semillas y jazz falla dos canciones en total. Rock es el género más difícil, con un 43,8 % de recall y un F1 de 55,1 ± 2,7 %. Se va a blues en un 22,9 % de los casos y a metal en un 11,5 %. El pop se va a disco en un 18,9 %. Blues y disco tienen un recall del 93 % y una precision del 70 %, porque reciben muchas canciones de otros géneros.
+- El AUC de las curvas ROC va de 0,925 en rock a 1,000 en clásica. Rock ordena bien sus canciones frente al resto, pero su probabilidad rara vez es la más alta.
+- 49 canciones de test fallan con las tres semillas y 41 de ellas reciben de las tres el mismo género equivocado. Con CNN14 congelada las tres semillas comparten el embedding, así que estos errores vienen de lo que extrae CNN14 y no del azar del entrenamiento. Dieciséis son de rock, la mitad de las de test, y aparecen en bloques de números seguidos. Son las primeras candidatas para Grad-CAM en E7.
 - E5 (data augmentation sobre CNN14, tres semillas): pasa a E6 CNN14 congelada con las tres técnicas juntas, con un 78,7 ± 0,0 % de accuracy por canción en validación y un F1 macro de 77,9 ± 0,4 %. Supera a la red sin aumentos en 0,85 puntos frente a un umbral de 0,77 y es la única de E5 que pasa la regla de E4. La ganancia equivale a menos de dos canciones de 197. Lo que más cambia es la estabilidad, porque las tres semillas dan la misma cifra.
 - Por separado ninguna técnica llega al umbral. SpecAugment se queda más cerca (78,5 ± 0,3 %, 0,68 puntos frente a 0,83), el recorte aleatorio llega a un 78,3 ± 0,6 % y mixup se queda en un 77,7 ± 0,5 %.
 - La accuracy de entrenamiento por trozo, medida sobre los trozos ya aumentados, baja del 83,4 % sin aumentos al 76,0 % con SpecAugment, al 62,2 % con mixup y al 55,5 % con las tres. La validación no baja con ninguna. La red congelada apenas sobreajusta, así que la data augmentation tiene poco que corregir.

@@ -139,8 +139,12 @@ $cover_bars
 
 /* Cifras grandes. */
 .figures-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 60px; }
-.big { font-size: 170px; font-weight: 820; letter-spacing: -0.045em; color: var(--ink); line-height: 1; }
+.big { font-size: 170px; font-weight: 820; letter-spacing: -0.045em; color: var(--ink); line-height: 1;
+  white-space: nowrap; }
 .big-label { font-size: 40px; color: var(--text); margin-top: 14px; }
+.big.muted { color: var(--muted); }
+/* Los porcentajes son más anchos que las cifras de GTZAN y no caben a 170 px en tres columnas. */
+.figures-row.is-percent .big { font-size: 136px; }
 
 /* Barra de particiones. */
 .split { margin-top: 90px; }
@@ -205,6 +209,9 @@ $cover_bars
   transition: opacity 0.3s ease calc(var(--i) * 0.12s + 0.9s); }
 .slide.is-active .chart-row .chart-value { opacity: 1;
   transition: opacity 0.3s ease calc(var(--i) * 0.12s + 0.9s); }
+.chart .column-bar { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
+.slide.is-active .chart .column-bar { transform: scaleY(1);
+  transition: transform 0.8s var(--ease) calc(var(--i) * 0.06s + 0.2s); }
 .chart .dot { opacity: 0; }
 .slide.is-active .chart .dot { opacity: 1; transition: opacity 0.4s ease calc(var(--i) * 0.08s + 0.2s); }
 .takeaway { font-size: 40px; font-weight: 650; color: var(--ink); margin-top: 36px; max-width: 1500px; }
@@ -348,7 +355,7 @@ $cover_bars
     <div><b>E1</b>CNN propia desde cero</div>
     <div><b>E5</b>Data augmentation</div>
     <div><b>E2</b>ResNet-18 de ImageNet</div>
-    <div class="is-pending"><b>E6</b>Evaluación en test</div>
+    <div><b>E6</b>Evaluación en test</div>
     <div><b>E3</b>CNN14 de AudioSet</div>
     <div class="is-pending"><b>E7</b>Explicabilidad</div>
     <div><b>E4</b>Hiperparámetros</div>
@@ -397,7 +404,19 @@ $cover_bars
 
 <section class="slide" data-section="Resultado en test">
   <h2>$split_test canciones que la red nunca ha visto</h2>
-  <p class="pending">Accuracy, F1 macro y matriz de confusión de E6.</p>
+  <div class="figures-row is-percent">
+    <div><p class="big">$test_accuracy</p><p class="big-label">accuracy por canción, ± $test_accuracy_std</p></div>
+    <div><p class="big">$test_f1</p><p class="big-label">F1 macro, ± $test_f1_std</p></div>
+    <div data-step="1"><p class="big muted">$valid_accuracy</p><p class="big-label">accuracy en validación</p></div>
+  </div>
+  <p class="takeaway" data-step="2" style="margin-top: 90px">$test_gap puntos más que en validación. <span>Con $split_test canciones, el error de muestreo ronda los $test_sampling puntos.</span></p>
+</section>
+
+<section class="slide" data-section="Resultado en test">
+  <h2>$worst_genre, el género que más falla</h2>
+  <p class="note" style="margin-top: 18px">Recall por canción en test, tres semillas juntas</p>
+  $recall_chart
+  <p class="takeaway" data-step="1">$first_confusion <span>$second_confusion</span></p>
 </section>
 
 <section class="slide divider" data-section="Explicabilidad">

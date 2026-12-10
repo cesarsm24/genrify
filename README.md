@@ -118,6 +118,15 @@ Cada variante de E4 cambia un solo valor de E3 congelada, que usa una tasa de ap
 
 E5 aplica la data augmentation solo a los trozos de entrenamiento y sigue la misma regla. Solo la pasan las tres técnicas juntas sobre CNN14 congelada, con 0,85 puntos más y un umbral de 0,77. Es la configuración que se evalúa en test.
 
+Resultado en test (E6) de la configuración elegida, CNN14 congelada con las tres técnicas de data augmentation.
+
+| Partición | Canciones | Semillas | Accuracy por canción | F1 macro |
+|---|---:|---|---:|---:|
+| Validación | 197 | 3 | 78,7 ± 0,0 % | 77,9 ± 0,4 % |
+| Test | 290 | 3 | **80,7 ± 0,7 %** | **80,2 ± 0,8 %** |
+
+El test sale dos puntos por encima de validación, menos que el error de muestreo de una accuracy con 290 canciones (unos 2,3 puntos). Clásica, jazz, metal y hip-hop superan el 85 % de F1. Rock es el género que más falla, con un 43,8 % de recall, y se confunde sobre todo con blues (22,9 % de sus canciones) y metal (11,5 %). El pop acaba en disco en un 18,9 % de los casos. De las 49 canciones que fallan las tres semillas, 41 reciben de las tres el mismo género equivocado, porque las tres comparten el embedding de CNN14 congelada.
+
 ---
 
 ## Demo

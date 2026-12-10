@@ -26,7 +26,7 @@ Genera `presentacion.html`, un único archivo con la fuente, los logos y las gr�
 | `presentacion.html` | Resultado. No se edita a mano |
 | `imagenes/uex_logotipo_horizontal.png` | Logotipo de la UEx en PNG, a partir del PDF de `memoria/imagenes/` |
 
-Las cifras y las gráficas salen siempre de `resultados/resumen.csv` y la diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`. La configuración elegida al cerrar E5 también se fija ahí y se destaca en su gráfica. Las secciones de E6 y E7 tienen un recuadro discontinuo hasta que llegan sus resultados.
+Las cifras y las gráficas salen siempre de `resultados/resumen.csv` y la diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`. La configuración elegida al cerrar E5 también se fija ahí y se destaca en su gráfica. Las diapositivas de test leen además las predicciones de cada semilla (`resultados/e5_frozen_all_s42_test.csv` y siguientes). La sección de E7 tiene un recuadro discontinuo hasta que llegan sus resultados.
 
 ## Diseño
 

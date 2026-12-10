@@ -20,26 +20,27 @@ Recibe un archivo de audio y devuelve la probabilidad de cada uno de los diez g�
 
 | Dato | Valor |
 |---|---|
-| Arquitectura | Se elige en validación entre la CNN propia, ResNet-18 y CNN14 |
-| Preentrenamiento | ImageNet (ResNet-18) o AudioSet (CNN14) |
-| Entrada | Espectrograma mel de un trozo de pocos segundos |
+| Arquitectura | CNN14 congelada con una capa lineal nueva sobre su embedding de 2.048 valores |
+| Preentrenamiento | AudioSet (PANNs, Kong et al., 2020) |
+| Entrenamiento | Recorte aleatorio, SpecAugment y mixup sobre los trozos de entrenamiento (E5) |
+| Entrada | Espectrograma mel de 64 bandas a 32 kHz, en trozos de 3 s |
 | Salida | Probabilidad de cada uno de los diez géneros |
-| Configuración | Archivo de `configs/` y commit, tal como figuran en `resultados/resumen.csv` |
+| Configuración | `configs/e5_frozen_all.yaml`, semillas 42, 43 y 44 |
 
 ## Resultados
 
 | Métrica | Validación | Test |
 |---|---|---|
-| Accuracy | Media ± desviación de las tres semillas, desde `resumen.csv` | Media ± desviación de las tres semillas, desde `resumen.csv` |
-| F1 macro | Media ± desviación de las tres semillas, desde `resumen.csv` | Media ± desviación de las tres semillas, desde `resumen.csv` |
+| Accuracy por canción | 78,7 ± 0,0 % | 80,7 ± 0,7 % |
+| F1 macro | 77,9 ± 0,4 % | 80,2 ± 0,8 % |
 
-La matriz de confusión, las curvas ROC por género y el análisis de errores están en la memoria (E6).
+Media ± desviación típica de las tres semillas, desde `resultados/resumen.csv`. La matriz de confusión, las curvas ROC por género y el análisis de errores están en el notebook 05 y en la memoria (E6).
 
 ## Límites conocidos
 
 - Solo conoce diez géneros. Reggaetón, electrónica, trap o flamenco acaban asignados al género más parecido.
 - Entrenado con pocos ejemplos y de una época concreta, así que generaliza peor a producciones actuales.
-- Los géneros cercanos, como rock, blues y metal o disco y pop, son los que más se confunden.
+- Los géneros cercanos son los que más se confunden. En test, el rock acierta un 43,8 % de sus canciones y se va sobre todo a blues y metal, y el pop se va a disco en un 18,9 % de los casos.
 - Grad-CAM indica dónde mira la red, no por qué decide. Es una ayuda para interpretar, no una explicación completa.
 
 ## Explicabilidad

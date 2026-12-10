@@ -47,3 +47,6 @@ e5,cnn14,frozen_all,valid,0.7868,0.7740,30,44,configs/e5_frozen_all.yaml,1dd5f4d
 e5,cnn14,fine_tuned_all,valid,0.7716,0.7628,30,42,configs/e5_fine_tuned_all.yaml,1dd5f4d
 e5,cnn14,fine_tuned_all,valid,0.7563,0.7469,30,43,configs/e5_fine_tuned_all.yaml,1dd5f4d
 e5,cnn14,fine_tuned_all,valid,0.7716,0.7680,30,44,configs/e5_fine_tuned_all.yaml,1dd5f4d
+e5,cnn14,frozen_all,test,0.8138,0.8105,30,42,configs/e5_frozen_all.yaml,49ecb7e
+e5,cnn14,frozen_all,test,0.8069,0.8008,30,43,configs/e5_frozen_all.yaml,49ecb7e
+e5,cnn14,frozen_all,test,0.8000,0.7947,30,44,configs/e5_frozen_all.yaml,49ecb7e

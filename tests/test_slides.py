@@ -90,6 +90,29 @@ def test_factor_chart_highlights_the_chosen() -> None:
     assert chart.count('class="band"') == 1
 
 
+def predictions() -> pd.DataFrame:
+    """Diez canciones de rock y diez de jazz. Fallan cuatro de rock y una de jazz."""
+    genre = ["rock"] * 10 + ["jazz"] * 10
+    predicted = ["rock"] * 6 + ["blues"] * 3 + ["metal"] + ["jazz"] * 9 + ["classical"]
+    return pd.DataFrame({"genre": genre, "predicted": predicted})
+
+
+def test_recall_chart_sorts_genres() -> None:
+    """Hay una columna por género evaluado, del que más acierta al que menos."""
+    chart = slides.recall_chart(predictions())
+    assert chart.count('class="column-bar"') == 2
+    assert chart.index("Jazz") < chart.index("Rock")
+    assert ">90,0<" in chart and ">60,0<" in chart
+
+
+def test_top_confusions_are_shares_of_the_real_genre() -> None:
+    """Las confusiones van de más a menos, en proporción de las canciones del género real."""
+    confusions = slides.top_confusions(predictions(), 2)
+    assert confusions[0] == ("rock", "blues", 0.3)
+    # Rock a metal y jazz a clásica empatan en un 10 %, y el orden estable deja primero jazz.
+    assert confusions[1] == ("jazz", "classical", 0.1)
+
+
 def test_waveform_has_one_column_per_step() -> None:
     """La onda se dibuja con el número de columnas pedido."""
     svg = slides.waveform_svg(np.sin(np.linspace(0, 60, 9_000)), columns=90)
@@ -125,6 +148,7 @@ def test_template_holes_are_filled() -> None:
         **slides.asset_values(),
         **slides.split_values(),
         **slides.result_values(slides.summary_by_config(), "configs/e5_frozen_all.yaml"),
+        **slides.test_values("configs/e5_frozen_all.yaml"),
     }
     missing = set(template.get_identifiers()) - set(known)
     assert missing

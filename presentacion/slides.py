@@ -27,6 +27,8 @@ import yaml
 from matplotlib.figure import Figure
 
 from genrify import figures, paths, tables
+from genrify.cli import run_name
+from genrify.config import load_config
 from genrify.data.audio import load_audio
 from genrify.data.gtzan import GENRES, genre_of, read_split
 from genrify.environment import select_device
@@ -107,10 +109,10 @@ def percent(value: float) -> str:
     return tables.percentage(value)
 
 
-def summary_by_config() -> pd.DataFrame:
-    """Media y desviación de cada configuración en validación, indexadas por su YAML."""
+def summary_by_config(split: str = "valid") -> pd.DataFrame:
+    """Media y desviación de cada configuración en una partición, indexadas por su YAML."""
     summary = pd.read_csv(paths.results_dir() / "resumen.csv")
-    overview = tables.seed_summary(summary[summary["split"] == "valid"])
+    overview = tables.seed_summary(summary[summary["split"] == split])
     return overview.set_index("config")
 
 
@@ -230,6 +232,67 @@ def factor_chart(
         f'<svg class="chart" viewBox="0 0 {width:.0f} {height + 40}" role="img"'
         f' aria-label="{escape(label)}">{"".join(parts)}</svg>'
     )
+
+
+def test_predictions(chosen: str) -> pd.DataFrame:
+    """Canciones de test de cada semilla de la configuración elegida, con su género predicho.
+
+    Las escribe genrify evaluate en resultados/, un archivo por semilla.
+    """
+    config = load_config(chosen)
+    return pd.concat(
+        [
+            pd.read_csv(paths.results_dir() / f"{run_name(config, seed)}_test.csv")
+            for seed in config["seeds"]
+        ],
+        ignore_index=True,
+    )
+
+
+def genre_recall(predictions: pd.DataFrame) -> pd.Series:
+    """Recall de cada género, de mayor a menor.
+
+    Se cuenta sobre las canciones de todas las semillas juntas. Como cada semilla evalúa las
+    mismas canciones, es la media del recall de cada semilla.
+    """
+    hits = predictions["genre"] == predictions["predicted"]
+    return hits.groupby(predictions["genre"]).mean().sort_values(ascending=False, kind="stable")
+
+
+def recall_chart(predictions: pd.DataFrame) -> str:
+    """Columnas con el recall de cada género en test, de mayor a menor y con su color."""
+    recall = genre_recall(predictions)
+    order = recall.index
+    column, bar, height, top, bottom = 162, 96, 380, 60, 60
+    parts = []
+    for i, genre in enumerate(order):
+        x = i * column + (column - bar) / 2
+        size = recall[genre] * (height - top - bottom)
+        y = height - bottom - size
+        parts.append(
+            f'<g class="chart-row genre-{genre}" style="--i: {i}">'
+            f'<rect class="column-bar" x="{x}" y="{y:.1f}" width="{bar}" height="{size:.1f}"'
+            f' rx="6" fill="var(--genre)"/>'
+            f'<text class="chart-value small" x="{x + bar / 2}" y="{y - 18:.1f}"'
+            f' text-anchor="middle">{percent(recall[genre]).replace(" %", "")}</text>'
+            f'<text class="chart-note" x="{x + bar / 2}" y="{height - bottom + 40}"'
+            f' text-anchor="middle">{figures.GENRE_NAMES[genre]}</text>'
+            "</g>"
+        )
+    axis = f'<line class="axis" x1="0" x2="{column * len(order)}" y1="{height - bottom}"'
+    axis += f' y2="{height - bottom}"/>'
+    return (
+        f'<svg class="chart" viewBox="0 0 {column * len(order)} {height}" role="img"'
+        f' aria-label="Recall por canción de cada género en test">{"".join(parts)}{axis}</svg>'
+    )
+
+
+def top_confusions(predictions: pd.DataFrame, count: int) -> list[tuple[str, str, float]]:
+    """Pares de género real y predicho que más se confunden, en proporción del género real."""
+    errors = predictions[predictions["genre"] != predictions["predicted"]]
+    shares = errors.groupby(["genre", "predicted"]).size() / predictions["genre"].value_counts()
+    shares = shares.dropna().sort_values(ascending=False, kind="stable").head(count)
+    return [(real, predicted, share) for (real, predicted), share in shares.items()]
 
 
 def waveform_svg(signal: np.ndarray, columns: int = 480) -> str:
@@ -409,6 +472,42 @@ def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
     }
 
 
+def test_values(chosen: str) -> dict[str, str]:
+    """Cifras de la evaluación en test de la configuración elegida.
+
+    Args:
+        chosen: Configuración elegida en validación, la que pasa a test.
+    """
+    test = summary_by_config("test").loc[chosen]
+    valid = summary_by_config().loc[chosen]
+    predictions = test_predictions(chosen)
+    songs = len(predictions) / test["seeds"]
+    # Error típico de una proporción con ese número de canciones, en puntos.
+    sampling = np.sqrt(test["accuracy"] * (1 - test["accuracy"]) / songs) * 100
+    (first, first_to, first_share), (second, second_to, second_share) = top_confusions(
+        predictions, 2
+    )
+    names = {genre: figures.GENRE_NAMES[genre].lower() for genre in GENRES}
+    worst = genre_recall(predictions).index[-1]
+    return {
+        "test_accuracy": percent(test["accuracy"]),
+        "test_accuracy_std": tables.percentage(test["accuracy_std"]).replace(" %", ""),
+        "test_f1": percent(test["f1_macro"]),
+        "test_f1_std": tables.percentage(test["f1_macro_std"]).replace(" %", ""),
+        "valid_accuracy": percent(valid["accuracy"]),
+        "test_gap": f"{(test['accuracy'] - valid['accuracy']) * 100:.1f}".replace(".", ","),
+        "test_sampling": f"{sampling:.1f}".replace(".", ","),
+        "recall_chart": recall_chart(predictions),
+        "worst_genre": figures.GENRE_NAMES[worst],
+        "first_confusion": (
+            f"Un {percent(first_share)} de las canciones de {names[first]} acaba en"
+            f" {names[first_to]}."
+        ),
+        "second_confusion": f"Un {percent(second_share)} de las de {names[second]}, en"
+        f" {names[second_to]}.",
+    }
+
+
 def split_values() -> dict[str, str]:
     """Tamaño de cada partición de la división filtrada."""
     split = read_split()
@@ -450,6 +549,7 @@ def build(settings: dict[str, Any]) -> str:
         **asset_values(),
         **split_values(),
         **result_values(overview, settings["chosen"]),
+        **test_values(settings["chosen"]),
         **example_values(settings),
     }
     template = Template((HERE / "template.html").read_text(encoding="utf-8"))
