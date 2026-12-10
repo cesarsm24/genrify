@@ -75,6 +75,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- El notebook 05 pasa a llamarse `05_e6_evaluacion`, sin E8. La diapositiva del mapa queda en siete experimentos.
 - El pie de las diapositivas deja solo el número, a 46 px. Salen el icono y el nombre de la sección.
 - Letra más grande en la presentación para el proyector, con títulos a 84 px y textos a 46 px, y márgenes de 120 px a los lados, 90 px arriba y 110 px abajo. El número de diapositiva queda a 64 px del borde, para que nada se pierda si el proyector recorta en torno a un 5 % por lado. La portada pierde la franja de colores y lleva el logo, el título, el nombre, la asignatura, la fecha y los logos de la UEx y la EPCC.
 - La demo usa los pesos de la configuración elegida, CNN14 congelada con las tres técnicas de E5 y semilla 42.
@@ -142,6 +143,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- La demo no se publica en Hugging Face Spaces. El despliegue es la propia app en local, con los pesos entrenados en una release de GitHub. Así no se suben audios de GTZAN, que no tiene licencia explícita, a un sitio público.
+- E8 (ensemble del Tema 5) se descarta. Era opcional y el tiempo que queda va a la demo, la documentación y la presentación. Sale del SPEC, del README y de la presentación.
 - E5 usa los valores de SpecAugment y mixup del código original de PANNs, con los que se preentrenó CNN14 (dos franjas de hasta 64 columnas, dos de hasta 8 bandas y alfa 1). Las franjas se tapan con la media del trozo, porque se aplican antes de la red sobre dB absolutos y no después de normalizar cada banda como en el original.
 - E5 prueba cada técnica sola sobre CNN14 congelada y las tres juntas también con ajuste fino, que en E3 sobreajustaba. No se prueban las técnicas por separado con ajuste fino porque cada semilla tarda unos 40 minutos en una Tesla T4.
 - Con mixup, la accuracy de entrenamiento por trozo se mide frente a las dos etiquetas mezcladas, ponderadas con la proporción de la mezcla.

@@ -23,5 +23,4 @@
 | F1 macro | Media del F1 de cada género, sin ponderar por su tamaño |
 | Grad-CAM | Mapa de calor que señala qué zonas del espectrograma pesan en la decisión |
 | SHAP | Método que reparte la decisión entre las partes de la entrada |
-| Ensemble | Combinar las predicciones de varias redes |
 | División filtrada | Reparto de GTZAN que evita repetir fragmentos o artistas entre particiones |

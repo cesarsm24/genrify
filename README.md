@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/licencia-MIT-16182d" alt="Licencia MIT">
 </p>
 
-Proyecto final de la segunda parte de *Aprendizaje Automático y Aprendizaje Profundo* (Máster Universitario en Ingeniería Informática, Universidad de Extremadura, curso 2026/2027). Se centra en el Tema 4, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino. Como extra opcional, si da tiempo, se añade un ensemble del Tema 5.
+Proyecto final de la segunda parte de *Aprendizaje Automático y Aprendizaje Profundo* (Máster Universitario en Ingeniería Informática, Universidad de Extremadura, curso 2026/2027). Se centra en el Tema 4, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino.
 
 ## Contenido
 
@@ -83,7 +83,6 @@ GTZAN tiene defectos conocidos, como fragmentos repetidos, etiquetas dudosas y a
 | E5 | Con y sin data augmentation (SpecAugment, mixup, recortes) | ¿Cuánto ayuda inventar variantes de los datos? |
 | E6 | Matriz de confusión y análisis de errores | ¿Qué géneros confunde y por qué? |
 | E7 | Grad-CAM y SHAP | ¿En qué se fija la red? |
-| E8 | Ensemble de las mejores redes (opcional, si da tiempo) | ¿Aciertan más juntas que por separado? |
 
 Cada configuración se entrena con tres semillas y se da la media y la desviación típica, porque con 197 canciones en validación una sola ejecución no distingue una mejora real del ruido. Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con los modelos de las tres semillas de la configuración elegida. El detalle de cada experimento está en [`SPEC.md`](SPEC.md).
 

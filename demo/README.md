@@ -2,7 +2,7 @@
 
 App de Gradio para usar Genrify en directo. Permite subir una canción o elegir un ejemplo y muestra el género global, el género por trozos y el mapa Grad-CAM de cada trozo. Tiene además una pestaña de juego para el público.
 
-Funciona sin conexión con los ejemplos incluidos. La publicación en Hugging Face Spaces que pide el SPEC aún no está hecha. Los requisitos están en el apartado 7 del `SPEC.md`.
+Funciona sin conexión con los ejemplos incluidos. Los pesos se publicarán en una release de GitHub, que aún no está hecha. Los requisitos están en el apartado 7 del `SPEC.md`.
 
 ## Uso
 

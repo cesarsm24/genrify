@@ -6,7 +6,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 
 **Genrify.** Clasificación de géneros musicales con redes convolucionales y transfer learning sobre espectrogramas. Es el proyecto final individual de la segunda parte de *Aprendizaje Automático y Profundo* (Máster en Ingeniería Informática, UEx, profesor Pablo García).
 
-- Tema central: Tema 4 (CNN, arquitecturas, transfer learning y ajuste fino). Extra opcional, solo si da tiempo: ensemble del Tema 5.
+- Tema central: Tema 4 (CNN, arquitecturas, transfer learning y ajuste fino). El ensemble del Tema 5 (E8) se descartó por falta de tiempo.
 - Lo que pide el profesor: estudio de una arquitectura, hiperparámetros, data augmentation, análisis, datos, ejemplos, uso y despliegue. Valora la explicabilidad (SHAP).
 - Entregables: presentación oral el jueves 17 de diciembre de 2026 (presencial, sobre las 17:00 h), memoria en LaTeX y este repositorio.
 - Dataset: GTZAN (1.000 fragmentos de 30 s, 10 géneros), con división filtrada y por canción.
@@ -159,7 +159,7 @@ Una pieza está terminada cuando:
 - Se elige siempre mirando la validación. El test se usa una sola vez al final con la configuración elegida.
 - Se cambia un único factor por experimento respecto a una configuración base.
 - Cada configuración se entrena con las tres semillas de `configs/base.yaml` y se da la media y la desviación típica. Nunca se elige ni se presenta la mejor semilla por separado. La demo usa el modelo de la primera semilla.
-- El test se pasa a los modelos de las tres semillas de la configuración elegida. Si hay ensemble (E8), se decide antes de abrir el test.
+- El test se pasa a los modelos de las tres semillas de la configuración elegida.
 - Las métricas se nombran como en las diapositivas de la asignatura: accuracy, precision, recall (o sensibilidad) y F1. «Precisión» no se usa como traducción de accuracy.
 - Todos los trozos de una canción van a la misma partición, para que no haya fugas.
 
