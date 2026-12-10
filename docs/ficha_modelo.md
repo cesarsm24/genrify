@@ -26,6 +26,7 @@ Recibe un archivo de audio y devuelve la probabilidad de cada uno de los diez g�
 | Entrada | Espectrograma mel de 64 bandas a 32 kHz, en trozos de 3 s |
 | Salida | Probabilidad de cada uno de los diez géneros |
 | Configuración | `configs/e5_frozen_all.yaml`, semillas 42, 43 y 44 |
+| Pesos | Release `modelos-v1` de GitHub, con `uv run poe download-models`. Cada archivo guarda solo la capa lineal entrenada (unos 80 KB) y su SHA-256 está en `configs/models.yaml`. El resto de CNN14 se completa con los pesos de AudioSet de Zenodo |
 
 ## Resultados
 

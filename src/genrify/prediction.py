@@ -13,7 +13,8 @@ duración y el solape de la configuración. La red da las probabilidades de cada
 canción se decide con su media, igual que el voto por canción de la evaluación.
 
 La configuración y la estadística de normalización se leen del propio archivo de pesos, así
-que cambiar de modelo solo exige cambiar de archivo.
+que cambiar de modelo solo exige cambiar de archivo. Sirve tanto el archivo completo del
+entrenamiento como la versión reducida que se publica (genrify.weights).
 """
 
 import inspect
@@ -29,6 +30,7 @@ from genrify.data.audio import load_audio
 from genrify.data.gtzan import GENRES
 from genrify.data.spectrogram import chunk_frames, chunk_starts, log_mel
 from genrify.models import MODELS, create_model
+from genrify.weights import load
 
 
 @dataclass(frozen=True)
@@ -110,8 +112,8 @@ class GenreClassifier:
 
     @classmethod
     def from_file(cls, path: str | Path, device: torch.device) -> "GenreClassifier":
-        """Carga el clasificador desde un archivo .pt de modelos/."""
-        return cls(torch.load(path, map_location="cpu", weights_only=True), device)
+        """Carga el clasificador desde un archivo .pt de modelos/, completo o reducido."""
+        return cls(load(path), device)
 
     @property
     def sample_rate(self) -> int:

@@ -2,15 +2,15 @@
 
 App de Gradio para usar Genrify en directo. Permite subir una canción o elegir un ejemplo y muestra el género global, el género por trozos y el mapa Grad-CAM de cada trozo. Tiene además una pestaña de juego para el público.
 
-Funciona sin conexión con los ejemplos incluidos. Los pesos se publicarán en una release de GitHub, que aún no está hecha. Los requisitos están en el apartado 7 del `SPEC.md`.
+Funciona sin conexión. Los pesos se descargan de la release `modelos-v1` de GitHub con `uv run poe download-models`. Los ejemplos y el juego salen de GTZAN, y sin GTZAN en el disco la app solo analiza audios propios. Los requisitos están en el apartado 7 del `SPEC.md`.
 
 ## Uso
 
 ```bash
-uv run python demo/app.py
+uv run poe demo
 ```
 
-La app se abre en http://127.0.0.1:7860. Al arrancar clasifica un ejemplo de prueba para que el primer análisis en directo no tarde.
+La app se abre en http://127.0.0.1:7860. Al arrancar clasifica unos segundos de ruido para que el primer análisis en directo no tarde.
 
 ## Archivos
 

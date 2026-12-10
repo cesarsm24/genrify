@@ -16,7 +16,10 @@ muestran la respuesta del modelo y el género real.
 Funciona sin conexión. Los pesos, los ejemplos y el logo se leen del disco, y Gradio no envía
 estadísticas de uso. Los parámetros están en configs/demo.yaml.
 
-Uso: uv run python demo/app.py
+Los ejemplos y el juego salen de GTZAN. Sin GTZAN en el disco la app sigue funcionando con
+audios propios, así basta con los pesos de uv run poe download-models para probarla.
+
+Uso: uv run poe demo
 """
 
 import functools
@@ -94,8 +97,13 @@ class Demo:
         self.settings = settings
         self.classifier = classifier
         examples = settings["examples"]
-        clips = read_split()[examples["partition"]]
-        self.examples = pick_examples(clips, examples["per_genre"], examples["seed"])
+        self.examples = (
+            pick_examples(
+                read_split()[examples["partition"]], examples["per_genre"], examples["seed"]
+            )
+            if paths.gtzan_dir().is_dir()
+            else {}
+        )
         self.rng = np.random.default_rng()
 
     @property
@@ -223,8 +231,10 @@ def build(demo: Demo) -> gr.Blocks:
         with gr.Tabs():
             with gr.Tab("Analizar una canción"):
                 analysis_tab(demo)
-            with gr.Tab("Adivinar el género"):
-                game_tab(demo)
+            # El juego hace sonar trozos de los ejemplos, así que sin GTZAN no se muestra.
+            if demo.examples:
+                with gr.Tab("Adivinar el género"):
+                    game_tab(demo)
     return blocks
 
 
@@ -242,11 +252,12 @@ def analysis_tab(demo: Demo) -> None:
                 info="Canciones de GTZAN que el modelo no ha visto al entrenar. Se analizan al "
                 "elegirlas.",
                 interactive=True,
+                visible=bool(demo.examples),
             )
             audio = gr.Audio(
                 type="filepath",
                 sources=["upload"],
-                label="O un audio propio",
+                label="O un audio propio" if demo.examples else "Un audio propio",
                 elem_classes=["audio-drop"],
             )
             run = gr.Button("Analizar", variant="primary", size="lg")
@@ -385,13 +396,15 @@ def theme() -> gr.themes.Base:
 
 
 def warm_up(classifier: GenreClassifier) -> None:
-    """Clasifica un ejemplo antes de abrir la app.
+    """Clasifica unos segundos de ruido antes de abrir la app.
 
     La primera llamada compila funciones de librosa y prepara la GPU, y tarda unos segundos.
-    Así no le toca al primer análisis en directo.
+    Así no le toca al primer análisis en directo. El ruido sirve igual que una canción y no
+    depende de que GTZAN esté en el disco.
     """
-    path = paths.gtzan_dir() / read_split()["test"][0]
-    classifier.predict_file(path, classifier.config["audio"]["chunk_seconds"] * 2)
+    seconds = classifier.config["audio"]["chunk_seconds"] * 2
+    noise = np.random.default_rng(0).uniform(-0.1, 0.1, round(seconds * classifier.sample_rate))
+    classifier.predict_signal(noise.astype(np.float32))
 
 
 def main() -> None:
@@ -406,6 +419,8 @@ def main() -> None:
     }
     figures.apply_style()
     weights = paths.models_dir() / settings["weights"]
+    if not weights.exists():
+        raise SystemExit(f"No hay pesos en {weights}. Se descargan con uv run poe download-models.")
     classifier = GenreClassifier.from_file(weights, select_device(settings["device"]))
     logger.info("Modelo %s en %s", weights.name, classifier.device)
     warm_up(classifier)

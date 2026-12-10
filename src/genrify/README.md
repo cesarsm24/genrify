@@ -28,9 +28,10 @@ genrify/
 ├── evaluation.py        métricas, matriz de confusión y voto por canción
 ├── explainability.py    Grad-CAM y SHAP
 ├── prediction.py        de un archivo de audio al género por trozos
+├── weights.py           pesos reducidos para publicar y su descarga desde la release
 ├── figures.py           identidad visual de las gráficas
 ├── tables.py            tablas Markdown y LaTeX desde los CSV
-└── cli.py               órdenes genrify train y evaluate, una ejecución por semilla, y semillas pendientes
+└── cli.py               órdenes genrify train, evaluate y export, una ejecución por semilla, y semillas pendientes
 ```
 
 ## Local y Colab
@@ -45,7 +46,7 @@ El mismo código funciona en los dos sitios sin cambios.
 | Dispositivo | CUDA, MPS o CPU, en ese orden | GPU de Colab (CUDA) |
 | Preparación | `uv run poe install` | Primera celda del notebook, descrita en `notebooks/README.md` |
 
-Los pesos preentrenados (ImageNet y AudioSet) se descargan de su fuente oficial la primera vez y se guardan en `modelos/preentrenados/`, que sigue a `GENRIFY_STORAGE`.
+Los pesos preentrenados (ImageNet y AudioSet) se descargan de su fuente oficial la primera vez y se guardan en `modelos/preentrenados/`, que sigue a `GENRIFY_STORAGE`. Los entrenados del modelo final se descargan de la release de GitHub con `uv run poe download-models`.
 
 `paths.py` y `environment.py` deciden todo esto solos. Ninguna otra parte del código sabe dónde se ejecuta.
 

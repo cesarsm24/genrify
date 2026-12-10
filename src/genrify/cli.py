@@ -40,6 +40,7 @@ from genrify.models import create_model
 from genrify.seeds import set_seed
 from genrify.tables import SUMMARY_COLUMNS
 from genrify.training import fit
+from genrify.weights import export_reduced, load
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +119,7 @@ def load_trained(config_path: str, seed: int) -> tuple[dict[str, Any], dict[str,
     weights = paths.models_dir() / f"{run_name(config, seed)}.pt"
     if not weights.exists():
         raise FileNotFoundError(f"No hay pesos en {weights}")
-    checkpoint = torch.load(weights, map_location="cpu")
+    checkpoint = load(weights)
     if checkpoint["config"] != config:
         raise ValueError(f"{weights.name} se entrenó con otra configuración que {config_path}")
     return config, checkpoint
@@ -314,14 +315,25 @@ def main(argv: list[str] | None = None) -> None:
         "--seed", type=int, help="Evalúa solo esta semilla en lugar de todas las de seeds"
     )
     evaluate_parser.add_argument("--split", default="test", help="Partición que se evalúa")
+    export_parser = commands.add_parser(
+        "export", help="Guarda en modelos/publicar/ la versión reducida de unos pesos"
+    )
+    export_parser.add_argument("config", help="Ruta al YAML del experimento")
+    export_parser.add_argument(
+        "--seed", type=int, help="Exporta solo esta semilla en lugar de todas las de seeds"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     seeds = [args.seed] if args.seed is not None else load_config(args.config)["seeds"]
     for seed in seeds:
         if args.command == "train":
             train(args.config, seed, args.epochs)
-        else:
+        elif args.command == "evaluate":
             evaluate(args.config, seed, args.split)
+        else:
+            export_reduced(
+                run_name(load_config(args.config), seed), paths.models_dir() / "publicar"
+            )
 
 
 if __name__ == "__main__":

@@ -74,7 +74,13 @@ uv run poe download-data
 
 La tarea baja `genres.tar.gz` (1,23 GB) de la copia de GTZAN en Hugging Face (`marsyas/gtzan`), fijada a una revisión concreta, comprueba su SHA-256, lo descomprime en `datos/gtzan/genres/` y verifica cuántos fragmentos hay por género y cuáles no se pueden leer. Si los datos ya están, no descarga nada.
 
-Después se calculan los espectrogramas una sola vez, en unos 30 s:
+Los pesos del modelo final, para la demo y los notebooks 05 y 06, se descargan aparte. Son unos 80 KB por semilla de la release de GitHub y 327 MB de CNN14 desde Zenodo:
+
+```bash
+uv run poe download-models
+```
+
+Para entrenar, después se calculan los espectrogramas una sola vez, en unos 30 s:
 
 ```bash
 uv run poe prepare-data

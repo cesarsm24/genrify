@@ -134,6 +134,30 @@ E7 explica el modelo de la primera semilla con Grad-CAM y SHAP. Grad-CAM muestra
 
 App en Gradio para subir una canción y ver el género detectado a lo largo del tiempo, junto con el mapa de calor de lo que ha mirado la red. Incluye un modo de juego para votar el género antes de ver la respuesta de la red.
 
+Para probarla basta con clonar el repositorio y bajar los pesos del modelo final, sin entrenar nada:
+
+```bash
+git clone https://github.com/cesarsm24/genrify.git
+```
+
+```bash
+cd genrify
+```
+
+```bash
+uv sync
+```
+
+```bash
+uv run poe download-models
+```
+
+```bash
+uv run poe demo
+```
+
+`download-models` baja el clasificador entrenado de la [release `modelos-v1`](https://github.com/cesarsm24/genrify/releases/tag/modelos-v1) (unos 80 KB por semilla) y los pesos de CNN14 de AudioSet desde Zenodo (327 MB), y comprueba la huella de cada archivo. La app se abre en http://127.0.0.1:7860 y analiza audios propios. Con GTZAN descargado (`uv run poe download-data`, 1,23 GB) aparecen además los diez ejemplos y el juego, y los notebooks 05 y 06 se pueden volver a ejecutar para obtener las mismas cifras de test, Grad-CAM y SHAP.
+
 ---
 
 ## Instalación y uso

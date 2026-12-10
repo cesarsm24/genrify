@@ -19,14 +19,15 @@ Cada configuración se entrena con las tres semillas de `base.yaml`. Los noteboo
 
 ## Local y Colab
 
-Cada notebook empieza con la misma celda de preparación. En local no hace nada, porque los datos se preparan antes con `uv run poe download-data` y `uv run poe prepare-data`. En Colab hace lo siguiente:
+Cada notebook empieza con la misma celda de preparación. En local no hace nada, porque los datos se preparan antes con `uv run poe download-data` y `uv run poe prepare-data`, y los pesos del modelo final con `uv run poe download-models`. En Colab hace lo siguiente:
 
 1. Clona el repositorio en `/content/genrify` e instala el paquete.
 2. Monta Google Drive y fija `GENRIFY_STORAGE` en `MyDrive/genrify`.
 3. Descarga GTZAN y calcula los espectrogramas si aún no están en Drive. El comprimido se descarga en el disco local de Colab, más rápido que Drive, y se borra al descomprimirlo.
-4. Copia la caché de espectrogramas de Drive al disco local de Colab (`environment.use_local_cache`) y entrena leyendo de allí. Leídos desde Drive, los miles de trozos de cada época hacen que el entrenamiento vaya lento y llegue a quedarse parado.
+4. En los notebooks 05 y 06, descarga los pesos publicados del modelo final si aún no están en Drive (`genrify.weights.download_models`). Así se pueden ejecutar sin haber entrenado nada.
+5. Copia la caché de espectrogramas de Drive al disco local de Colab (`environment.use_local_cache`) y entrena leyendo de allí. Leídos desde Drive, los miles de trozos de cada época hacen que el entrenamiento vaya lento y llegue a quedarse parado.
 
-La última celda de los notebooks 04 y 05 llama a `environment.flush_drive`, que termina de subir a Drive los pesos y resultados y lo desmonta. Conviene esperar a que acabe antes de cerrar la sesión. El entrenamiento se para con un error si Colab no tiene GPU, pero leer resultados y generar figuras funciona también en CPU.
+La última celda de los notebooks 04, 05 y 06 llama a `environment.flush_drive`, que termina de subir a Drive los pesos y resultados y lo desmonta. Conviene esperar a que acabe antes de cerrar la sesión. El entrenamiento se para con un error si Colab no tiene GPU, pero leer resultados y generar figuras funciona también en CPU.
 
 Datos, caché, pesos, resultados y figuras quedan en `MyDrive/genrify`, así que se conservan entre sesiones.
 

@@ -70,6 +70,8 @@ format = { sequence = [{ cmd = "ruff format ." }, { cmd = "ruff check --fix ." }
 test = { cmd = "pytest", help = "Ejecuta los tests" }
 download-data = { cmd = "python -m genrify.data.download", help = "Descarga y comprueba GTZAN desde Hugging Face" }
 prepare-data = { cmd = "python -m genrify.data.dataset", help = "Calcula y guarda los espectrogramas de GTZAN" }
+download-models = { cmd = "python -m genrify.weights", help = "Descarga y comprueba los pesos publicados del modelo final" }
+demo = { cmd = "python demo/app.py", help = "Abre la demo de Gradio en local" }
 slides = { cmd = "python presentacion/slides.py", help = "Genera la presentación desde los resultados" }
 check = { sequence = [{ cmd = "ruff format --check ." }, { cmd = "ruff check ." }, { cmd = "pytest" }], help = "Formato, estilo y tests, como en la CI" }
 

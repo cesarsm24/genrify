@@ -30,7 +30,7 @@ from views import (
     verdict_html,
 )
 
-from genrify import figures
+from genrify import figures, paths
 from genrify.data.gtzan import GENRES
 from genrify.prediction import GenreClassifier
 
@@ -43,8 +43,17 @@ SETTINGS = {
 
 
 @pytest.fixture
-def demo(classifier: GenreClassifier) -> Demo:  # noqa: F811
-    """Demo con el clasificador diminuto y los ejemplos de la división real."""
+def demo(
+    classifier: GenreClassifier,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Demo:
+    """Demo con el clasificador diminuto y los ejemplos de la división real.
+
+    Basta con que exista la carpeta de GTZAN, porque los ejemplos no se leen hasta elegirlos.
+    """
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    paths.gtzan_dir().mkdir(parents=True)
     return Demo(SETTINGS, classifier)
 
 
@@ -163,4 +172,23 @@ def test_empty_example_changes_nothing(demo: Demo) -> None:
 def test_interface_builds(demo: Demo) -> None:
     """La interfaz se monta sin abrir el servidor."""
     torch.manual_seed(0)
-    assert isinstance(build(demo), gr.Blocks)
+    assert len(demo.examples) == len(GENRES)
+    blocks = build(demo)
+    assert isinstance(blocks, gr.Blocks)
+    assert "Adivinar el género" in str(blocks.config)
+
+
+def test_demo_without_gtzan_only_takes_own_audio(
+    classifier: GenreClassifier,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sin GTZAN no hay ejemplos ni juego, pero un audio propio se analiza igual."""
+    monkeypatch.setenv("GENRIFY_STORAGE", str(tmp_path))
+    demo = Demo(SETTINGS, classifier)
+    assert demo.examples == {}
+    blocks = build(demo)
+    assert "Adivinar el género" not in str(blocks.config)
+    path = tmp_path / "propia.wav"
+    sf.write(path, tone(4.0), SR)
+    assert demo.analyze(str(path), None)[-1].chunk_probabilities.shape[1] == len(GENRES)

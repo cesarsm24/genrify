@@ -7,6 +7,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- `weights.py` con la versión reducida de los pesos entrenados, que guarda solo los tensores que difieren de los preentrenados. CNN14 congelada pasa de unos 300 MB a 83 KB por semilla, solo con el clasificador, y al cargarla se completa con los pesos de AudioSet de Zenodo. `genrify export` la genera y comprueba que, completada, es idéntica al original. Las tres semillas de `e5_frozen_all` dan exactamente las mismas probabilidades con las dos versiones.
+- `uv run poe download-models` descarga de la release `modelos-v1` de GitHub las tres semillas reducidas de `e5_frozen_all`, comprueba su SHA-256 (`configs/models.yaml`) y baja CNN14 de Zenodo. Con ellas funcionan la demo y los notebooks 05 y 06 sin entrenar nada, y la celda de Colab de esos dos notebooks las descarga si no están en Drive.
+- `uv run poe demo` abre la demo. Sin GTZAN en el disco la demo arranca igual y analiza audios propios, sin ejemplos ni juego, y calienta la red con unos segundos de ruido en lugar de con un ejemplo.
+- Sección de la demo en el README con los pasos para probarla después de clonar el repositorio.
 - E7: `explainability.py` con Grad-CAM (Selvaraju et al., 2017) y SHAP con el `GradientExplainer` de la librería shap (Lundberg y Lee, 2017). Los dos explican la puntuación de un género sobre el espectrograma de un trozo y sirven para las tres arquitecturas. CNN14 indica con `time_major` que sus mapas de activación tienen el tiempo antes que la frecuencia.
 - Notebook 06 de E7, con sus parámetros en `configs/e7_explainability.yaml`, las figuras `e7_gradcam`, `e7_gradcam_errores`, `e7_shap` y `e7_comparacion` y la tabla `resultados/e7_shap_bandas.csv`. Las canciones que explica son de test y se eligen con las predicciones que guardó E6, así que E7 no toma ninguna decisión nueva con el test.
 - La demo dibuja sobre el trozo elegido el mapa Grad-CAM del género que la red le asigna (RF3), con la capa y la opacidad de E7.
@@ -184,7 +188,6 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
 
 ### A estudiar
-- Publicar los pesos entrenados en releases de GitHub, con una tarea `uv run poe download-models` que los baje y compruebe su SHA-256, como la descarga de GTZAN. Solo se suben los pesos propios. Los preentrenados de partida (ImageNet y CNN14 original) se descargan de su fuente oficial, y los ajustados a partir de ellos se publican solo si su licencia lo permite, citada en `docs/creditos.md`. Basta con los modelos de la tabla final y de la demo. Para CNN14, que ocupa unos 300 MB, se valorará guardarla en float16. Cada release se crea con la confirmación del autor.
 - Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
 
 ## [0.1.0] - 2026-12-06

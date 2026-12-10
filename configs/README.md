@@ -96,6 +96,15 @@ Parámetros de la app de `demo/`. No hereda de `base.yaml`, porque la configurac
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
 | `server_port` | 7860 | Puerto local de la app |
 
+## models.yaml
+
+Pesos publicados en la release `modelos-v1` de GitHub, que descarga `uv run poe download-models`. No hereda de `base.yaml`.
+
+| Clave | Qué contiene |
+|---|---|
+| `release` | Dirección de los archivos de la release |
+| `files` | Nombre de cada archivo y su SHA-256. Son las tres semillas de `e5_frozen_all` en su versión reducida, solo con el clasificador entrenado |
+
 ## slides.yaml
 
 Parámetros de la presentación (`presentacion/slides.py`). No hereda de `base.yaml`.
