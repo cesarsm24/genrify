@@ -24,17 +24,6 @@ __pycache__/
 .gradio/
 flagged/
 
-# LaTeX
-memoria/**/*.aux
-memoria/**/*.log
-memoria/**/*.out
-memoria/**/*.toc
-memoria/**/*.synctex.gz
-memoria/**/*.fdb_latexmk
-memoria/**/*.fls
-memoria/**/*.bbl
-memoria/**/*.blg
-
 # Sistema y editores
 .DS_Store
 .vscode/

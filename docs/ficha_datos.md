@@ -69,4 +69,4 @@ Las listas están en `configs/particiones/gtzan_filtrada/`, copiadas sin cambios
 - C. Kereliuk, B. L. Sturm y J. Larsen. *Deep learning and music adversaries*. IEEE Transactions on Multimedia, 17(11), 2059-2071, 2015. DOI 10.1109/TMM.2015.2478068.
 
 - G. Tzanetakis y P. Cook. *Musical genre classification of audio signals*. IEEE Transactions on Speech and Audio Processing, 2002.
-- B. L. Sturm. *The GTZAN dataset: its contents, its faults, their effects on evaluation, and the future use*. 2013. Lugar de publicación por verificar.
+- B. L. Sturm. *The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future use*. arXiv:1306.1461, 2013.

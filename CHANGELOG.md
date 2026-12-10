@@ -7,6 +7,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Memoria en Markdown en `memoria/`, en diez capítulos con figuras, diagramas Mermaid y navegación entre capítulos. Sustituye a la memoria en LaTeX.
+- `uv run poe docs` (`memoria/fill_tables.py`) rellena las tablas de la memoria y del README desde `resultados/` con `genrify.tables`, entre marcas `<!-- tabla:... -->`. Un test comprueba que las tablas escritas coinciden con los resultados guardados.
+- `genrify.experiments` con el nombre visible de cada configuración, que comparten la presentación y la memoria, y `tables.points` para las diferencias en puntos.
+- Capturas de la demo en `figuras/demo_portada.png` y `figuras/demo_analisis.png`.
 - `weights.py` con la versión reducida de los pesos entrenados, que guarda solo los tensores que difieren de los preentrenados. CNN14 congelada pasa de unos 300 MB a 83 KB por semilla, solo con el clasificador, y al cargarla se completa con los pesos de AudioSet de Zenodo. `genrify export` la genera y comprueba que, completada, es idéntica al original. Las tres semillas de `e5_frozen_all` dan exactamente las mismas probabilidades con las dos versiones.
 - `uv run poe download-models` descarga de la release `modelos-v1` de GitHub las tres semillas reducidas de `e5_frozen_all`, comprueba su SHA-256 (`configs/models.yaml`) y baja CNN14 de Zenodo. Con ellas funcionan la demo y los notebooks 05 y 06 sin entrenar nada, y la celda de Colab de esos dos notebooks las descarga si no están en Drive.
 - `uv run poe demo` abre la demo. Sin GTZAN en el disco la demo arranca igual y analiza audios propios, sin ejemplos ni juego, y calienta la red con unos segundos de ruido en lugar de con un ejemplo.
@@ -79,6 +83,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- README principal rehecho como portada, con logo para modo claro y oscuro, insignias de CI y de la release, captura de la demo, cifras clave y enlaces a la memoria.
+- `docs/identidad_visual.md` describe las tablas y los diagramas de la memoria en Markdown. La referencia de Sturm (2013) se corrige y se cita como arXiv:1306.1461.
 - El notebook 05 pasa a llamarse `05_e6_evaluacion`, sin E8. La diapositiva del mapa queda en siete experimentos.
 - El pie de las diapositivas deja solo el número, a 46 px. Salen el icono y el nombre de la sección.
 - Letra más grande en la presentación para el proyector, con títulos a 84 px y textos a 46 px, y márgenes de 120 px a los lados, 90 px arriba y 110 px abajo. El número de diapositiva queda a 64 px del borde, para que nada se pierda si el proyector recorta en torno a un 5 % por lado. La portada pierde la franja de colores y lleva el logo, el título, el nombre, la asignatura, la fecha y los logos de la UEx y la EPCC.
@@ -147,6 +153,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Clásica, metal y hip-hop superan el 94 % de recall y disco llega al 86 %. Country es el más difícil (22 %) y se confunde sobre todo con rock (33 %), disco (22 %) y jazz (17 %). Rock recibe también parte de blues y de pop y es el género cuyo recall más varía entre semillas (53 ± 28 %).
 
 ### Decisiones
+- No hay memoria en LaTeX. La documentación del repositorio en Markdown hace de memoria, con el README principal como portada.
+- Se descarta el selector de modelos en la demo. La demo usa solo el modelo final, el único con pesos publicados.
 - La demo no se publica en Hugging Face Spaces. El despliegue es la propia app en local, con los pesos entrenados en una release de GitHub. Así no se suben audios de GTZAN, que no tiene licencia explícita, a un sitio público.
 - E8 (ensemble del Tema 5) se descarta. Era opcional y el tiempo que queda va a la demo, la documentación y la presentación. Sale del SPEC, del README y de la presentación.
 - E5 usa los valores de SpecAugment y mixup del código original de PANNs, con los que se preentrenó CNN14 (dos franjas de hasta 64 columnas, dos de hasta 8 bandas y alfa 1). Las franjas se tapan con la media del trozo, porque se aplican antes de la red sobre dB absolutos y no después de normalizar cada banda como en el original.
@@ -186,9 +194,6 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Código en inglés (módulos, funciones, variables, columnas de los CSV y comandos) y comentarios, docstrings y documentación en español.
 - El logo parte de una propuesta generada con ChatGPT y se redibuja en vectorial con los colores exactos de la paleta.
 - Las tablas de la memoria mantienen el aspecto de la Práctica 1, con la cabecera en tinta.
-
-### A estudiar
-- Demo con selector de modelo (CNN propia, ResNet-18 congelada y ajustada, CNN14 y, si existe, el ensemble), con el mejor por defecto y sus métricas de validación al lado, y un modo que compare las probabilidades de todos los modelos para la misma canción. Se decide al llegar a la demo. Hay que tener en cuenta que el test solo se usa con el modelo final, el tamaño de los pesos de CNN14 (unos 300 MB) y el límite de 10 s por canción de RNF4.
 
 ## [0.1.0] - 2026-12-06
 

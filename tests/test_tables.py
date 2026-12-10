@@ -33,14 +33,6 @@ def test_markdown_marks_best_in_bold() -> None:
     assert "|---|---:|---:|" in md
 
 
-def test_latex_uses_report_style() -> None:
-    """En LaTeX se usan las macros de cabecera, se escapa el % y se marca el mejor valor."""
-    tex = tables.latex_table(DATA, METRICS, ["3cm", "2cm", "2cm"], "Resultados.", "tab:res")
-    assert r"\cabi{3cm}{Modelo}" in tex
-    assert r"\textbf{85,0 \%}" in tex
-    assert r"\label{tab:res}" in tex
-
-
 def test_percentage_rounds_halves_the_same_everywhere() -> None:
     """Una media justo en la mitad se redondea hacia arriba, venga por encima o por debajo."""
     assert tables.percentage(0.7664999999999998) == "76,7 %"
@@ -81,7 +73,16 @@ def test_tables_write_spread_next_to_the_mean() -> None:
     assert "**85,0 ± 3,0 %**" in md
     assert "61,3 ± 1,2 %" in md
     assert "std" not in md
-    tex = tables.latex_table(
-        data, METRICS, ["3cm", "2cm", "2cm"], "Resultados.", "tab:res", spread={"Accuracy": "std"}
-    )
-    assert r"\textbf{85,0 ± 3,0 \%}" in tex
+
+
+def test_points_have_sign_and_comma() -> None:
+    """Las diferencias se escriben en puntos, con signo y redondeando la mitad hacia arriba."""
+    assert tables.points(0.0085) == "+0,9"
+    assert tables.points(-0.029) == "-2,9"
+    assert tables.points(0.0004) == "0,0"
+
+
+def test_markdown_aligns_numeric_columns_right() -> None:
+    """Las columnas numéricas indicadas se alinean a la derecha como las métricas."""
+    md = tables.markdown_table(DATA.assign(Canciones="197"), METRICS, numeric=["Canciones"])
+    assert md.splitlines()[1].endswith("---:|")

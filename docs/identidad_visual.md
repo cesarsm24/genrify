@@ -8,10 +8,10 @@ Diez barras redondeadas de distinta altura, una por género y con su color, que 
 
 | Versión | Archivo | Uso |
 |---|---|---|
-| Principal | `genrify_principal` | Portada de la memoria, demo y diapositiva de título |
+| Principal | `genrify_principal` | Demo y diapositiva de título |
 | Icono | `genrify_icono` | Favicon y avatar de la demo |
-| Horizontal | `genrify_horizontal` | Cabeceras sobre fondo oscuro |
-| Horizontal sobre blanco | `genrify_horizontal_claro` | README y cabeceras sobre fondo claro |
+| Horizontal | `genrify_horizontal` | Cabeceras sobre fondo oscuro y README en modo oscuro |
+| Horizontal sobre blanco | `genrify_horizontal_claro` | README, memoria y cabeceras sobre fondo claro |
 
 ## Colores de marca y neutros
 
@@ -57,34 +57,27 @@ El azul solo significa «cantidad» en un mapa de calor, aparte de ser el color 
 |---|---|
 | Diapositivas, README y demo | Inter, incrustada desde `docs/fuente/inter_variable.woff2` en la demo y las diapositivas |
 | Figuras de matplotlib | DejaVu Sans, incluida con matplotlib, de modo que sale igual en todos los sistemas |
-| Memoria | Times New Roman, como el resto de memorias de la asignatura |
+| Memoria | La de GitHub, porque se lee como Markdown |
 
 ## Figuras
 
 - Se generan siempre por código, llamando antes a `figures.apply_style()`.
-- `figures.save_figure()` las guarda en `figuras/` en PDF (memoria) y PNG a 200 ppp (diapositivas).
+- `figures.save_figure()` las guarda en `figuras/` en PNG a 200 ppp, que usan la memoria y las diapositivas, y en PDF.
 - Las mismas figuras sirven para la memoria y las diapositivas, con letra de 12 pt o más.
 - Fondo blanco, rejilla suave y sin marco superior ni derecho.
 - Sin arcoíris, sin dos ejes Y, sin 3D y sin sombras. Solo se etiquetan los valores que importan.
 
-## Tablas en la memoria y las diapositivas
+## Tablas en la memoria
 
-Mantienen el aspecto de las tablas de la Práctica 1.
-
-- Cabecera con fondo de tinta (`#16182d`) y texto blanco en negrita, con las macros `\cabi` y `\cab` de `memoria/estilo.tex`.
-- Bordes finos en todas las celdas. Texto a la izquierda y cifras centradas.
+- Se generan desde los CSV con `genrify.tables.markdown_table` y se escriben entre marcas con `uv run poe docs`, nunca a mano.
+- Texto a la izquierda y cifras a la derecha.
 - Porcentajes con un decimal y coma decimal (61,3 %). Con varias semillas, media y desviación típica (61,3 ± 1,2 %). El mejor valor de cada columna en negrita, según la media.
-- Los géneros se escriben con su nombre en español y, si ayuda, con un cuadradito de su color delante (`\genero{rock}{Rock}`).
-- El pie va debajo de la tabla.
-- Se generan desde los CSV con `genrify.tables.latex_table`, nunca a mano.
+- Los géneros se escriben con su nombre en español.
+- El pie va debajo de la tabla, centrado y en cursiva, con su número de capítulo («Tabla 5.2.»). Las figuras siguen el mismo formato.
 
-Los colores están ya definidos en `memoria/estilo.tex`.
+## Diagramas de la memoria
 
-## Cabecera y metadatos de la memoria
-
-- Cabecera de página con «Genrify. Clasificación de géneros musicales» a la izquierda y el nombre del autor con el sello de la UEx a la derecha.
-- Portada con el logotipo horizontal de la UEx y el de la EPCC, como en las últimas memorias de la asignatura NLR, y el logo principal de Genrify.
-- Metadatos del PDF completos: título, autor, asunto (asignatura, titulación y universidad), palabras clave e idioma `es-ES`.
+Se escriben en Mermaid, que GitHub dibuja solo. Los pasos van con fondo suave (`#f6f8fa`) y borde de tinta, y el resultado final con fondo de tinta y texto blanco.
 
 ## CSV de resultados
 

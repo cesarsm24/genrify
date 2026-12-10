@@ -60,7 +60,7 @@ quote-style = "double"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # La demo y la presentación no son paquetes, así que sus módulos se importan desde su carpeta.
-pythonpath = ["demo", "presentacion"]
+pythonpath = ["demo", "memoria", "presentacion"]
 
 # Tareas del proyecto. Se lanzan igual en macOS, Linux y Windows con «uv run poe <tarea>».
 [tool.poe.tasks]
@@ -72,6 +72,7 @@ download-data = { cmd = "python -m genrify.data.download", help = "Descarga y co
 prepare-data = { cmd = "python -m genrify.data.dataset", help = "Calcula y guarda los espectrogramas de GTZAN" }
 download-models = { cmd = "python -m genrify.weights", help = "Descarga y comprueba los pesos publicados del modelo final" }
 demo = { cmd = "python demo/app.py", help = "Abre la demo de Gradio en local" }
+docs = { cmd = "python memoria/fill_tables.py", help = "Rellena las tablas de la memoria y del README desde los resultados" }
 slides = { cmd = "python presentacion/slides.py", help = "Genera la presentación desde los resultados" }
 check = { sequence = [{ cmd = "ruff format --check ." }, { cmd = "ruff check ." }, { cmd = "pytest" }], help = "Formato, estilo y tests, como en la CI" }
 

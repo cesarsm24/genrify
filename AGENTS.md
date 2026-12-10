@@ -8,7 +8,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 
 - Tema central: Tema 4 (CNN, arquitecturas, transfer learning y ajuste fino). El ensemble del Tema 5 (E8) se descartó por falta de tiempo.
 - Lo que pide el profesor: estudio de una arquitectura, hiperparámetros, data augmentation, análisis, datos, ejemplos, uso y despliegue. Valora la explicabilidad (SHAP).
-- Entregables: presentación oral el jueves 17 de diciembre de 2026 (presencial, sobre las 17:00 h), memoria en LaTeX y este repositorio.
+- Entregables: presentación oral el jueves 17 de diciembre de 2026 (presencial, sobre las 17:00 h), memoria en Markdown dentro de `memoria/` y este repositorio.
 - Dataset: GTZAN (1.000 fragmentos de 30 s, 10 géneros), con división filtrada y por canción.
 
 ## Reglas de git
@@ -17,7 +17,7 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio (Claud
 - Antes de cada commit y de cada push, enseñar el mensaje completo y esperar confirmación.
 - Ramas:
   - `main` es estable. **No se hace merge de `develop` a `main` hasta prácticamente el final, y solo cuando el autor lo pida.**
-  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `CLAUDE.md` y `AGENTS.md`. La celda de Colab de los notebooks, los enlaces de Colab y `docs/instalacion.md` pasan a usar `main` en lugar de `develop`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
+  - En ese merge final, `main` queda como una versión limpia con lo que importa para la entrega. Salen el material de trabajo y de apoyo, como `docs/ejemplos/`, `docs/identidad_visual.html`, `docs/logo/chatgpt/`, `presentacion/`, `CHANGELOG.md`, `SPEC.md`, `CLAUDE.md` y `AGENTS.md`. Tampoco van los documentos que son instrucciones o guías de trabajo más que documentación del proyecto, como `docs/identidad_visual.md`. Ningún documento que vaya a `main` enlaza a estos archivos. La celda de Colab de los notebooks, los enlaces de Colab y `docs/instalacion.md` pasan a usar `main` en lugar de `develop`. Antes se propone la lista exacta al autor y se revisa que nada de lo que queda enlace a lo eliminado.
   - `develop` es la rama de trabajo diario.
 - Mensajes de commit en español, con un título corto y una lista de cambios.
 
@@ -55,7 +55,7 @@ configs/        un archivo por experimento
 resultados/     métricas y tablas
 figuras/        gráficas compartidas por la memoria y la presentación
 demo/           app de Gradio
-memoria/        memoria en LaTeX
+memoria/        memoria en Markdown y el script que rellena sus tablas
 presentacion/   diapositivas
 ```
 

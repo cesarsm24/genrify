@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/logo/genrify_horizontal_claro.svg" alt="Genrify" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/genrify_horizontal.svg">
+    <img src="docs/logo/genrify_horizontal_claro.svg" alt="Genrify" width="420">
+  </picture>
 </p>
 
 <p align="center">
@@ -7,172 +10,150 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-16182d" alt="Python 3.12 y 3.13">
-  <img src="https://img.shields.io/badge/licencia-MIT-16182d" alt="Licencia MIT">
+  <a href="https://github.com/cesarsm24/genrify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cesarsm24/genrify/ci.yml?branch=develop&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
+  <a href="https://github.com/cesarsm24/genrify/releases/tag/modelos-v1"><img src="https://img.shields.io/badge/pesos-modelos--v1-16182d?logo=github&logoColor=white" alt="Pesos modelos-v1"></a>
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-16182d?logo=python&logoColor=white" alt="Python 3.12 y 3.13">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-16182d?logo=opensourceinitiative&logoColor=white" alt="Licencia MIT"></a>
 </p>
 
-Proyecto final de la segunda parte de *Aprendizaje Automático y Aprendizaje Profundo* (Máster Universitario en Ingeniería Informática, Universidad de Extremadura, curso 2026/2027). Se centra en el Tema 4, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino.
+<p align="center">
+  <a href="#memoria"><b>Memoria</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="#probarlo"><b>Probarlo</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="notebooks/"><b>Notebooks</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="docs/"><b>Documentación</b></a>
+</p>
 
-## Contenido
+<br>
 
-- [Qué hace](#qué-hace)
-- [Cómo funciona](#cómo-funciona)
-- [Datos](#datos)
-- [Experimentos](#experimentos)
-- [Resultados](#resultados)
-- [Demo](#demo)
-- [Instalación y uso](#instalación-y-uso)
-- [Estructura](#estructura)
-- [Documentación](#documentación)
-- [Referencias](#referencias)
-- [Versiones](#versiones)
+<p align="center">
+  <img src="figuras/demo_portada.png" alt="Demo de Genrify clasificando una canción de jazz" width="820">
+</p>
 
----
+<br>
 
-## Qué hace
+Genrify escucha una canción, dice su género trozo a trozo y enseña en qué partes del sonido se ha fijado para decidirlo. Es el proyecto final de la segunda parte de *Aprendizaje Automático y Profundo*, del Máster Universitario en Ingeniería Informática de la Universidad de Extremadura, curso 2026/2027. Se centra en el Tema 4, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino.
 
-A partir de una canción, Genrify dice su género musical trozo a trozo y enseña en qué partes del sonido se ha fijado para decidirlo.
+<!-- tabla:cifras -->
+
+| **80,7 %** | **+9,3 puntos** | **20.490** |
+|:---:|:---:|:---:|
+| de accuracy por canción en test | de CNN14 de AudioSet sobre la CNN desde cero, en validación | parámetros entrenados de 79,7 millones |
+
+<!-- /tabla:cifras -->
 
 ---
 
 ## Cómo funciona
 
-```
-canción
-   │
-   ├─► espectrograma mel (una imagen del sonido)
-   │
-   ├─► trozos de pocos segundos
-   │
-   ├─► red convolucional ─► probabilidad de cada género por trozo
-   │
-   ├─► media de los trozos ─► género de la canción
-   │
-   └─► Grad-CAM y SHAP ─► qué ha mirado la red
+```mermaid
+flowchart LR
+    A["Canción"] --> B["Espectrograma<br/>mel"]
+    B --> C["Trozos<br/>de 3 s"]
+    C --> D["CNN14 de AudioSet<br/>congelada"]
+    D --> E["Género de<br/>cada trozo"]
+    E --> F["Género de<br/>la canción"]
+    D --> G["Grad-CAM<br/>y SHAP"]
+
+    classDef step fill:#f6f8fa,stroke:#16182d,color:#16182d
+    classDef out fill:#16182d,stroke:#16182d,color:#ffffff
+    class A,B,C,D,E step
+    class F,G out
 ```
 
 1. **Del sonido a una imagen.** Cada canción se convierte en un espectrograma mel, con el tiempo en horizontal, los graves abajo y los agudos arriba.
-2. **Una red aprende a reconocer esas imágenes.** Se compara una red convolucional sencilla entrenada desde cero con redes conocidas ya entrenadas.
-3. **Transfer learning.** Como el conjunto de datos es pequeño, se adaptan redes preentrenadas con fotos (ImageNet) y con sonidos (AudioSet) en lugar de empezar de cero.
-
----
-
-## Datos
-
-**GTZAN**, el conjunto de referencia en clasificación de géneros musicales.
-
-| Dato | Valor |
-|---|---|
-| Fragmentos | 1.000 de 30 segundos |
-| Géneros | 10 (blues, clásica, country, disco, hip-hop, jazz, metal, pop, reggae y rock) |
-| Por género | 100 fragmentos |
-| Formato | WAV mono a 22.050 Hz |
-
-GTZAN tiene defectos conocidos, como fragmentos repetidos, etiquetas dudosas y artistas que se repiten. Por eso se usa una división filtrada y por canción, de modo que ningún artista ni fragmento aparece a la vez en entrenamiento y en test. Los datos no se incluyen en el repositorio.
-
----
-
-## Experimentos
-
-| N.º | Experimento | Pregunta que responde |
-|---|---|---|
-| E1 | Red convolucional sencilla desde cero | ¿Cuánto se acierta sin ayuda? |
-| E2 | ResNet-18 preentrenada con ImageNet, congelada y con ajuste fino | ¿Sirve lo aprendido con fotos? ¿Cuánto hay que reentrenar? |
-| E3 | CNN14 preentrenada con AudioSet | ¿Es mejor transferir desde sonidos que desde fotos? |
-| E4 | Hiperparámetros (tasa de aprendizaje, duración del trozo, dropout) | ¿Qué configuración funciona mejor? |
-| E5 | Con y sin data augmentation (SpecAugment, mixup, recortes) | ¿Cuánto ayuda inventar variantes de los datos? |
-| E6 | Matriz de confusión y análisis de errores | ¿Qué géneros confunde y por qué? |
-| E7 | Grad-CAM y SHAP | ¿En qué se fija la red? |
-
-Cada configuración se entrena con tres semillas y se da la media y la desviación típica, porque con 197 canciones en validación una sola ejecución no distingue una mejora real del ruido. Las comparaciones se hacen siempre sobre el conjunto de validación. El conjunto de test se usa una sola vez al final, con los modelos de las tres semillas de la configuración elegida. El detalle de cada experimento está en [`SPEC.md`](SPEC.md).
+2. **Transfer learning.** Con solo 442 canciones de entrenamiento, se parte de redes ya entrenadas con fotos (ImageNet) o con sonidos (AudioSet) en lugar de empezar de cero.
+3. **Voto por canción.** La red clasifica trozos de 3 s y la canción se queda con el género de mayor probabilidad media.
+4. **Explicabilidad.** Grad-CAM y SHAP marcan qué zonas del espectrograma pesan en la decisión.
 
 ---
 
 ## Resultados
 
-La tabla de esta sección se genera desde `resultados/resumen.csv` con `genrify.tables` a medida que terminan los experimentos. El formato de figuras, tablas y CSV está en [`docs/identidad_visual.md`](docs/identidad_visual.md), con un ejemplo completo en [`docs/ejemplos/`](docs/ejemplos/).
+Siete experimentos encadenados, cada uno con tres semillas. Se elige siempre en validación y el test se usa una sola vez, al final.
 
-Resultados en validación, como media ± desviación típica de las semillas. El test se usa una sola vez al final, con la configuración elegida.
+<!-- tabla:resumen -->
 
-| Experimento | Modelo | Semillas | Accuracy por canción | F1 macro |
+| Paso | Modelo | Partición | Accuracy por canción | F1 macro |
 |---|---|---|---:|---:|
-| E1 | CNN propia desde cero | 3 | 68,5 ± 2,2 % | 67,3 ± 2,3 % |
-| E2 | ResNet-18 de ImageNet, congelada | 3 | 66,5 ± 1,3 % | 64,9 ± 1,3 % |
-| E2 | ResNet-18 de ImageNet, ajuste fino | 3 | 68,9 ± 1,6 % | 67,9 ± 1,8 % |
-| E3 | CNN14 de AudioSet, congelada | 3 | 77,8 ± 0,8 % | 77,4 ± 0,8 % |
-| E3 | CNN14 de AudioSet, ajuste fino | 3 | 76,1 ± 1,0 % | 75,7 ± 0,8 % |
-| E4 | CNN14 congelada, tasa de aprendizaje 0,0001 | 3 | 75,0 ± 0,3 % | 74,5 ± 0,4 % |
-| E4 | CNN14 congelada, tasa de aprendizaje 0,01 | 3 | 78,5 ± 0,8 % | 77,8 ± 0,9 % |
-| E4 | CNN14 congelada, trozos de 5 s | 3 | 78,5 ± 0,8 % | 78,0 ± 0,9 % |
-| E4 | CNN14 congelada, trozos de 10 s | 3 | 77,5 ± 0,6 % | 77,1 ± 0,6 % |
-| E4 | CNN14 congelada, dropout 0,2 | 3 | **78,9 ± 0,8 %** | **78,2 ± 0,9 %** |
-| E4 | CNN14 congelada, dropout 0,7 | 3 | 77,3 ± 0,8 % | 76,8 ± 0,7 % |
-| E5 | CNN14 congelada, recorte aleatorio | 3 | 78,3 ± 0,6 % | 78,0 ± 0,6 % |
-| E5 | CNN14 congelada, SpecAugment | 3 | 78,5 ± 0,3 % | 77,9 ± 0,4 % |
-| E5 | CNN14 congelada, mixup | 3 | 77,7 ± 0,5 % | 77,0 ± 0,5 % |
-| E5 | CNN14 congelada, las tres técnicas | 3 | 78,7 ± 0,0 % | 77,9 ± 0,4 % |
-| E5 | CNN14 con ajuste fino, las tres técnicas | 3 | 76,7 ± 0,9 % | 75,9 ± 1,1 % |
+| E1 | CNN propia desde cero | Validación | 68,5 ± 2,2 % | 67,3 ± 2,3 % |
+| E2 | ResNet-18 de ImageNet con ajuste fino | Validación | 68,9 ± 1,6 % | 67,9 ± 1,8 % |
+| E3 | CNN14 de AudioSet congelada | Validación | 77,8 ± 0,8 % | 77,4 ± 0,8 % |
+| E5 | CNN14 congelada con data augmentation | Validación | 78,7 ± 0,0 % | 77,9 ± 0,4 % |
+| E6 | La misma red, evaluada una sola vez | Test | **80,7 ± 0,7 %** | **80,2 ± 0,8 %** |
 
-Cada variante de E4 cambia un solo valor de E3 congelada, que usa una tasa de aprendizaje de 0,001, trozos de 3 s y un dropout de 0,5. La configuración elegida sigue siendo la de E3 congelada, porque ninguna variante supera su media por más de la desviación típica combinada de las dos.
+<!-- /tabla:resumen -->
 
-E5 aplica la data augmentation solo a los trozos de entrenamiento y sigue la misma regla. Solo la pasan las tres técnicas juntas sobre CNN14 congelada, con 0,85 puntos más y un umbral de 0,77. Es la configuración que se evalúa en test.
+- CNN14 de AudioSet supera en nueve puntos a la CNN desde cero, y la ResNet-18 de ImageNet apenas la iguala.
+- Congelar CNN14 y entrenar solo la capa nueva funciona mejor que el ajuste fino, que sobreajusta con 442 canciones.
+- Rock es el género más difícil. En test acierta un 43,8 % de sus canciones y se confunde sobre todo con blues y metal.
+- Según SHAP, el rango de 50 a 250 Hz concentra entre el 28 y el 45 % de la importancia en los diez géneros.
 
-Resultado en test (E6) de la configuración elegida, CNN14 congelada con las tres técnicas de data augmentation.
-
-| Partición | Canciones | Semillas | Accuracy por canción | F1 macro |
-|---|---:|---|---:|---:|
-| Validación | 197 | 3 | 78,7 ± 0,0 % | 77,9 ± 0,4 % |
-| Test | 290 | 3 | **80,7 ± 0,7 %** | **80,2 ± 0,8 %** |
-
-El test sale dos puntos por encima de validación, menos que el error de muestreo de una accuracy con 290 canciones (unos 2,3 puntos). Clásica, jazz, metal y hip-hop superan el 85 % de F1. Rock es el género que más falla, con un 43,8 % de recall, y se confunde sobre todo con blues (22,9 % de sus canciones) y metal (11,5 %). El pop acaba en disco en un 18,9 % de los casos. De las 49 canciones que fallan las tres semillas, 41 reciben de las tres el mismo género equivocado, porque las tres comparten el embedding de CNN14 congelada.
-
-E7 explica el modelo de la primera semilla con Grad-CAM y SHAP. Grad-CAM muestra que la red se fija en momentos concretos de cada trozo, como golpes y ataques de notas. Según SHAP, el rango de 50 a 250 Hz es el de más importancia en los diez géneros, con entre el 28 y el 45 % del total, sobre todo en hip-hop, disco y clásica. La demo dibuja el mapa Grad-CAM de cualquier trozo.
+El detalle de cada experimento, con sus figuras y tablas, está en la [memoria](#memoria).
 
 ---
 
-## Demo
+## Probarlo
 
-App en Gradio para subir una canción y ver el género detectado a lo largo del tiempo, junto con el mapa de calor de lo que ha mirado la red. Incluye un modo de juego para votar el género antes de ver la respuesta de la red.
-
-Para probarla basta con clonar el repositorio y bajar los pesos del modelo final, sin entrenar nada:
+Requiere [uv](https://docs.astral.sh/uv/). Funciona en macOS, Linux y Windows, sin GPU y sin entrenar nada:
 
 ```bash
 git clone https://github.com/cesarsm24/genrify.git
-```
-
-```bash
 cd genrify
-```
-
-```bash
 uv sync
-```
-
-```bash
 uv run poe download-models
-```
-
-```bash
 uv run poe demo
 ```
 
-`download-models` baja el clasificador entrenado de la [release `modelos-v1`](https://github.com/cesarsm24/genrify/releases/tag/modelos-v1) (unos 80 KB por semilla) y los pesos de CNN14 de AudioSet desde Zenodo (327 MB), y comprueba la huella de cada archivo. La app se abre en http://127.0.0.1:7860 y analiza audios propios. Con GTZAN descargado (`uv run poe download-data`, 1,23 GB) aparecen además los diez ejemplos y el juego, y los notebooks 05 y 06 se pueden volver a ejecutar para obtener las mismas cifras de test, Grad-CAM y SHAP.
+`download-models` baja el clasificador entrenado de la [release `modelos-v1`](https://github.com/cesarsm24/genrify/releases/tag/modelos-v1) (unos 80 KB por semilla) y los pesos de CNN14 de AudioSet desde Zenodo (327 MB), y comprueba la huella de cada archivo. La app se abre en http://127.0.0.1:7860 y analiza audios propios.
+
+Con GTZAN descargado (`uv run poe download-data`, 1,23 GB) aparecen además los diez ejemplos de test y el juego de adivinar el género, y los notebooks de E6 y E7 se pueden volver a ejecutar para obtener las mismas cifras. La instalación de cada sistema está en [`docs/instalacion.md`](docs/instalacion.md) y todos los comandos en [`docs/uso.md`](docs/uso.md).
 
 ---
 
-## Instalación y uso
+## Memoria
 
-Requiere [uv](https://docs.astral.sh/uv/). Funciona en macOS, Linux, Windows y Google Colab.
+Genrify clasifica fragmentos de audio en diez géneros musicales a partir de su espectrograma mel. Se usa GTZAN con la división filtrada de Kereliuk, Sturm y Larsen, que no repite artistas entre particiones, y cada configuración se entrena con tres semillas. Se comparan una CNN propia entrenada desde cero, una ResNet-18 preentrenada con fotos de ImageNet y CNN14, preentrenada con sonidos de AudioSet, cada una congelada o con ajuste fino.
 
-```bash
-uv run poe install
-```
+Transferir desde sonidos es lo que más mejora el resultado. CNN14 congelada supera en nueve puntos a la red desde cero, mientras que la ResNet-18 apenas la iguala. Los hiperparámetros y la data augmentation aportan menos de un punto, y solo las tres técnicas de data augmentation juntas superan el ruido entre semillas. La red elegida acierta en test el género de un 80,7 ± 0,7 % de las canciones y confunde sobre todo el rock con el blues y el metal. Grad-CAM y SHAP muestran que se fija en momentos concretos de cada trozo y sobre todo en las frecuencias graves.
 
-```bash
-uv run poe check
-```
+La memoria está escrita en Markdown en [`memoria/`](memoria/), en diez capítulos que se leen en orden. Sus tablas se generan desde los resultados con `uv run poe docs`, así que coinciden siempre con ellos.
 
-La instalación detallada de cada sistema está en [`docs/instalacion.md`](docs/instalacion.md) y los comandos en [`docs/uso.md`](docs/uso.md).
+| | Capítulo | | Capítulo |
+|---:|---|---:|---|
+| 1 | [Introducción](memoria/01_introduccion.md) | 6 | [Evaluación en test](memoria/06_evaluacion.md) |
+| 2 | [Datos](memoria/02_datos.md) | 7 | [Explicabilidad](memoria/07_explicabilidad.md) |
+| 3 | [Método](memoria/03_metodo.md) | 8 | [Demo y despliegue](memoria/08_demo_y_despliegue.md) |
+| 4 | [Arquitecturas](memoria/04_arquitecturas.md) | 9 | [Conclusiones](memoria/09_conclusiones.md) |
+| 5 | [Experimentos](memoria/05_experimentos.md) | 10 | [Referencias](memoria/10_referencias.md) |
+
+---
+
+## Tecnologías
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white" alt="NumPy">
+  <img src="https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white" alt="pandas">
+  <img src="https://img.shields.io/badge/Gradio-F97316?logo=gradio&logoColor=white" alt="Gradio">
+  <img src="https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white" alt="Jupyter">
+  <img src="https://img.shields.io/badge/Google%20Colab-F9AB00?logo=googlecolab&logoColor=white" alt="Google Colab">
+  <img src="https://img.shields.io/badge/uv-DE5FE9?logo=uv&logoColor=white" alt="uv">
+  <img src="https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black" alt="Ruff">
+  <img src="https://img.shields.io/badge/pytest-0A9EDB?logo=pytest&logoColor=white" alt="pytest">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+</p>
+
+| Ámbito | Herramientas |
+|---|---|
+| Modelos | PyTorch, torchvision (ResNet-18) y CNN14 de PANNs |
+| Audio | librosa y soundfile |
+| Evaluación y explicabilidad | scikit-learn, Grad-CAM propio y SHAP |
+| Figuras | Matplotlib, con una paleta fija con un color por género |
+| Demo | Gradio |
+| Entorno | uv, poethepoet, Google Colab para entrenar CNN14 |
+| Calidad | ruff, pytest, pre-commit y GitHub Actions en macOS, Linux y Windows |
 
 ---
 
@@ -182,17 +163,16 @@ La instalación detallada de cada sistema está en [`docs/instalacion.md`](docs/
 genrify/
 ├── src/genrify/       código (datos, modelos, entrenamiento, explicabilidad)
 ├── tests/             pruebas automáticas con pytest
-├── notebooks/         experimentos numerados
+├── notebooks/         experimentos numerados, con sus salidas
 ├── configs/           un archivo por experimento y la división fija de GTZAN
 ├── resultados/        métricas en CSV
-├── figuras/           gráficas para la memoria y la presentación
+├── figuras/           gráficas de la memoria
+├── memoria/           memoria en Markdown
 ├── demo/              app de Gradio
-├── memoria/           memoria en LaTeX
-├── presentacion/      diapositivas
-└── docs/              instalación, uso, identidad visual, glosario y créditos
+└── docs/              instalación, uso, fichas de datos y de modelo, glosario y créditos
 ```
 
-Los datos de audio, los espectrogramas y los pesos entrenados quedan fuera del repositorio. Cada carpeta tiene su propio `README.md`.
+Los datos de audio, los espectrogramas y los pesos completos quedan fuera del repositorio.
 
 ---
 
@@ -200,33 +180,16 @@ Los datos de audio, los espectrogramas y los pesos entrenados quedan fuera del r
 
 | Documento | Contenido |
 |---|---|
-| [`SPEC.md`](SPEC.md) | Requisitos, experimentos y cuándo se da por terminada cada pieza |
-| [`CHANGELOG.md`](CHANGELOG.md) | Avances y decisiones tomadas |
-| [`docs/`](docs/) | Instalación, uso, identidad visual, fichas de datos y de modelo, glosario y créditos |
-| [`AGENTS.md`](AGENTS.md) | Normas de trabajo para agentes de IA |
+| [Memoria](#memoria) | Los diez capítulos del proyecto, de la introducción a las referencias |
+| [`docs/instalacion.md`](docs/instalacion.md) | Instalación en macOS, Linux, Windows y Google Colab |
+| [`docs/uso.md`](docs/uso.md) | Tareas, entrenamiento, notebooks, configuración, pesos publicados y demo |
+| [`docs/ficha_datos.md`](docs/ficha_datos.md) | GTZAN: origen, defectos conocidos, división usada y licencia |
+| [`docs/ficha_modelo.md`](docs/ficha_modelo.md) | Modelo final: uso previsto, resultados y límites |
+| [`docs/glosario.md`](docs/glosario.md) | Términos técnicos del proyecto |
+| [`docs/creditos.md`](docs/creditos.md) | Datos, modelos, librerías y tipografía de terceros, con su licencia |
 | [`LICENSE`](LICENSE) | Licencia MIT del código |
 
----
-
-## Referencias
-
-- G. Tzanetakis y P. Cook. *Musical genre classification of audio signals*. IEEE Transactions on Speech and Audio Processing, 2002.
-- B. L. Sturm. *The GTZAN dataset: its contents, its faults, their effects on evaluation, and the future use*. 2013.
-- Q. Kong et al. *PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition*. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2020.
-- K. He et al. *Deep Residual Learning for Image Recognition*. CVPR, 2016.
-
-Los créditos y licencias de datos, modelos y librerías están en [`docs/creditos.md`](docs/creditos.md).
-
----
-
-## Versiones
-
-| Versión | Fecha | Cambios principales |
-|---|---|---|
-| Sin publicar | | Documentación, CI en tres sistemas, multiplataforma, identidad visual y plantilla de la memoria |
-| 0.1.0 | 6 de diciembre de 2026 | Estructura inicial y entorno con uv |
-
-El detalle de cada versión está en el [`CHANGELOG.md`](CHANGELOG.md).
+Los datos y modelos de terceros mantienen su licencia. El detalle está en [`docs/creditos.md`](docs/creditos.md) y las referencias en el [capítulo 10](memoria/10_referencias.md).
 
 ---
 

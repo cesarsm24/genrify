@@ -62,7 +62,7 @@ No hace falta instalar nada ni subir datos a mano.
 2. Elegir un entorno con GPU en Entorno de ejecución, Cambiar tipo de entorno de ejecución.
 3. Ejecutar la primera celda. Clona el repositorio, instala el paquete, monta Google Drive y, la primera vez, descarga GTZAN y calcula los espectrogramas en `MyDrive/genrify`. El comprimido de 1,23 GB se descarga en el disco local de Colab y se borra al descomprimirlo, así que en Drive quedan unos 1,8 GB (audios y espectrogramas).
 
-Las siguientes sesiones reutilizan lo que ya está en Drive. Cómo pasar al repositorio los resultados entrenados en Colab se explica en `notebooks/README.md`.
+Las siguientes sesiones reutilizan lo que ya está en Drive. Cómo pasar al repositorio los resultados entrenados en Colab se explica en [`uso.md`](uso.md#local-y-colab).
 
 ## Datos
 

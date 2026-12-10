@@ -210,8 +210,8 @@ def plot_gradcam() -> None:
     plt.close(fig)
 
 
-def write_tables(df: pd.DataFrame, genre: pd.DataFrame) -> None:
-    """Escribe las tablas LaTeX y Markdown generadas desde los CSV."""
+def write_tables(df: pd.DataFrame) -> None:
+    """Escribe la tabla Markdown generada desde los CSV."""
     view = pd.DataFrame(
         {
             "Modelo": [MODEL_NAMES[m] for m in df.model],
@@ -220,37 +220,8 @@ def write_tables(df: pd.DataFrame, genre: pd.DataFrame) -> None:
             "F1 macro": df.f1_macro,
         }
     )
-    (FOLDER / "tabla_resumen.tex").write_text(
-        tables.latex_table(
-            view,
-            ["Accuracy", "F1 macro"],
-            ["3.2cm", "3.2cm", "2.6cm", "2.6cm"],
-            "Resultados en validación de cada modelo (datos de ejemplo).",
-            "tab:resumen",
-        )
-        + "\n",
-        encoding="utf-8",
-    )
     (FOLDER / "tabla_resumen.md").write_text(
         tables.markdown_table(view, ["Accuracy", "F1 macro"]) + "\n", encoding="utf-8"
-    )
-    genre_view = pd.DataFrame(
-        {
-            "Género": [f"\\genero{{{g}}}{{{figures.GENRE_NAMES[g]}}}" for g in genre.genre],
-            "Recall": genre.recall,
-            "F1": genre.f1,
-        }
-    )
-    (FOLDER / "tabla_por_genero.tex").write_text(
-        tables.latex_table(
-            genre_view,
-            ["Recall", "F1"],
-            ["4cm", "2.6cm", "2.6cm"],
-            "Recall y F1 por género del mejor modelo (datos de ejemplo).",
-            "tab:por_genero",
-        )
-        + "\n",
-        encoding="utf-8",
     )
 
 
@@ -265,4 +236,4 @@ if __name__ == "__main__":
     plot_confusion(genre)
     plot_curves()
     plot_gradcam()
-    write_tables(df, genre)
+    write_tables(df)

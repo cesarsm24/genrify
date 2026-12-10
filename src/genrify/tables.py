@@ -65,6 +65,21 @@ def percentage(value: float, std: float | None = None) -> str:
     return f"{_decimal(value)} ± {_decimal(std)} %"
 
 
+def points(value: float) -> str:
+    """Diferencia entre dos proporciones en puntos porcentuales, con signo y coma decimal.
+
+    Args:
+        value: Diferencia como proporción, por ejemplo 0,0085 para 0,85 puntos.
+
+    Returns:
+        Texto como «+0,9» o «-2,9». Una diferencia nula se escribe «0,0».
+    """
+    text = _decimal(abs(value))
+    if text == "0,0":
+        return text
+    return ("+" if value > 0 else "-") + text
+
+
 def seed_summary(summary: pd.DataFrame) -> pd.DataFrame:
     """Resume las filas de resumen.csv de cada configuración, una por semilla.
 
@@ -110,7 +125,10 @@ def _format_cells(
 
 
 def markdown_table(
-    df: pd.DataFrame, metrics: list[str], spread: dict[str, str] | None = None
+    df: pd.DataFrame,
+    metrics: list[str],
+    spread: dict[str, str] | None = None,
+    numeric: list[str] | None = None,
 ) -> str:
     """Genera una tabla Markdown con las métricas en porcentaje y el mejor valor en negrita.
 
@@ -119,64 +137,15 @@ def markdown_table(
         metrics: Columnas que contienen proporciones entre 0 y 1.
         spread: Columna de desviación típica de cada métrica, que se escribe junto a la media
             con «±» y no aparece como columna propia.
+        numeric: Otras columnas con cifras ya formateadas que se alinean a la derecha.
 
     Returns:
-        Tabla en Markdown, con las métricas alineadas a la derecha.
+        Tabla en Markdown, con las métricas y las columnas numéricas alineadas a la derecha.
     """
     spread = spread or {}
+    right = set(metrics) | set(numeric or [])
     columns = _visible(df, spread)
     header = "| " + " | ".join(columns) + " |"
-    alignment = "|" + "|".join("---:" if c in metrics else "---" for c in columns) + "|"
+    alignment = "|" + "|".join("---:" if c in right else "---" for c in columns) + "|"
     body = ["| " + " | ".join(r) + " |" for r in _format_cells(df, metrics, "**{}**", spread)]
     return "\n".join([header, alignment, *body])
-
-
-def latex_table(
-    df: pd.DataFrame,
-    metrics: list[str],
-    widths: list[str],
-    caption: str,
-    label: str,
-    spread: dict[str, str] | None = None,
-) -> str:
-    """Genera una tabla LaTeX con el estilo de la memoria (cabecera en tinta y bordes).
-
-    Usa las macros \\cabi y \\cab y los tipos de columna P y C definidos en memoria/estilo.tex.
-
-    Args:
-        df: Tabla con las columnas ya renombradas para mostrar.
-        metrics: Columnas que contienen proporciones entre 0 y 1.
-        widths: Ancho de cada columna visible, por ejemplo «3cm».
-        caption: Pie de la tabla.
-        label: Etiqueta para las referencias cruzadas.
-        spread: Columna de desviación típica de cada métrica, como en markdown_table.
-
-    Returns:
-        Entorno table completo, listo para incluir con \\input.
-    """
-    spread = spread or {}
-    columns = _visible(df, spread)
-    column_types = "|".join(
-        f"C{{{w}}}" if c in metrics else f"P{{{w}}}" for c, w in zip(columns, widths, strict=True)
-    )
-    header = [f"\\cabi{{{widths[0]}}}{{{columns[0]}}}"] + [
-        f"\\cab{{{w}}}{{{c}}}" for c, w in zip(columns[1:], widths[1:], strict=True)
-    ]
-    rows = [
-        "    " + " & ".join(r).replace("%", "\\%") + r" \\ \hline"
-        for r in _format_cells(df, metrics, "\\textbf{{{}}}", spread)
-    ]
-    return "\n".join(
-        [
-            r"\begin{table}[H]",
-            r"  \centering",
-            f"  \\begin{{tabular}}{{|{column_types}|}}",
-            r"    \hline",
-            "    " + " & ".join(header) + r" \\ \hline",
-            *rows,
-            r"  \end{tabular}",
-            f"  \\caption{{{caption}}}",
-            f"  \\label{{{label}}}",
-            r"\end{table}",
-        ]
-    )

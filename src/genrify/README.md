@@ -30,7 +30,8 @@ genrify/
 ├── prediction.py        de un archivo de audio al género por trozos
 ├── weights.py           pesos reducidos para publicar y su descarga desde la release
 ├── figures.py           identidad visual de las gráficas
-├── tables.py            tablas Markdown y LaTeX desde los CSV
+├── tables.py            tablas Markdown desde los CSV
+├── experiments.py       nombre visible de cada configuración y orden de los experimentos
 └── cli.py               órdenes genrify train, evaluate y export, una ejecución por semilla, y semillas pendientes
 ```
 
