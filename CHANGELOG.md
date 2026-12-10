@@ -83,6 +83,7 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- La demo borra las copias temporales que hace Gradio de los audios que se suben o se reproducen, al cumplir una hora (`cache_seconds` en `configs/demo.yaml`) y todas al cerrar la app. Así los audios propios no se quedan guardados en el equipo.
 - README principal rehecho como portada y única entrada al repositorio, con logo para modo claro y oscuro, insignias de la release, de Python y de la licencia con el logo de cada herramienta, una fila de tecnologías, captura de la demo, cifras clave y el índice de la memoria. Sale la insignia de CI.
 - `memoria/README.md` desaparece. Su resumen pasa a la sección Memoria del README principal, y el «Índice» del pie de cada capítulo lleva allí.
 - La guía de notebooks y Colab y la referencia de cada clave de `configs/` pasan a `docs/uso.md`, con un índice al principio. Los README de `notebooks/` y `configs/` quedan como un puntero a esa guía.

@@ -226,7 +226,9 @@ def section(title: str, note: str = "") -> gr.HTML:
 
 def build(demo: Demo) -> gr.Blocks:
     """Monta la interfaz y conecta los eventos."""
-    with gr.Blocks(title="Genrify", analytics_enabled=False) as blocks:
+    # Las copias temporales de los audios se borran al cumplir cache_seconds y al cerrar la app.
+    cache = demo.settings["cache_seconds"]
+    with gr.Blocks(title="Genrify", analytics_enabled=False, delete_cache=(cache, cache)) as blocks:
         gr.HTML(logo_html(LOGO))
         with gr.Tabs():
             with gr.Tab("Analizar una canción"):

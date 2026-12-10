@@ -20,5 +20,10 @@ examples:
 # Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
 device: auto
 
+# Gradio copia cada audio que se sube o se reproduce en una carpeta temporal del sistema. Esas
+# copias se borran cuando cumplen este tiempo, en segundos, y todas al cerrar la demo, así que
+# los audios propios no se quedan guardados en el equipo.
+cache_seconds: 3600
+
 # Puerto local de la app. Sin conexión se abre en http://127.0.0.1:7860.
 server_port: 7860

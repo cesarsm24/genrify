@@ -191,6 +191,7 @@ Parámetros de la app de `demo/`. No hereda de `base.yaml`, porque la configurac
 | `examples.per_genre` | 1 | Ejemplos por género |
 | `examples.seed` | 42 | Semilla que fija qué ejemplos salen y en qué orden |
 | `device` | auto | CUDA, MPS o CPU, elegido por `environment.py` |
+| `cache_seconds` | 3600 | Tiempo tras el que se borran las copias temporales de los audios. Al cerrar la demo se borran todas |
 | `server_port` | 7860 | Puerto local de la app |
 
 ### models.yaml

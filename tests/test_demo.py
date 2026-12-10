@@ -36,6 +36,7 @@ from genrify.prediction import GenreClassifier
 
 SETTINGS = {
     "max_seconds": 30,
+    "cache_seconds": 3600,
     "examples": {"partition": "test", "per_genre": 1, "seed": 42},
     # El clasificador diminuto tiene dos bloques, así que su última capa es features.1.
     "gradcam": {"layers": {"simple_cnn": "features.1"}, "alpha": 0.5},
@@ -176,6 +177,11 @@ def test_interface_builds(demo: Demo) -> None:
     blocks = build(demo)
     assert isinstance(blocks, gr.Blocks)
     assert "Adivinar el género" in str(blocks.config)
+
+
+def test_uploaded_audio_is_not_kept(demo: Demo) -> None:
+    """Las copias temporales de los audios caducan y se borran al cerrar la app."""
+    assert build(demo).delete_cache == (3600, 3600)
 
 
 def test_demo_without_gtzan_only_takes_own_audio(
