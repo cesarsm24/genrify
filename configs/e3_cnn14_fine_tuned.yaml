@@ -13,9 +13,9 @@ training:
   # los pesos preentrenados sin destruir lo aprendido con AudioSet.
   learning_rate: 0.0001
 
-# CNN14 impone su propia entrada, la del código original de PANNs (Kong et al., 2020). Es el
-# único cambio de E3 que no es el modelo, y es necesario porque su primera capa normaliza
-# exactamente 64 bandas mel con la estadística de AudioSet.
+# CNN14 impone su propia entrada, la del código original de PANNs (Kong et al., 2020). Junto con
+# el modelo, es lo único que cambia respecto al ajuste fino de E2, y es necesario porque su
+# primera capa normaliza exactamente 64 bandas mel con la estadística de AudioSet.
 audio:
   # Frecuencia con la que se preentrenó. El audio de GTZAN se remuestrea al cargarlo.
   sample_rate: 32000

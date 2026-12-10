@@ -11,7 +11,7 @@ El número indica el orden de ejecución y, detrás, los experimentos de `SPEC.m
 | [`03_e2_e3_transfer`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/03_e2_e3_transfer.ipynb) | E2 y E3 | Tabla comparativa, curvas de aprendizaje, recall por género y matriz de confusión |
 | [`04_e4_e5_ajustes`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/04_e4_e5_ajustes.ipynb) | E4 y E5 | Tabla y figura de hiperparámetros, curvas de aprendizaje y configuración elegida. Data augmentation de E5 con figura de ejemplos aumentados, tabla, curvas y configuración final |
 | [`05_e6_e8_evaluacion`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/05_e6_e8_evaluacion.ipynb) | E6, y E8 si da tiempo | Accuracy y F1 en test frente a validación, métricas por género, matriz de confusión, curvas ROC y canciones que fallan las tres semillas |
-| `06_e7_explicabilidad` | E7 | Mapas Grad-CAM y SHAP |
+| [`06_e7_explicabilidad`](https://colab.research.google.com/github/cesarsm24/genrify/blob/develop/notebooks/06_e7_explicabilidad.ipynb) | E7 | Mapas Grad-CAM de un trozo de cada género y de los errores de rock que van a blues, reparto de la importancia SHAP por frecuencia y comparación de los dos métodos |
 
 ## Entrenar o leer
 

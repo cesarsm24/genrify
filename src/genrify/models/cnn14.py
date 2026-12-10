@@ -68,6 +68,10 @@ class ConvBlock(nn.Module):
 class CNN14(nn.Module):
     """CNN14 de AudioSet con un clasificador nuevo para los géneros."""
 
+    # Los mapas de activación tienen el tiempo antes que la frecuencia, como en el original.
+    # Grad-CAM lo necesita para volver a dibujarlos sobre el espectrograma.
+    time_major = True
+
     def __init__(
         self,
         n_classes: int,

@@ -4,7 +4,7 @@ Descripción del modelo final de Genrify. Sirve de base para la discusión y las
 
 ## Qué hace
 
-Recibe un archivo de audio y devuelve la probabilidad de cada uno de los diez géneros de GTZAN, para cada tramo y para la canción entera. Para cualquier tramo puede mostrar un mapa Grad-CAM con las zonas del espectrograma que más han pesado en la decisión.
+Recibe un archivo de audio y devuelve la probabilidad de cada uno de los diez géneros de GTZAN, para cada trozo y para la canción entera. Para cualquier trozo puede mostrar un mapa Grad-CAM con las zonas del espectrograma que más han pesado en la decisión.
 
 ## Uso previsto
 
@@ -45,4 +45,8 @@ Media ± desviación típica de las tres semillas, desde `resultados/resumen.csv
 
 ## Explicabilidad
 
-Grad-CAM y SHAP se aplican al modelo final (E7). Las figuras de ejemplo están en la memoria y en la demo.
+Grad-CAM y SHAP se aplican al modelo de la primera semilla de la configuración elegida (E7, notebook 06). Las canciones que se explican son de test y se eligen con las predicciones que guardó E6.
+
+- Grad-CAM, sobre la salida del cuarto bloque de CNN14, marca momentos concretos de cada trozo, franjas estrechas que coinciden con golpes y ataques de notas. Esa capa solo conserva cuatro bandas de frecuencia, así que el mapa localiza bien el momento y poco la frecuencia.
+- SHAP da la importancia de cada píxel. El rango de 50 a 250 Hz es el de más importancia en los diez géneros, con entre el 28 y el 45 % del total, sobre todo en hip-hop, disco, clásica y reggae.
+- La demo muestra el mapa Grad-CAM de cualquier trozo, con la misma capa que E7.

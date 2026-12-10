@@ -11,14 +11,18 @@ Los espectrogramas de cada fragmento se calculan una vez y se guardan en datos/c
 carpeta de GENRIFY_CACHE), en una subcarpeta cuyo nombre recoge los parámetros de audio y
 espectrograma. Si cambia un parámetro, se usa otra carpeta y nunca se mezclan cálculos
 distintos.
+
 Los espectrogramas no se cargan enteros en memoria. Cada trozo se lee del disco al pedirlo,
 con np.load en modo mmap, así que la memoria no crece con el tamaño del conjunto.
+
 La normalización usa la media y la desviación típica de entrenamiento, también para
 validación y test, para que ningún dato de evaluación influya en el entrenamiento. CNN14 (E3)
 la desactiva con spectrogram.normalize a false, porque normaliza la entrada con su propia
 capa de normalización por lotes, aprendida con AudioSet.
+
 El dataset de entrenamiento aplica la data augmentation de E5 (data/augmentation.py) que pida
 la configuración. Validación y test se leen siempre sin cambios.
+
 Uso: uv run poe prepare-data
 """
 
@@ -45,7 +49,7 @@ def cache_dir(config: dict[str, Any]) -> Path:
     """Devuelve la carpeta de caché que corresponde a los parámetros de la configuración.
 
     Las claves opcionales reference y pad_mode solo entran en el nombre si la configuración las
-    tiene, así que las carpetas de E1 y E2 no cambian.
+    tiene (CNN14), así que las configuraciones que no las usan conservan su carpeta.
     """
     spec = config["spectrogram"]
     keys = ("n_fft", "hop_length", "n_mels", "f_min", "f_max", "top_db")

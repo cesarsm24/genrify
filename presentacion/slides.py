@@ -34,6 +34,8 @@ from genrify.data.gtzan import GENRES, genre_of, read_split
 from genrify.environment import select_device
 from genrify.prediction import GenreClassifier, Prediction
 
+logger = logging.getLogger(__name__)
+
 HERE = Path(__file__).resolve().parent
 CONFIG = paths.ROOT / "configs" / "slides.yaml"
 LOGO_SCRIPT = paths.ROOT / "docs" / "logo" / "make_logos.py"
@@ -44,8 +46,6 @@ LOGO_FIRST_BAR = 3
 SLIDE_WIDTH = 1920
 SLIDE_HEIGHT = 1080
 
-# Percentiles del espectrograma que marcan el blanco y el azul más oscuro de la escala.
-SPECTROGRAM_PERCENTILES = (25, 99.9)
 
 # Configuraciones de E1 a E3 en el orden en que se cuentan, con su nombre en la diapositiva.
 BASELINES = [
@@ -104,11 +104,6 @@ def inline_svg(path: Path, css_class: str) -> str:
     return svg.replace("<svg ", f'<svg class="{css_class}" ', 1)
 
 
-def percent(value: float) -> str:
-    """Proporción como porcentaje con un decimal y coma decimal."""
-    return tables.percentage(value)
-
-
 def summary_by_config(split: str = "valid") -> pd.DataFrame:
     """Media y desviación de cada configuración en una partición, indexadas por su YAML."""
     summary = pd.read_csv(paths.results_dir() / "resumen.csv")
@@ -150,7 +145,7 @@ def baseline_chart(overview: pd.DataFrame) -> str:
             f'<line class="whisker" x1="{label_width + low:.1f}" x2="{label_width + high:.1f}"'
             f' y1="{y + bar / 2}" y2="{y + bar / 2}"/>'
             f'<text class="chart-value" x="{label_width + high + 24:.1f}" y="{y + bar / 2}"'
-            f' dominant-baseline="central" font-weight="{weight}">{percent(mean)}</text>'
+            f' dominant-baseline="central" font-weight="{weight}">{tables.percentage(mean)}</text>'
             "</g>"
         )
     axis = f'<line class="axis" x1="{label_width}" x2="{label_width}" y1="0" y2="{height}"/>'
@@ -204,7 +199,7 @@ def factor_chart(
             f'<text class="chart-label" x="{x0 + panel / 2}" y="{height + 10}"'
             f' text-anchor="middle">{escape(factor)}</text>'
         )
-        for k, (label, config) in enumerate(options.items()):
+        for k, (option, config) in enumerate(options.items()):
             mean, std = overview.loc[config, ["accuracy", "accuracy_std"]]
             x = x0 + panel * (k + 0.5) / len(options)
             is_base = config == highlight
@@ -216,9 +211,9 @@ def factor_chart(
                 f'<circle cx="{x}" cy="{y_of(mean):.1f}" r="{14 if is_base else 11}"'
                 f' fill="{color}"/>'
                 f'<text class="chart-value small" x="{x + 26}" y="{y_of(mean):.1f}"'
-                f' dominant-baseline="central">{percent(mean).replace(" %", "")}</text>'
+                f' dominant-baseline="central">{tables.percentage(mean).replace(" %", "")}</text>'
                 f'<text class="chart-note" x="{x}" y="{height - bottom + 44}"'
-                f' text-anchor="middle">{label}</text>'
+                f' text-anchor="middle">{option}</text>'
                 "</g>"
             )
     ticks = np.arange(np.ceil(low * 100), np.floor(high * 100) + 1, 2) / 100
@@ -274,7 +269,7 @@ def recall_chart(predictions: pd.DataFrame) -> str:
             f'<rect class="column-bar" x="{x}" y="{y:.1f}" width="{bar}" height="{size:.1f}"'
             f' rx="6" fill="var(--genre)"/>'
             f'<text class="chart-value small" x="{x + bar / 2}" y="{y - 18:.1f}"'
-            f' text-anchor="middle">{percent(recall[genre]).replace(" %", "")}</text>'
+            f' text-anchor="middle">{tables.percentage(recall[genre]).replace(" %", "")}</text>'
             f'<text class="chart-note" x="{x + bar / 2}" y="{height - bottom + 40}"'
             f' text-anchor="middle">{figures.GENRE_NAMES[genre]}</text>'
             "</g>"
@@ -296,7 +291,7 @@ def top_confusions(predictions: pd.DataFrame, count: int) -> list[tuple[str, str
 
 
 def waveform_svg(signal: np.ndarray, columns: int = 480) -> str:
-    """Onda como columnas simétricas con el pico de cada tramo de muestras."""
+    """Onda como columnas simétricas con el pico de cada grupo de muestras."""
     peaks = np.abs(signal[: len(signal) // columns * columns]).reshape(columns, -1).max(axis=1)
     peaks = peaks / peaks.max()
     lines = "".join(
@@ -314,7 +309,7 @@ def spectrogram_png(prediction: Prediction) -> str:
     fig = Figure(figsize=(14, 3.2), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     # Sin recortar los extremos casi todo queda en el mismo tono de azul.
-    low, high = np.percentile(prediction.spectrogram, SPECTROGRAM_PERCENTILES)
+    low, high = np.percentile(prediction.spectrogram, figures.SPECTROGRAM_PERCENTILES)
     ax.imshow(
         prediction.spectrogram,
         origin="lower",
@@ -330,10 +325,10 @@ def spectrogram_png(prediction: Prediction) -> str:
 
 
 def chunk_strip(prediction: Prediction) -> str:
-    """Tramos sobre el eje del tiempo, cada uno con el color del género que oye la red.
+    """Trozos sobre el eje del tiempo, cada uno con el color del género que oye la red.
 
-    Los tramos se solapan a la mitad, así que se dibujan en dos filas alternas para que se vea
-    dónde empieza y acaba cada uno.
+    Los trozos se solapan, así que se dibujan en dos filas alternas para que se vea dónde
+    empieza y acaba cada uno.
     """
     total = prediction.spectrogram.shape[1]
     boxes = []
@@ -350,7 +345,7 @@ def chunk_strip(prediction: Prediction) -> str:
 
 
 def vote_rows(prediction: Prediction, top: int) -> str:
-    """Géneros más probables de la canción, como media de sus tramos."""
+    """Géneros más probables de la canción, como media de sus trozos."""
     order = np.argsort(prediction.probabilities)[::-1][:top]
     rows = []
     for rank, index in enumerate(order):
@@ -360,7 +355,7 @@ def vote_rows(prediction: Prediction, top: int) -> str:
             f'<div class="vote genre-{genre}{" is-top" if rank == 0 else ""}" style="--i: {rank}">'
             f'<span class="vote-name">{figures.GENRE_NAMES[genre]}</span>'
             f'<span class="vote-track"><span class="vote-bar" style="width: {value * 100:.1f}%">'
-            f'</span></span><span class="vote-value">{percent(value)}</span></div>'
+            f'</span></span><span class="vote-value">{tables.percentage(value)}</span></div>'
         )
     return "".join(rows)
 
@@ -451,7 +446,7 @@ def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
     fine_tuned = overview.loc[E5_FINE_TUNED]
     gain = (e3["accuracy"] - e1) * 100
     return {
-        "e1_accuracy": percent(e1),
+        "e1_accuracy": tables.percentage(e1),
         "e3_accuracy": tables.percentage(e3["accuracy"], e3["accuracy_std"]),
         "e3_gain": f"{gain:.0f}",
         "baseline_chart": baseline_chart(overview),
@@ -490,20 +485,20 @@ def test_values(chosen: str) -> dict[str, str]:
     names = {genre: figures.GENRE_NAMES[genre].lower() for genre in GENRES}
     worst = genre_recall(predictions).index[-1]
     return {
-        "test_accuracy": percent(test["accuracy"]),
+        "test_accuracy": tables.percentage(test["accuracy"]),
         "test_accuracy_std": tables.percentage(test["accuracy_std"]).replace(" %", ""),
-        "test_f1": percent(test["f1_macro"]),
+        "test_f1": tables.percentage(test["f1_macro"]),
         "test_f1_std": tables.percentage(test["f1_macro_std"]).replace(" %", ""),
-        "valid_accuracy": percent(valid["accuracy"]),
+        "valid_accuracy": tables.percentage(valid["accuracy"]),
         "test_gap": f"{(test['accuracy'] - valid['accuracy']) * 100:.1f}".replace(".", ","),
         "test_sampling": f"{sampling:.1f}".replace(".", ","),
         "recall_chart": recall_chart(predictions),
         "worst_genre": figures.GENRE_NAMES[worst],
         "first_confusion": (
-            f"Un {percent(first_share)} de las canciones de {names[first]} acaba en"
+            f"Un {tables.percentage(first_share)} de las canciones de {names[first]} acaba en"
             f" {names[first_to]}."
         ),
-        "second_confusion": f"Un {percent(second_share)} de las de {names[second]}, en"
+        "second_confusion": f"Un {tables.percentage(second_share)} de las de {names[second]}, en"
         f" {names[second_to]}.",
     }
 
@@ -519,15 +514,30 @@ def split_values() -> dict[str, str]:
     return values
 
 
+def explainability_values() -> dict[str, str]:
+    """Figuras de E7 que genera el notebook 06, incrustadas en la presentación."""
+    folder = paths.figures_dir()
+    return {
+        f"{name}_figure": data_uri((folder / f"{name}.png").read_bytes(), "image/png")
+        for name in ("e7_gradcam", "e7_shap")
+    }
+
+
 def asset_values() -> dict[str, str]:
     """Fuente, logos y colores incrustados."""
     font = paths.ROOT / "docs" / "fuente" / "inter_variable.woff2"
     return {
         "font": data_uri(font.read_bytes(), "font/woff2"),
-        "logo": inline_svg(paths.ROOT / "docs/logo/genrify_horizontal_claro.svg", "logo"),
-        "icon": data_uri((paths.ROOT / "docs/logo/genrify_icono.png").read_bytes(), "image/png"),
-        "uex": data_uri((HERE / "imagenes/uex_logotipo_horizontal.png").read_bytes(), "image/png"),
-        "epcc": data_uri((paths.ROOT / "memoria/imagenes/epcc_logo.png").read_bytes(), "image/png"),
+        "logo": inline_svg(paths.ROOT / "docs" / "logo" / "genrify_horizontal_claro.svg", "logo"),
+        "icon": data_uri(
+            (paths.ROOT / "docs" / "logo" / "genrify_icono.png").read_bytes(), "image/png"
+        ),
+        "uex": data_uri(
+            (HERE / "imagenes" / "uex_logotipo_horizontal.png").read_bytes(), "image/png"
+        ),
+        "epcc": data_uri(
+            (paths.ROOT / "memoria" / "imagenes" / "epcc_logo.png").read_bytes(), "image/png"
+        ),
         "genre_css": genre_css(),
         "genre_chips": genre_chips(),
         "logo_bars": logo_bars(),
@@ -550,6 +560,7 @@ def build(settings: dict[str, Any]) -> str:
         **split_values(),
         **result_values(overview, settings["chosen"]),
         **test_values(settings["chosen"]),
+        **explainability_values(),
         **example_values(settings),
     }
     template = Template((HERE / "template.html").read_text(encoding="utf-8"))
@@ -562,7 +573,7 @@ def main() -> None:
     settings = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     output = paths.ROOT / settings["output"]
     output.write_text(build(settings), encoding="utf-8")
-    logging.info("Presentación en %s (%.1f MB)", output, output.stat().st_size / 1e6)
+    logger.info("Presentación en %s (%.1f MB)", output, output.stat().st_size / 1e6)
 
 
 if __name__ == "__main__":

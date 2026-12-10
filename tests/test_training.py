@@ -1,4 +1,4 @@
-"""Comprobaciones del bucle de entrenamiento y la orden train con datos sintéticos.
+"""Bucle de entrenamiento, órdenes train y evaluate, resumen e historial, con datos sintéticos.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo

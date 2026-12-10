@@ -22,19 +22,14 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import MultipleLocator, ScalarFormatter
 
-from genrify import figures
+from genrify import figures, tables
 from genrify.data.gtzan import GENRES, genre_of
 from genrify.prediction import Prediction
 
 # Separación entre marcas del eje de tiempo, en segundos.
 TICK_SECONDS = 5
-# Probabilidades que se muestran en el detalle de un tramo.
+# Probabilidades que se muestran en el detalle de un trozo.
 CHUNK_TOP = 3
-
-
-def percent(value: float) -> str:
-    """Porcentaje con un decimal y coma decimal, como en las tablas del proyecto."""
-    return f"{value * 100:.1f}".replace(".", ",") + " %"
 
 
 def seconds(value: float) -> str:
@@ -81,8 +76,8 @@ def empty_html() -> str:
     """Lo que se ve antes de analizar."""
     return (
         '<div class="empty"><p>El género aparece aquí en cuanto se analiza un audio.</p>'
-        '<p class="empty-steps">El audio se pasa a espectrograma mel, se corta en tramos, la '
-        "red clasifica cada tramo y la canción se decide con la media de todos.</p></div>"
+        '<p class="empty-steps">El audio se pasa a espectrograma mel, se corta en trozos, la '
+        "red clasifica cada trozo y la canción se decide con la media de todos.</p></div>"
     )
 
 
@@ -91,15 +86,15 @@ def verdict_html(prediction: Prediction, chunk_seconds: float, truth: str | None
 
     Args:
         prediction: Resultado del clasificador.
-        chunk_seconds: Duración de cada tramo.
+        chunk_seconds: Duración de cada trozo.
         truth: Género real si el audio es un ejemplo de GTZAN, o None.
     """
     genre = prediction.genre
     start = prediction.chunk_seconds(0)[0]
     end = prediction.chunk_seconds(len(prediction.starts) - 1)[1]
     note = (
-        f"{percent(prediction.probabilities.max())} de probabilidad media en "
-        f"{len(prediction.starts)} tramos de {seconds(chunk_seconds)} s, "
+        f"{tables.percentage(prediction.probabilities.max())} de probabilidad media en "
+        f"{len(prediction.starts)} trozos de {seconds(chunk_seconds)} s, "
         f"del segundo {seconds(start)} al {seconds(end)}."
     )
     truth_line = ""
@@ -131,15 +126,15 @@ def probability_rows(probabilities: np.ndarray, limit: int | None = None) -> str
             f'<span class="prob-name">{name_of(genre)}</span>'
             f'<span class="prob-track"><span class="prob-fill" style="width: {value * 100:.2f}%;'
             f' background: {figures.genre_color(genre)}"></span></span>'
-            f'<span class="prob-value">{percent(value)}</span></div>'
+            f'<span class="prob-value">{tables.percentage(value)}</span></div>'
         )
     return f'<div class="probs">{"".join(rows)}</div>'
 
 
 def segment_bounds(prediction: Prediction) -> list[tuple[float, float]]:
-    """Intervalo de la línea de tiempo que representa cada tramo.
+    """Intervalo de la línea de tiempo que representa cada trozo.
 
-    Los tramos se solapan, así que cada uno ocupa desde su inicio hasta el inicio del
+    Los trozos se solapan, así que cada uno ocupa desde su inicio hasta el inicio del
     siguiente, y el último llega hasta su final.
     """
     starts = [prediction.chunk_seconds(i)[0] for i in range(len(prediction.starts))]
@@ -148,45 +143,48 @@ def segment_bounds(prediction: Prediction) -> list[tuple[float, float]]:
 
 
 def legend_html(prediction: Prediction) -> str:
-    """Leyenda de la franja de géneros, con cuántos tramos tiene cada uno."""
+    """Leyenda de la franja de géneros, con cuántos trozos tiene cada uno."""
     genres = prediction.chunk_genres
     counts = {genre: genres.count(genre) for genre in dict.fromkeys(genres)}
     items = "".join(
         f'<span class="legend-item"><span class="swatch" style="background: '
         f'{figures.genre_color(genre)}"></span>{name_of(genre)}, {count} '
-        f"{'tramo' if count == 1 else 'tramos'}</span>"
+        f"{'trozo' if count == 1 else 'trozos'}</span>"
         for genre, count in sorted(counts.items(), key=lambda item: -item[1])
     )
     return f'<div class="legend">{items}</div>'
 
 
 def chunk_html(prediction: Prediction, chunk: int) -> str:
-    """Encabezado y probabilidades principales de un tramo."""
+    """Encabezado y probabilidades principales de un trozo."""
     start, end = prediction.chunk_seconds(chunk)
     return (
-        f'<div class="chunk"><p class="chunk-title">Tramo {chunk + 1} de '
+        f'<div class="chunk"><p class="chunk-title">Trozo {chunk + 1} de '
         f"{len(prediction.starts)}, del segundo {seconds(start)} al {seconds(end)}</p>"
         f"{probability_rows(prediction.chunk_probabilities[chunk], limit=CHUNK_TOP)}</div>"
     )
 
 
 def timeline_figure(prediction: Prediction, spec: dict, sample_rate: int, selected: int):
-    """Espectrograma de todo el audio con la franja del género de cada tramo debajo.
+    """Espectrograma de todo el audio con la franja del género de cada trozo debajo.
 
-    Las dos partes comparten el eje de tiempo, así que el recuadro del tramo elegido cae en el
+    Las dos partes comparten el eje de tiempo, así que el recuadro del trozo elegido cae en el
     mismo sitio en el espectrograma y en la franja.
 
     Args:
         prediction: Resultado del clasificador.
         spec: Sección spectrogram de la configuración del modelo.
         sample_rate: Frecuencia de muestreo del modelo.
-        selected: Índice del tramo elegido.
+        selected: Índice del trozo elegido.
     """
     fig = Figure(figsize=(13, 4.4), layout="constrained")
     top, strip = fig.subplots(2, 1, sharex=True, height_ratios=[4, 1])
     frames = prediction.spectrogram.shape[1]
+    low, high = np.percentile(prediction.spectrogram, figures.SPECTROGRAM_PERCENTILES)
     librosa.display.specshow(
         prediction.spectrogram,
+        vmin=low,
+        vmax=high,
         sr=sample_rate,
         hop_length=spec["hop_length"],
         x_coords=prediction.offset + np.arange(frames) * prediction.seconds_per_frame,
@@ -225,24 +223,47 @@ def timeline_figure(prediction: Prediction, spec: dict, sample_rate: int, select
     return fig
 
 
-def chunk_figure(prediction: Prediction, spec: dict, sample_rate: int, chunk: int):
-    """Espectrograma del tramo elegido en grises, la base sobre la que irá el Grad-CAM."""
+def chunk_figure(
+    prediction: Prediction,
+    spec: dict,
+    sample_rate: int,
+    chunk: int,
+    cam: np.ndarray,
+    alpha: float,
+):
+    """Espectrograma del trozo elegido en grises con su mapa Grad-CAM encima.
+
+    Args:
+        prediction: Resultado de la clasificación.
+        spec: Sección spectrogram de la configuración del modelo.
+        sample_rate: Frecuencia de muestreo del modelo en Hz.
+        chunk: Índice del trozo elegido.
+        cam: Mapa Grad-CAM del trozo, de forma (bandas mel, columnas) y entre 0 y 1.
+        alpha: Opacidad del mapa sobre el espectrograma.
+    """
     fig = Figure(figsize=(6.5, 3.6), layout="constrained")
     ax = fig.subplots()
     begin = prediction.starts[chunk]
     start = prediction.chunk_seconds(chunk)[0]
+    common = {
+        "sr": sample_rate,
+        "hop_length": spec["hop_length"],
+        "x_coords": start + np.arange(prediction.size) * prediction.seconds_per_frame,
+        "x_axis": "s",
+        "y_axis": "mel",
+        "fmin": spec["f_min"],
+        "fmax": spec["f_max"],
+        "ax": ax,
+    }
+    low, high = np.percentile(prediction.spectrogram, figures.SPECTROGRAM_PERCENTILES)
     librosa.display.specshow(
         prediction.spectrogram[:, begin : begin + prediction.size],
-        sr=sample_rate,
-        hop_length=spec["hop_length"],
-        x_coords=start + np.arange(prediction.size) * prediction.seconds_per_frame,
-        x_axis="s",
-        y_axis="mel",
-        fmin=spec["f_min"],
-        fmax=spec["f_max"],
         cmap="gray_r",
-        ax=ax,
+        vmin=low,
+        vmax=high,
+        **common,
     )
+    librosa.display.specshow(cam, cmap=figures.GRADCAM_CMAP, vmin=0, vmax=1, alpha=alpha, **common)
     ax.set(xlabel="Tiempo (s)", ylabel="Frecuencia (Hz)")
     return fig
 
@@ -264,18 +285,18 @@ def score_html(score: dict[str, int]) -> str:
 
 
 def prompt_html(waiting: bool, played: bool = False) -> str:
-    """Indicación del juego según haya un tramo sonando o no.
+    """Indicación del juego según haya un trozo sonando o no.
 
     Args:
-        waiting: Si hay un tramo sonando a la espera de respuesta.
+        waiting: Si hay un trozo sonando a la espera de respuesta.
         played: Si ya se ha jugado alguna ronda.
     """
     if waiting:
         text = "¿Qué género suena?"
     elif played:
-        text = "Otra ronda con <strong>Escuchar un tramo</strong>."
+        text = "Otra ronda con <strong>Escuchar un trozo</strong>."
     else:
-        text = "Cada ronda empieza con <strong>Escuchar un tramo</strong>."
+        text = "Cada ronda empieza con <strong>Escuchar un trozo</strong>."
     return f'<p class="prompt">{text}</p>'
 
 
@@ -330,10 +351,10 @@ document.addEventListener("DOMContentLoaded", () => {{
 
 
 def reveal_html(guess: str, net: str, truth: str, probability: float) -> str:
-    """Respuesta del público, del modelo y género real de un tramo del juego."""
+    """Respuesta del público, del modelo y género real de un trozo del juego."""
     rows = [
         ("Público", guess, guess == truth),
-        (f"Modelo, con un {percent(probability)}", net, net == truth),
+        (f"Modelo, con un {tables.percentage(probability)}", net, net == truth),
     ]
     answers = "".join(
         f'<div class="answer {"is-right" if right else "is-wrong"}">'

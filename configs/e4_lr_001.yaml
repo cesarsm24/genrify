@@ -4,5 +4,6 @@ experiment: e4
 variant: lr_0.01
 
 training:
-  # Comprueba si el clasificador sigue siendo estable con pasos más grandes.
+  # La de partida es 0,001. Comprueba si el clasificador sigue siendo estable con pasos más
+  # grandes.
   learning_rate: 0.01

@@ -3,7 +3,7 @@
 # Las claves van en inglés y los comentarios en español.
 
 # Semillas de Python, NumPy y PyTorch. Cada configuración se entrena una vez por semilla y se
-# da la media y la desviación típica, porque con 197 canciones en validación una sola ejecución
+# dan la media y la desviación típica, porque con 197 canciones en validación una sola ejecución
 # no basta para distinguir una mejora real del ruido.
 seeds: [42, 43, 44]
 
@@ -18,13 +18,13 @@ audio:
 
 spectrogram:
   # Ventana de 2.048 muestras (unos 93 ms) y salto de 512 (unos 23 ms), de modo que un trozo
-  # de 3 s da unas 130 columnas.
+  # de 3 s da 129 columnas.
   n_fft: 2048
   hop_length: 512
-  # 128 bandas mel, así que cada trozo es una imagen de 128 x 130.
+  # 128 bandas mel, así que cada trozo es una imagen de 128 x 129.
   n_mels: 128
   f_min: 0
-  # Frecuencia de Nyquist de 22.050 Hz, la más alta que contiene el audio.
+  # Frecuencia de Nyquist del muestreo a 22.050 Hz, la más alta que contiene el audio.
   f_max: 11025
   # Paso a decibelios, con un rango dinámico máximo de 80 dB.
   top_db: 80

@@ -61,6 +61,11 @@ MODEL_COLORS: dict[str, str] = {
 SEQUENTIAL_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list("genrify_blue", SEQUENTIAL_RAMP)
 GRADCAM_CMAP = "inferno"
+# Percentiles del espectrograma que marcan el tono más claro y el más oscuro de su escala. Con
+# CNN14 el espectrograma va en dB absolutos y las bandas vacías por encima de la frecuencia de
+# Nyquist de GTZAN bajan mucho el mínimo, así que la escala completa dejaría la música en un
+# solo tono.
+SPECTROGRAM_PERCENTILES = (25, 99.9)
 
 FONT_SIZE = 12
 PNG_DPI = 200

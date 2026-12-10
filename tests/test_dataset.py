@@ -19,9 +19,9 @@ from genrify.data.dataset import GTZANChunks, cache_dir, make_datasets, make_loa
 
 
 def test_dataset_items_and_cache(fake_gtzan: Path) -> None:
-    """Cada trozo tiene forma (1, bandas, columnas), su etiqueta y queda en caché."""
+    """Cada trozo tiene forma (1, bandas mel, columnas), su etiqueta y queda en caché."""
     dataset = GTZANChunks(SPLIT["train"], CONFIG)
-    # 3 s son 130 columnas y un trozo de 1 s son 43, con salto de 22: 4 trozos por fragmento.
+    # 3 s son 130 columnas y un trozo de 1 s son 43. Con salto de 22 salen 4 trozos por fragmento.
     assert len(dataset) == 8
     chunk, label = dataset[0]
     assert chunk.shape == (1, 32, 43)

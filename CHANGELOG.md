@@ -7,6 +7,10 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- E7: `explainability.py` con Grad-CAM (Selvaraju et al., 2017) y SHAP con el `GradientExplainer` de la librería shap (Lundberg y Lee, 2017). Los dos explican la puntuación de un género sobre el espectrograma de un trozo y sirven para las tres arquitecturas. CNN14 indica con `time_major` que sus mapas de activación tienen el tiempo antes que la frecuencia.
+- Notebook 06 de E7, con sus parámetros en `configs/e7_explainability.yaml`, las figuras `e7_gradcam`, `e7_gradcam_errores`, `e7_shap` y `e7_comparacion` y la tabla `resultados/e7_shap_bandas.csv`. Las canciones que explica son de test y se eligen con las predicciones que guardó E6, así que E7 no toma ninguna decisión nueva con el test.
+- La demo dibuja sobre el trozo elegido el mapa Grad-CAM del género que la red le asigna (RF3), con la capa y la opacidad de E7.
+- Dos diapositivas de E7 en la presentación, con los mapas Grad-CAM de cada género y el reparto de la importancia SHAP por frecuencia.
 - Resultados de E6 en `resultados/` (las tres filas de test de `resumen.csv` y `e5_frozen_all_s4{2,3,4}_test.csv`), el notebook 05 ejecutado con su conclusión y las figuras `e6_confusion` y `e6_roc`.
 - Dos diapositivas de test en la presentación. La primera compara la accuracy y el F1 de test con la accuracy de validación. La segunda tiene el recall por canción de cada género en su color y las dos confusiones más frecuentes. Las cifras salen de `resumen.csv` y de los archivos de predicciones de test.
 - `genrify evaluate` y `cli.evaluate`, que pasan unos pesos ya entrenados por una partición, añaden su fila a `resumen.csv` y guardan la probabilidad de cada género para cada canción. Rechazan pesos entrenados con otra configuración que la del YAML (`cli.load_trained`).
@@ -71,6 +75,13 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
+- El pie de las diapositivas deja solo el número, a 46 px. Salen el icono y el nombre de la sección.
+- Letra más grande en la presentación para el proyector, con títulos a 84 px y textos a 46 px, y márgenes de 120 px a los lados, 90 px arriba y 110 px abajo. El número de diapositiva queda a 64 px del borde, para que nada se pierda si el proyector recorta en torno a un 5 % por lado. La portada pierde la franja de colores y lleva el logo, el título, el nombre, la asignatura, la fecha y los logos de la UEx y la EPCC.
+- La demo usa los pesos de la configuración elegida, CNN14 congelada con las tres técnicas de E5 y semilla 42.
+- Los espectrogramas de la demo usan los mismos percentiles de color que la presentación (`figures.SPECTROGRAM_PERCENTILES`). Con CNN14, en dB absolutos, la escala completa dejaba la música en un solo tono por culpa de las bandas vacías por encima de 11.025 Hz.
+- «Trozo» en todo el repositorio, en lugar de alternarlo con «tramo».
+- Revisión de comentarios, docstrings y textos de los notebooks 01 a 05, de `configs/` y del código. Se corrigen cifras que no cuadraban (las 129 columnas de un trozo en `base.yaml`, el rango de 4 puntos en la conclusión de E1, los bloques de rock de E6), frases que decían que `genrify train` entrena solo las semillas pendientes y restos de segunda persona y de dos puntos explicativos.
+- La gráfica de E4 de la presentación tenía como descripción accesible el último valor de su panel en lugar de la descripción de la gráfica.
 - Las cifras grandes de la presentación no se parten en dos líneas, y las de porcentaje van a 136 px para que quepan tres por fila.
 - E6 ya no aparece como pendiente en el mapa de experimentos, y su caja discontinua se sustituye por las dos diapositivas de test.
 - El notebook 04 filtra la partición de validación al resumir `resumen.csv`, que a partir de E6 tiene también filas de test.
@@ -90,6 +101,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
 
 ### Resultados y hallazgos
+- E7 (Grad-CAM, semilla 42): en un trozo de cada género, CNN14 se fija en momentos concretos, franjas verticales estrechas que coinciden con golpes y ataques de notas. El mapa sale del cuarto bloque, con cuatro bandas de frecuencia y un dieciseisavo de las columnas, así que marca bien el momento y poco la frecuencia. El último bloque solo conserva dos bandas.
+- E7 (SHAP, 50 trozos de test): el rango de 50 a 250 Hz es el de más importancia en los diez géneros, con entre el 28 y el 45 % del total. Hip-hop (45 %), disco (42 %), clásica (41 %) y reggae (39 %) son los que más dependen de él. Blues, country y jazz reparten la importancia de forma casi uniforme, entre el 21 y el 29 % por rango.
+- En las canciones de rock que van a blues, los mapas Grad-CAM hacia blues y hacia rock señalan momentos distintos del mismo trozo. La red encuentra indicios de los dos géneros y los de blues pesan más, con una probabilidad de blues de 0,29 a 0,43 frente a 0,10 a 0,18 de rock.
 - E6 (test, tres semillas): CNN14 congelada con las tres técnicas de E5 obtiene un 80,7 ± 0,7 % de accuracy por canción y un F1 macro de 80,2 ± 0,8 %, dos puntos más que en validación (78,7 ± 0,0 %). La diferencia es menor que el error de muestreo de una accuracy con 290 canciones, unos 2,3 puntos, así que no se ve el sesgo optimista de elegir la mejor época en validación.
 - En test, clásica acierta las 31 canciones con las tres semillas y jazz falla dos canciones en total. Rock es el género más difícil, con un 43,8 % de recall y un F1 de 55,1 ± 2,7 %. Se va a blues en un 22,9 % de los casos y a metal en un 11,5 %. El pop se va a disco en un 18,9 %. Blues y disco tienen un recall del 93 % y una precision del 70 %, porque reciben muchas canciones de otros géneros.
 - El AUC de las curvas ROC va de 0,925 en rock a 1,000 en clásica. Rock ordena bien sus canciones frente al resto, pero su probabilidad rara vez es la más alta.

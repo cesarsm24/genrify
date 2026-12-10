@@ -4,5 +4,5 @@ experiment: e4
 variant: dropout_0.7
 
 model_params:
-  # Comprueba si regularizar más el clasificador mejora la validación.
+  # El de partida es 0,5. Comprueba si regularizar más el clasificador mejora la validación.
   dropout: 0.7

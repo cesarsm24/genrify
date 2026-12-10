@@ -1,11 +1,11 @@
 # Presentación (presentacion/slides.py). No hereda de base.yaml.
 
 # Pesos con los que se calcula el ejemplo de la diapositiva del proceso, en modelos/. Son los
-# mismos que usa la demo mientras termina E5.
+# de E1, con los que la canción del ejemplo acierta en todos sus trozos.
 weights: e1_simple_cnn_s42.pt
 
-# Canción del ejemplo, de la partición de validación. Con E1 acierta en todos sus tramos, así
-# que se ve bien cómo se pasa de los tramos a la canción.
+# Canción del ejemplo, de la partición de validación. Con E1 acierta en todos sus trozos, así
+# que se ve bien cómo se pasa de los trozos a la canción.
 example: metal/metal.00016.wav
 
 # Configuración elegida en validación al cerrar E5, la que pasa a test en E6.

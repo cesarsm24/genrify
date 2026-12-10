@@ -1,12 +1,13 @@
 # Demo de Gradio (demo/app.py). No hereda de base.yaml, porque la configuración del modelo
 # viaja dentro de su archivo de pesos.
 
-# Pesos que usa la demo, en modelos/. La demo usa la primera semilla de la configuración
-# elegida. Mientras termina E5 se usa la CNN propia de E1, que es ligera y está en local.
-weights: e1_simple_cnn_s42.pt
+# Pesos que usa la demo, en modelos/. Son los de la primera semilla de la configuración elegida
+# al cerrar E5, CNN14 congelada con las tres técnicas de data augmentation.
+weights: e5_frozen_all_s42.pt
 
 # Duración máxima que se analiza, en segundos. De un audio más largo se toman los segundos
-# centrales. GTZAN son fragmentos de 30 s, así que la red se entrenó con esa duración.
+# centrales. GTZAN son fragmentos de 30 s, así que se analiza lo mismo que en la evaluación
+# por canción.
 max_seconds: 30
 
 # Ejemplos ensayados, uno por género, elegidos de una partición que la red no ha visto al

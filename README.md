@@ -31,7 +31,7 @@ Proyecto final de la segunda parte de *Aprendizaje Automático y Aprendizaje Pro
 
 ## Qué hace
 
-A partir de una canción, Genrify dice su género musical tramo a tramo y enseña en qué partes del sonido se ha fijado para decidirlo.
+A partir de una canción, Genrify dice su género musical trozo a trozo y enseña en qué partes del sonido se ha fijado para decidirlo.
 
 ---
 
@@ -126,6 +126,8 @@ Resultado en test (E6) de la configuración elegida, CNN14 congelada con las tre
 | Test | 290 | 3 | **80,7 ± 0,7 %** | **80,2 ± 0,8 %** |
 
 El test sale dos puntos por encima de validación, menos que el error de muestreo de una accuracy con 290 canciones (unos 2,3 puntos). Clásica, jazz, metal y hip-hop superan el 85 % de F1. Rock es el género que más falla, con un 43,8 % de recall, y se confunde sobre todo con blues (22,9 % de sus canciones) y metal (11,5 %). El pop acaba en disco en un 18,9 % de los casos. De las 49 canciones que fallan las tres semillas, 41 reciben de las tres el mismo género equivocado, porque las tres comparten el embedding de CNN14 congelada.
+
+E7 explica el modelo de la primera semilla con Grad-CAM y SHAP. Grad-CAM muestra que la red se fija en momentos concretos de cada trozo, como golpes y ataques de notas. Según SHAP, el rango de 50 a 250 Hz es el de más importancia en los diez géneros, con entre el 28 y el 45 % del total, sobre todo en hip-hop, disco y clásica. La demo dibuja el mapa Grad-CAM de cualquier trozo.
 
 ---
 

@@ -31,7 +31,7 @@ from torch import Tensor
 def augmentation_settings(config: dict[str, Any]) -> dict[str, Any]:
     """Lee la sección augmentation de la configuración, con todo desactivado por defecto.
 
-    Las configuraciones anteriores a E5 no tienen la sección. Así siguen igual y sus pesos
+    Las configuraciones sin la sección (E1 a E4) entrenan sin data augmentation, y sus pesos
     entrenados no cuentan como desfasados.
 
     Args:

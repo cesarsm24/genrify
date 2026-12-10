@@ -44,7 +44,7 @@ def in_colab() -> bool:
 
 
 def setup(storage: str = DRIVE_STORAGE) -> None:
-    """Prepara Colab: monta Drive y guarda allí datos, modelos, resultados y figuras.
+    """Prepara Colab. Monta Drive y guarda allí datos, modelos, resultados y figuras.
 
     Las descargas temporales van al disco local de la máquina, que se borra al cerrar la
     sesión.
@@ -103,8 +103,8 @@ def check_training_device(device: torch.device) -> None:
     """
     if in_colab() and device.type == "cpu":
         raise RuntimeError(
-            "Colab no tiene GPU en esta sesión. Elige una GPU en Entorno de ejecución, "
-            "Cambiar tipo de entorno de ejecución, o espera a que se renueve el cupo."
+            "Colab no tiene GPU en esta sesión. Hace falta elegir una GPU en Entorno de ejecución, "
+            "Cambiar tipo de entorno de ejecución, o esperar a que se renueve el cupo."
         )
 
 

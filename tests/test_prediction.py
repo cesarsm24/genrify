@@ -1,4 +1,4 @@
-"""Comprobaciones de la clasificación de un audio por tramos.
+"""Comprobaciones de la clasificación de un audio por trozos.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo
@@ -51,7 +51,7 @@ def test_central_excerpt_keeps_the_middle() -> None:
 
 
 def test_prediction_has_one_row_per_chunk(classifier: GenreClassifier) -> None:
-    """Cada tramo tiene sus probabilidades y la canción es su media."""
+    """Cada trozo tiene sus probabilidades y la canción es su media."""
     prediction = classifier.predict_signal(tone(3.0))
     n_chunks = len(prediction.starts)
     # Con trozos de 1 s y solape de la mitad, 3 s dan cuatro trozos completos.
@@ -66,7 +66,7 @@ def test_prediction_has_one_row_per_chunk(classifier: GenreClassifier) -> None:
 
 
 def test_chunk_seconds_include_the_offset(classifier: GenreClassifier) -> None:
-    """Los segundos de cada tramo se cuentan desde el principio del audio original."""
+    """Los segundos de cada trozo se cuentan desde el principio del audio original."""
     prediction = classifier.predict_signal(tone(3.0), offset=10.0)
     start, end = prediction.chunk_seconds(1)
     assert start == pytest.approx(10.0 + prediction.starts[1] * 512 / SR)
@@ -74,8 +74,8 @@ def test_chunk_seconds_include_the_offset(classifier: GenreClassifier) -> None:
 
 
 def test_short_audio_is_rejected(classifier: GenreClassifier) -> None:
-    """Un audio más corto que un tramo no se puede clasificar."""
-    with pytest.raises(ValueError, match="menos que un tramo"):
+    """Un audio más corto que un trozo no se puede clasificar."""
+    with pytest.raises(ValueError, match="menos que un trozo"):
         classifier.predict_signal(tone(0.5))
 
 

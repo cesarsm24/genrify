@@ -15,9 +15,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from genrify import figures
 from genrify.data import download
-from genrify.data.gtzan import GENRES
 
 SAMPLE_RATE = 22050
 
@@ -34,11 +32,6 @@ def _make_archive(tmp_path: Path) -> Path:
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(source, arcname="genres")
     return archive
-
-
-def test_genres_match_figure_colors() -> None:
-    """Los géneros de GTZAN siguen el mismo orden que los colores de las figuras."""
-    assert list(figures.GENRE_COLORS) == GENRES
 
 
 def test_download_from_local_url(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Comandos de línea para entrenar un experimento a partir de su configuración.
+"""Órdenes genrify train y evaluate, que entrenan y evalúan un experimento desde su configuración.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo

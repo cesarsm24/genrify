@@ -28,8 +28,8 @@ Clasificar el género musical de una canción con redes convolucionales sobre es
 | ID | Requisito |
 |---|---|
 | RF1 | Dado un archivo de audio (WAV o MP3), el sistema devuelve el género más probable y la probabilidad de cada uno de los 10 géneros |
-| RF2 | El sistema da el género de cada tramo de la canción, además del global |
-| RF3 | Para cualquier tramo se puede ver el mapa Grad-CAM sobre su espectrograma |
+| RF2 | El sistema da el género de cada trozo de la canción, además del global |
+| RF3 | Para cualquier trozo se puede ver el mapa Grad-CAM sobre su espectrograma |
 | RF4 | La app permite subir una canción o elegir un ejemplo incluido |
 | RF5 | La app tiene un modo de juego en el que la clase vota el género antes de ver la respuesta de la red |
 
@@ -82,11 +82,11 @@ Cada experimento produce una tabla en `resultados/` y al menos una figura en `fi
 **Pantalla principal**
 1. Subir una canción o elegir un ejemplo.
 2. Género global con la barra de probabilidades de los 10 géneros.
-3. Línea de tiempo coloreada con el género de cada tramo.
-4. Al elegir un tramo, su espectrograma con el mapa Grad-CAM encima.
+3. Línea de tiempo coloreada con el género de cada trozo.
+4. Al elegir un trozo, su espectrograma con el mapa Grad-CAM encima.
 
 **Pestaña de juego**
-1. Suena un tramo de un ejemplo.
+1. Suena un trozo de un ejemplo.
 2. La clase elige un género.
 3. Se muestra la respuesta de la red y la etiqueta real.
 

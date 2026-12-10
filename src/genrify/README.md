@@ -8,7 +8,7 @@ Los nombres de módulos, funciones y variables van en inglés. Los comentarios, 
 
 ```
 genrify/
-├── config.py            carga y valida los YAML de configs/ (con herencia de base.yaml)
+├── config.py            carga los YAML de configs/ y aplica la herencia de base.yaml
 ├── seeds.py             fija todas las semillas de una ejecución
 ├── paths.py             dónde están datos, modelos y resultados (local o Colab)
 ├── environment.py       detecta local o Colab, prepara Colab y elige el dispositivo (CUDA, MPS o CPU)
@@ -25,9 +25,9 @@ genrify/
 │   ├── resnet.py        ResNet-18 de ImageNet, congelada o con ajuste fino (E2)
 │   └── cnn14.py         CNN14 de PANNs con pesos de AudioSet, congelada o con ajuste fino (E3)
 ├── training.py          bucle de entrenamiento, validación y mejor época
-├── evaluation.py        métricas, matriz de confusión, curvas ROC y voto por canción
+├── evaluation.py        métricas, matriz de confusión y voto por canción
 ├── explainability.py    Grad-CAM y SHAP
-├── prediction.py        de un archivo de audio al género por tramos
+├── prediction.py        de un archivo de audio al género por trozos
 ├── figures.py           identidad visual de las gráficas
 ├── tables.py            tablas Markdown y LaTeX desde los CSV
 └── cli.py               órdenes genrify train y evaluate, una ejecución por semilla, y semillas pendientes
@@ -78,7 +78,7 @@ Cada módulo se crea cuando lo necesita un experimento, con sus tests en `tests/
 4. E2: `models/resnet`. Hecho.
 5. E3: `models/cnn14`. Hecho.
 6. E5: `data/augmentation`. Hecho.
-7. E7: `explainability`.
+7. E7: `explainability`. Hecho.
 8. Demo: `prediction`. Hecho, con la app en `demo/`.
 
 Este archivo se actualiza al crear cada módulo.

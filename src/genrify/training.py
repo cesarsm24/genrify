@@ -108,7 +108,7 @@ def validate(
     criterion: nn.Module,
     device: torch.device,
 ) -> dict[str, float]:
-    """Mide pérdida y accuracy por trozo y por canción en un conjunto de evaluación."""
+    """Mide la pérdida, la accuracy por trozo y por canción y el F1 macro por canción."""
     probabilities = predict(model, loader, device)
     labels = torch.as_tensor(dataset.labels)
     loss = criterion(torch.log(torch.as_tensor(probabilities).clamp_min(1e-8)), labels).item()
@@ -136,7 +136,7 @@ def fit(
     Args:
         model: Modelo sin entrenar.
         loaders: DataLoaders de train y valid.
-        datasets: Datasets de train y valid, para el voto por canción.
+        datasets: Datasets de train y valid. Del de valid sale el voto por canción.
         training: Sección training de la configuración.
         device: Dispositivo de cálculo.
         mixup_alpha: Parámetro de mixup. None entrena sin mezclar los lotes.

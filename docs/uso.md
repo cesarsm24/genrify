@@ -60,6 +60,6 @@ uv run python demo/app.py
 
 Abre la app de Gradio en http://127.0.0.1:7860. Funciona sin conexión, porque lee los pesos de `modelos/` y los ejemplos de `datos/gtzan`. El modelo y los ejemplos se eligen en `configs/demo.yaml`.
 
-La pestaña **Analizar una canción** clasifica un ejemplo, que se analiza al elegirlo, o un audio propio, con el botón Analizar. De un audio largo se toman los 30 s centrales. Se ve el género de la canción, la probabilidad de cada género, el espectrograma con el género de cada tramo debajo y el detalle del tramo que se elija con el deslizador.
+La pestaña **Analizar una canción** clasifica un ejemplo, que se analiza al elegirlo, o un audio propio, con el botón Analizar. De un audio largo se toman los 30 s centrales. Se ve el género de la canción, la probabilidad de cada género, el espectrograma con el género de cada trozo debajo y el detalle del trozo que se elija con el deslizador, con el mapa Grad-CAM del género que la red le asigna. En claro aparecen las zonas del espectrograma que más pesan en esa decisión.
 
 La pestaña **Adivinar el género** hace sonar 3 s de un ejemplo al azar. El público elige un género y la demo muestra su respuesta, la del modelo y el género real, con un marcador de aciertos.

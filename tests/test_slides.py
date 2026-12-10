@@ -21,7 +21,7 @@ from genrify.prediction import Prediction
 
 
 def overview() -> pd.DataFrame:
-    """Resumen inventado con todas las configuraciones de E1 a E4."""
+    """Resumen inventado con todas las configuraciones de E1 a E5."""
     configs = (
         [c for c, _, _ in slides.BASELINES]
         + [c for f in slides.E4_FACTORS.values() for c in f.values()]
@@ -120,7 +120,7 @@ def test_waveform_has_one_column_per_step() -> None:
 
 
 def test_chunk_strip_alternates_rows() -> None:
-    """Hay un tramo por inicio, en dos filas alternas y con el color de su género."""
+    """Hay un trozo por inicio, en dos filas alternas y con el color de su género."""
     strip = slides.chunk_strip(prediction())
     assert strip.count('class="chunk ') == 5
     assert strip.count("top: 50%") == 2
@@ -149,6 +149,7 @@ def test_template_holes_are_filled() -> None:
         **slides.split_values(),
         **slides.result_values(slides.summary_by_config(), "configs/e5_frozen_all.yaml"),
         **slides.test_values("configs/e5_frozen_all.yaml"),
+        **slides.explainability_values(),
     }
     missing = set(template.get_identifiers()) - set(known)
     assert missing

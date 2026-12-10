@@ -88,7 +88,7 @@ Parámetros de la app de `demo/`. No hereda de `base.yaml`, porque la configurac
 
 | Clave | Valor | Qué controla |
 |---|---|---|
-| `weights` | e1_simple_cnn_s42.pt | Pesos de `modelos/` que usa la demo. Al cerrar E6 pasa a la primera semilla de la configuración elegida |
+| `weights` | e5_frozen_all_s42.pt | Pesos de `modelos/` que usa la demo, los de la primera semilla de la configuración elegida |
 | `max_seconds` | 30 | Segundos que se analizan. De un audio más largo se toman los centrales |
 | `examples.partition` | test | Partición de la que salen los ejemplos |
 | `examples.per_genre` | 1 | Ejemplos por género |
@@ -103,7 +103,7 @@ Parámetros de la presentación (`presentacion/slides.py`). No hereda de `base.y
 | Clave | Valor | Qué controla |
 |---|---|---|
 | `weights` | e1_simple_cnn_s42.pt | Pesos con los que se calcula el ejemplo de la diapositiva del proceso |
-| `example` | metal/metal.00016.wav | Canción de validación del ejemplo, en la que E1 acierta todos los tramos |
+| `example` | metal/metal.00016.wav | Canción de validación del ejemplo, en la que E1 acierta todos los trozos |
 | `chosen` | configs/e5_frozen_all.yaml | Configuración elegida en validación al cerrar E5, que se destaca en su gráfica |
 | `max_seconds` | 30 | Segundos que se analizan del ejemplo |
 | `vote_top` | 3 | Géneros que se muestran en la votación del ejemplo |

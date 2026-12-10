@@ -1,4 +1,4 @@
-"""Del archivo de audio al género de cada tramo y de la canción.
+"""Del archivo de audio al género de cada trozo y de la canción.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo
@@ -37,11 +37,11 @@ class Prediction:
 
     Attributes:
         spectrogram: Espectrograma mel del audio analizado, de forma (n_mels, columnas).
-        starts: Columna inicial de cada tramo.
-        size: Columnas de cada tramo.
+        starts: Columna inicial de cada trozo.
+        size: Columnas de cada trozo.
         seconds_per_frame: Duración de una columna en segundos.
         offset: Segundo del audio original en el que empieza el análisis.
-        chunk_probabilities: Probabilidades de cada tramo, de forma (tramos, géneros).
+        chunk_probabilities: Probabilidades de cada trozo, de forma (trozos, géneros).
     """
 
     spectrogram: np.ndarray
@@ -53,7 +53,7 @@ class Prediction:
 
     @property
     def probabilities(self) -> np.ndarray:
-        """Probabilidades de la canción, media de las de sus tramos."""
+        """Probabilidades de la canción, media de las de sus trozos."""
         return self.chunk_probabilities.mean(axis=0)
 
     @property
@@ -63,11 +63,11 @@ class Prediction:
 
     @property
     def chunk_genres(self) -> list[str]:
-        """Género más probable de cada tramo."""
+        """Género más probable de cada trozo."""
         return [GENRES[int(i)] for i in self.chunk_probabilities.argmax(axis=1)]
 
     def chunk_seconds(self, chunk: int) -> tuple[float, float]:
-        """Segundos de inicio y fin de un tramo, contados desde el principio del audio."""
+        """Segundos de inicio y fin de un trozo, contados desde el principio del audio."""
         start = self.offset + self.starts[chunk] * self.seconds_per_frame
         return start, start + self.size * self.seconds_per_frame
 
@@ -132,17 +132,17 @@ class GenreClassifier:
             offset: Segundo del audio original en el que empieza la señal.
 
         Returns:
-            Espectrograma, tramos y probabilidades.
+            Espectrograma, trozos y probabilidades.
 
         Raises:
-            ValueError: Si la señal es más corta que un tramo.
+            ValueError: Si la señal es más corta que un trozo.
         """
         audio, spec = self.config["audio"], self.config["spectrogram"]
         spectrogram = log_mel(signal, self.sample_rate, spec)
         size = chunk_frames(audio["chunk_seconds"], self.sample_rate, spec["hop_length"])
         starts = chunk_starts(spectrogram.shape[1], size, audio["chunk_overlap"])
         if not starts:
-            raise ValueError(f"El audio dura menos que un tramo de {audio['chunk_seconds']:g} s")
+            raise ValueError(f"El audio dura menos que un trozo de {audio['chunk_seconds']:g} s")
         return Prediction(
             spectrogram=spectrogram,
             starts=starts,
@@ -156,16 +156,23 @@ class GenreClassifier:
     def chunk_probabilities(
         self, spectrogram: np.ndarray, starts: list[int], size: int
     ) -> np.ndarray:
-        """Probabilidades de cada tramo, calculadas por lotes del tamaño de la configuración."""
-        mean, std = self.normalization["mean"], self.normalization["std"]
-        chunks = np.stack([spectrogram[:, start : start + size] for start in starts])
-        tensor = torch.from_numpy((chunks - mean) / std).float().unsqueeze(1)
+        """Probabilidades de cada trozo, calculadas por lotes del tamaño de la configuración."""
+        tensor = self.inputs(spectrogram, starts, size)
         batch = self.config["loader"]["batch_size"]
         outputs = [
             torch.softmax(self.model(part.to(self.device)), dim=1).cpu()
             for part in tensor.split(batch)
         ]
         return torch.cat(outputs).numpy()
+
+    def inputs(self, spectrogram: np.ndarray, starts: list[int], size: int) -> torch.Tensor:
+        """Trozos normalizados como los ve la red, de forma (trozos, 1, bandas mel, columnas).
+
+        Se quedan en la CPU, y cada uso los lleva al dispositivo por lotes.
+        """
+        mean, std = self.normalization["mean"], self.normalization["std"]
+        chunks = np.stack([spectrogram[:, start : start + size] for start in starts])
+        return torch.from_numpy((chunks - mean) / std).float().unsqueeze(1)
 
 
 def build_model(config: dict[str, Any]) -> nn.Module:

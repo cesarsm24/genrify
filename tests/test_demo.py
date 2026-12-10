@@ -20,7 +20,6 @@ from conftest import SR
 from test_prediction import classifier, tone  # noqa: F401
 from views import (
     legend_html,
-    percent,
     pick_examples,
     probability_rows,
     reveal_html,
@@ -38,6 +37,8 @@ from genrify.prediction import GenreClassifier
 SETTINGS = {
     "max_seconds": 30,
     "examples": {"partition": "test", "per_genre": 1, "seed": 42},
+    # El clasificador diminuto tiene dos bloques, así que su última capa es features.1.
+    "gradcam": {"layers": {"simple_cnn": "features.1"}, "alpha": 0.5},
 }
 
 
@@ -45,11 +46,6 @@ SETTINGS = {
 def demo(classifier: GenreClassifier) -> Demo:  # noqa: F811
     """Demo con el clasificador diminuto y los ejemplos de la división real."""
     return Demo(SETTINGS, classifier)
-
-
-def test_percent_uses_decimal_comma() -> None:
-    """Los porcentajes llevan un decimal y coma decimal."""
-    assert percent(0.3671) == "36,7 %"
 
 
 def test_examples_cover_every_genre_in_hidden_order() -> None:
@@ -63,7 +59,7 @@ def test_examples_cover_every_genre_in_hidden_order() -> None:
 
 
 def test_segments_cover_the_timeline(classifier: GenreClassifier) -> None:  # noqa: F811
-    """Los tramos de la línea de tiempo van seguidos, sin huecos ni solapes."""
+    """Los trozos de la línea de tiempo van seguidos, sin huecos ni solapes."""
     prediction = classifier.predict_signal(tone(3.0))
     bounds = segment_bounds(prediction)
     assert len(bounds) == len(prediction.starts)
@@ -82,12 +78,22 @@ def test_legend_names_every_color(classifier: GenreClassifier) -> None:  # noqa:
 
 
 def test_timeline_figure_shares_time_axis(classifier: GenreClassifier) -> None:  # noqa: F811
-    """El espectrograma y la franja comparten el eje de tiempo y ambos marcan el tramo."""
+    """El espectrograma y la franja comparten el eje de tiempo y ambos marcan el trozo."""
     prediction = classifier.predict_signal(tone(3.0))
     fig = timeline_figure(prediction, classifier.config["spectrogram"], SR, selected=1)
     top, strip = fig.axes[:2]
     assert top.get_xlim() == strip.get_xlim()
     assert all(len(ax.patches) >= 1 for ax in (top, strip))
+
+
+def test_chunk_figure_draws_grad_cam_over_spectrogram(demo: Demo) -> None:
+    """El detalle del trozo lleva el espectrograma y encima su mapa Grad-CAM, de 0 a 1."""
+    prediction = demo.classifier.predict_signal(tone(3.0))
+    cam = demo.grad_cam(prediction, 1)
+    assert cam.shape == (prediction.spectrogram.shape[0], prediction.size)
+    assert cam.min() >= 0 and cam.max() <= 1
+    _, detail = demo.figures_for(prediction, 1)
+    assert len(detail.axes[0].collections) == 2
 
 
 def test_truth_only_for_examples(classifier: GenreClassifier) -> None:  # noqa: F811

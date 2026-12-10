@@ -25,7 +25,9 @@
   --soft: $soft;
   --w: ${slide_width}px;
   --h: ${slide_height}px;
-  --margin: 150px;
+  /* Margen de seguridad. Muchos proyectores recortan en torno a un 5 % por cada borde (96 px de
+     ancho y 54 px de alto en este lienzo), así que ningún texto queda más cerca del borde. */
+  --margin: 120px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 $genre_css
@@ -49,33 +51,29 @@ body {
 .slide {
   position: absolute; inset: 0;
   background: white;
-  padding: 120px var(--margin) 130px;
+  padding: 90px var(--margin) 110px;
   display: flex; flex-direction: column;
   opacity: 0; visibility: hidden;
   transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 .slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.35s ease; }
 
-/* Tipografía. Ningún texto baja de 28 px en el lienzo. */
+/* Tipografía. Ningún texto baja de 32 px en el lienzo. */
 h1, h2, h3, p { margin: 0; }
 h2 {
-  font-size: 76px; font-weight: 780; letter-spacing: -0.025em; line-height: 1.05;
-  color: var(--ink); max-width: 1500px;
+  font-size: 84px; font-weight: 780; letter-spacing: -0.025em; line-height: 1.05;
+  color: var(--ink); max-width: 1680px;
 }
-.lead { font-size: 40px; line-height: 1.35; color: var(--text); max-width: 1400px; }
-.note { font-size: 30px; line-height: 1.4; color: var(--muted); }
+.lead { font-size: 46px; line-height: 1.35; color: var(--text); max-width: 1600px; }
+.note { font-size: 34px; line-height: 1.4; color: var(--muted); }
 .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.content.top { justify-content: flex-start; padding-top: 70px; }
+.content.top { justify-content: flex-start; padding-top: 56px; }
 
-/* Pie con la sección y el número, como en las presentaciones anteriores. */
+/* Número de diapositiva. */
 .footer {
-  position: absolute; left: var(--margin); right: var(--margin); bottom: 56px;
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 28px; color: var(--muted);
+  position: absolute; right: var(--margin); bottom: 64px;
+  font-size: 46px; font-weight: 780; color: var(--ink);
 }
-.footer-section { display: flex; align-items: center; gap: 16px; }
-.footer-section img { width: 34px; height: 34px; border-radius: 7px; }
-.footer-number { font-weight: 700; color: var(--ink); font-size: 30px; }
 
 /* Pasos que aparecen al avanzar. */
 [data-step] {
@@ -85,27 +83,28 @@ h2 {
 [data-step].is-shown { opacity: 1; transform: none; }
 
 /* Portada. El logo es lo único que se mueve sin que se pulse nada. */
-.cover { padding: 130px var(--margin) 110px; justify-content: space-between; }
-.cover .logo { width: 920px; height: auto; margin-left: -64px; }
+.cover { padding: 110px var(--margin) 100px; }
+.cover .logo { width: 860px; height: auto; margin-left: -60px; }
 $cover_bars
 .cover-title {
-  font-size: 60px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
-  color: var(--ink); max-width: 1300px; margin-top: 40px;
+  font-size: 72px; font-weight: 760; letter-spacing: -0.03em; line-height: 1.08;
+  color: var(--ink); max-width: 1400px; margin-top: 30px;
 }
-.cover-meta { display: flex; justify-content: space-between; align-items: flex-end; }
-.cover-author { font-size: 38px; font-weight: 650; color: var(--ink); }
-.cover-course { font-size: 30px; color: var(--muted); line-height: 1.45; margin-top: 12px; }
-.cover-logos { display: flex; align-items: center; gap: 48px; }
-.cover-logos img:first-child { height: 96px; }
-.cover-logos img:last-child { height: 104px; }
+.cover-meta { display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: auto; padding-top: 48px; border-top: 2px solid var(--grid); }
+.cover-author { font-size: 44px; font-weight: 700; color: var(--ink); }
+.cover-course { font-size: 34px; color: var(--muted); line-height: 1.45; margin-top: 12px; }
+.cover-logos { display: flex; align-items: center; gap: 56px; }
+.cover-logos img:first-child { height: 104px; }
+.cover-logos img:last-child { height: 112px; }
 .cover-fade { animation: none; }
 .cover.is-active .cover-fade { animation: fade 0.8s ease 0.7s both; }
 
 /* Índice. */
-.index { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
-.index li { display: flex; align-items: baseline; gap: 44px; font-size: 52px; font-weight: 600;
+.index { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
+.index li { display: flex; align-items: baseline; gap: 48px; font-size: 62px; font-weight: 600;
   color: var(--ink); }
-.index b { font-size: 52px; font-weight: 800; color: var(--muted); min-width: 1.6em;
+.index b { font-size: 62px; font-weight: 800; color: var(--muted); min-width: 1.6em;
   font-variant-numeric: tabular-nums; }
 
 /* Separadores de sección con las barras del logo a la derecha. */
@@ -114,7 +113,7 @@ $cover_bars
   line-height: 0.9; }
 .divider-title { font-size: 104px; font-weight: 780; letter-spacing: -0.03em; color: var(--ink);
   line-height: 1.02; margin-top: 30px; }
-.divider-note { font-size: 36px; color: var(--muted); margin-top: 28px; max-width: 1000px; }
+.divider-note { font-size: 40px; color: var(--muted); margin-top: 28px; max-width: 1000px; }
 .bars { display: flex; align-items: flex-end; gap: 22px; height: 520px; }
 .bars span {
   width: 46px; border-radius: 23px; background: var(--genre);
@@ -128,7 +127,7 @@ $cover_bars
 /* Diez géneros. */
 .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; margin-top: 0; }
 .chip {
-  font-size: 44px; font-weight: 650; color: var(--ink); padding: 34px 34px 34px 42px;
+  font-size: 50px; font-weight: 650; color: var(--ink); padding: 40px 34px 40px 42px;
   background: var(--soft); border-radius: 12px; border-left: 14px solid var(--genre);
   opacity: 0; transform: translateY(18px);
 }
@@ -139,32 +138,32 @@ $cover_bars
 
 /* Cifras grandes. */
 .figures-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 60px; }
-.big { font-size: 170px; font-weight: 820; letter-spacing: -0.045em; color: var(--ink); line-height: 1;
+.big { font-size: 190px; font-weight: 820; letter-spacing: -0.045em; color: var(--ink); line-height: 1;
   white-space: nowrap; }
-.big-label { font-size: 40px; color: var(--text); margin-top: 14px; }
+.big-label { font-size: 46px; color: var(--text); margin-top: 16px; }
 .big.muted { color: var(--muted); }
-/* Los porcentajes son más anchos que las cifras de GTZAN y no caben a 170 px en tres columnas. */
-.figures-row.is-percent .big { font-size: 136px; }
+/* Los porcentajes son más anchos que las cifras de GTZAN y no caben a 190 px en tres columnas. */
+.figures-row.is-percent .big { font-size: 150px; }
 
 /* Barra de particiones. */
 .split { margin-top: 90px; }
-.split-bar { display: flex; height: 92px; border-radius: 10px; overflow: hidden; gap: 6px; }
-.split-bar span { display: flex; align-items: center; padding-left: 28px; font-size: 34px;
+.split-bar { display: flex; height: 104px; border-radius: 10px; overflow: hidden; gap: 6px; }
+.split-bar span { display: flex; align-items: center; padding-left: 28px; font-size: 40px;
   font-weight: 700; color: white; }
 .split-bar .train { background: var(--ink); }
 .split-bar .valid { background: var(--muted); }
 .split-bar .test { background: #8c959f; }
-.split-legend { display: flex; margin-top: 18px; font-size: 30px; color: var(--muted); gap: 6px; }
+.split-legend { display: flex; margin-top: 18px; font-size: 34px; color: var(--muted); gap: 6px; }
 
 /* Proceso del audio a la clasificación. */
-.pipeline { display: grid; grid-template-columns: 330px 1fr; column-gap: 50px; row-gap: 34px;
-  align-items: center; margin-top: 56px; }
-.pipeline .label { font-size: 34px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-.pipeline .label small { display: block; font-size: 28px; font-weight: 450; color: var(--muted);
+.pipeline { display: grid; grid-template-columns: 380px 1fr; column-gap: 50px; row-gap: 30px;
+  align-items: center; margin-top: 36px; }
+.pipeline .label { font-size: 40px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.pipeline .label small { display: block; font-size: 32px; font-weight: 450; color: var(--muted);
   margin-top: 4px; }
-.wave { width: 100%; height: 110px; display: block; }
+.wave { width: 100%; height: 96px; display: block; }
 .wave line { stroke: var(--ink); stroke-width: 1.1; }
-.spectrogram { width: 100%; height: 250px; display: block; border-radius: 6px; }
+.spectrogram { width: 100%; height: 210px; display: block; border-radius: 6px; }
 .chunks { position: relative; height: 64px; }
 .chunk {
   position: absolute; height: 46%; border-radius: 5px; background: var(--genre);
@@ -172,8 +171,8 @@ $cover_bars
 }
 .is-shown .chunk { opacity: 1; transition: opacity 0.2s ease calc(var(--i) * 0.05s); }
 .votes { display: grid; gap: 12px; }
-.vote { display: grid; grid-template-columns: 220px 1fr 170px; align-items: center; gap: 28px;
-  font-size: 32px; }
+.vote { display: grid; grid-template-columns: 220px 1fr 180px; align-items: center; gap: 28px;
+  font-size: 36px; }
 .vote-track { height: 22px; background: var(--soft); border-radius: 11px; overflow: hidden; }
 .vote-bar { display: block; height: 100%; background: var(--genre); border-radius: 11px;
   transform-origin: left; transform: scaleX(0); }
@@ -185,19 +184,19 @@ $cover_bars
 /* Mapa de experimentos. */
 .map { display: grid; grid-template-columns: 1fr 1fr; column-gap: 110px; row-gap: 30px;
   margin-top: 0; }
-.map div { display: flex; align-items: baseline; gap: 30px; font-size: 40px; color: var(--ink);
+.map div { display: flex; align-items: baseline; gap: 30px; font-size: 48px; color: var(--ink);
   padding-bottom: 24px; border-bottom: 2px solid var(--grid); }
 .map b { font-weight: 800; min-width: 2.2em; }
 .map .is-pending { color: var(--muted); }
-.map em { font-style: normal; font-size: 28px; color: var(--muted); margin-left: auto; }
+.map em { font-style: normal; font-size: 32px; color: var(--muted); margin-left: auto; }
 
 /* Gráficas generadas en SVG. */
 .chart { width: 100%; height: auto; display: block; margin-top: 40px; overflow: visible; }
 .chart text { font-family: inherit; }
-.chart-label { font-size: 36px; fill: var(--ink); }
-.chart-note { font-size: 28px; fill: var(--muted); }
-.chart-value { font-size: 36px; fill: var(--ink); }
-.chart-value.small { font-size: 30px; }
+.chart-label { font-size: 40px; fill: var(--ink); }
+.chart-note { font-size: 32px; fill: var(--muted); }
+.chart-value { font-size: 40px; fill: var(--ink); }
+.chart-value.small { font-size: 34px; }
 .chart .axis { stroke: var(--ink); stroke-width: 2; }
 .chart .whisker { stroke: var(--ink); stroke-width: 3; opacity: 0.55; }
 .chart .band { fill: var(--grid); opacity: 0.55; }
@@ -214,22 +213,20 @@ $cover_bars
   transition: transform 0.8s var(--ease) calc(var(--i) * 0.06s + 0.2s); }
 .chart .dot { opacity: 0; }
 .slide.is-active .chart .dot { opacity: 1; transition: opacity 0.4s ease calc(var(--i) * 0.08s + 0.2s); }
-.takeaway { font-size: 40px; font-weight: 650; color: var(--ink); margin-top: 36px; max-width: 1500px; }
+.takeaway { font-size: 46px; font-weight: 650; color: var(--ink); margin-top: 36px; max-width: 1680px; }
 .takeaway span { color: var(--muted); font-weight: 450; }
+.figure { display: block; max-width: 100%; max-height: 660px; margin: 24px auto 0; }
+.figure-split { display: grid; grid-template-columns: 3fr 2fr; gap: 70px; align-items: center; }
+.figure-split .figure { max-height: 760px; margin: 24px 0 0; }
 
 /* Técnicas de data augmentation. */
 .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 0; }
-.column h3 { font-size: 48px; font-weight: 760; color: var(--ink); margin-bottom: 22px; }
-.column h3 { font-size: 54px; }
-.column p { font-size: 38px; line-height: 1.4; color: var(--text); }
-
-/* Diapositivas que esperan a experimentos en curso. */
-.pending { margin-top: 60px; padding: 46px 56px; border: 3px dashed var(--grid); border-radius: 14px;
-  font-size: 36px; color: var(--muted); max-width: 1300px; }
+.column h3 { font-size: 60px; font-weight: 760; color: var(--ink); margin-bottom: 24px; }
+.column p { font-size: 44px; line-height: 1.4; color: var(--text); }
 
 /* Conclusiones. */
 .conclusions { list-style: none; padding: 0; margin: 0; display: grid; gap: 54px; }
-.conclusions li { display: grid; grid-template-columns: 90px 1fr; font-size: 46px; line-height: 1.3;
+.conclusions li { display: grid; grid-template-columns: 100px 1fr; font-size: 54px; line-height: 1.3;
   color: var(--ink); font-weight: 560; }
 .conclusions b { font-weight: 820; color: var(--muted); }
 
@@ -268,7 +265,7 @@ $cover_bars
   </div>
 </section>
 
-<section class="slide" data-section="Índice">
+<section class="slide">
   <h2>Índice</h2>
   <div class="content">
   <ol class="index">
@@ -282,7 +279,7 @@ $cover_bars
   </div>
 </section>
 
-<section class="slide divider" data-section="El problema">
+<section class="slide divider">
   <div>
     <p class="divider-number">01</p>
     <p class="divider-title">El problema</p>
@@ -290,13 +287,13 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="El problema">
+<section class="slide">
   <h2>¿Qué género suena?</h2>
   <p class="lead" style="margin-top: 28px">La red escucha tres segundos de una canción y elige uno de diez géneros.</p>
   <div class="content"><div class="chips">$genre_chips</div></div>
 </section>
 
-<section class="slide divider" data-section="Datos">
+<section class="slide divider">
   <div>
     <p class="divider-number">02</p>
     <p class="divider-title">Datos y entrada<br>de la red</p>
@@ -304,7 +301,7 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="Datos">
+<section class="slide">
   <h2>GTZAN</h2>
   <div class="figures-row">
     <div><p class="big">1.000</p><p class="big-label">fragmentos de canciones</p></div>
@@ -326,21 +323,21 @@ $cover_bars
   </div>
 </section>
 
-<section class="slide" data-section="Datos">
+<section class="slide">
   <h2>Del audio a la imagen</h2>
   <div class="pipeline">
     <p class="label" data-step="1">Onda<small>30 s de $example_genre</small></p>
     <div data-step="1">$example_wave</div>
     <p class="label" data-step="2">Espectrograma mel<small>Tiempo y frecuencia</small></p>
     <img class="spectrogram" data-step="2" src="$example_spectrogram" alt="Espectrograma mel del ejemplo">
-    <p class="label" data-step="3">$example_chunk_count tramos<small>De $example_chunk_seconds s, solapados</small></p>
+    <p class="label" data-step="3">$example_chunk_count trozos<small>De $example_chunk_seconds s, solapados</small></p>
     <div data-step="3">$example_chunks</div>
-    <p class="label" data-step="4">Canción<small>Media de los tramos</small></p>
+    <p class="label" data-step="4">Canción<small>Media de los trozos</small></p>
     <div class="votes" data-step="4">$example_vote</div>
   </div>
 </section>
 
-<section class="slide divider" data-section="Experimentos">
+<section class="slide divider">
   <div>
     <p class="divider-number">03</p>
     <p class="divider-title">Experimentos</p>
@@ -349,7 +346,7 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="Experimentos">
+<section class="slide">
   <h2>Ocho experimentos</h2>
   <div class="content"><div class="map">
     <div><b>E1</b>CNN propia desde cero</div>
@@ -357,26 +354,26 @@ $cover_bars
     <div><b>E2</b>ResNet-18 de ImageNet</div>
     <div><b>E6</b>Evaluación en test</div>
     <div><b>E3</b>CNN14 de AudioSet</div>
-    <div class="is-pending"><b>E7</b>Explicabilidad</div>
+    <div><b>E7</b>Explicabilidad</div>
     <div><b>E4</b>Hiperparámetros</div>
     <div class="is-pending"><b>E8</b>Ensemble<em>opcional</em></div>
   </div></div>
 </section>
 
-<section class="slide" data-section="Experimentos">
+<section class="slide">
   <h2>Preentrenar con audio marca la diferencia</h2>
   <p class="note" style="margin-top: 18px">Accuracy por canción en validación, media de tres semillas</p>
   $baseline_chart
   <p class="takeaway" data-step="1">CNN14 congelada, $e3_accuracy. <span>$e3_gain puntos más que la CNN propia.</span></p>
 </section>
 
-<section class="slide" data-section="Experimentos">
+<section class="slide">
   <h2>Ningún ajuste gana con claridad</h2>
   <p class="note" style="margin-top: 18px">E4 sobre CNN14 congelada. La banda gris es la partida, con su variación entre semillas</p>
   $e4_chart
 </section>
 
-<section class="slide" data-section="Experimentos">
+<section class="slide">
   <h2>Data augmentation</h2>
   <div class="content"><div class="columns">
     <div class="column"><h3>Recorte aleatorio</h3><p>Cada trozo empieza en un punto distinto del fragmento.</p></div>
@@ -385,7 +382,7 @@ $cover_bars
   </div></div>
 </section>
 
-<section class="slide" data-section="Experimentos">
+<section class="slide">
   <h2>Juntas ganan por poco</h2>
   <p class="note" style="margin-top: 18px">E5 sobre CNN14 congelada. La banda gris es la red sin data augmentation</p>
   $e5_chart
@@ -393,7 +390,7 @@ $cover_bars
   <p class="takeaway" data-step="2" style="margin-top: 14px"><span>Con ajuste fino se quedan en $e5_fine_tuned_accuracy.</span></p>
 </section>
 
-<section class="slide divider" data-section="Resultado en test">
+<section class="slide divider">
   <div>
     <p class="divider-number">04</p>
     <p class="divider-title">Resultado en test</p>
@@ -402,7 +399,7 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="Resultado en test">
+<section class="slide">
   <h2>$split_test canciones que la red nunca ha visto</h2>
   <div class="figures-row is-percent">
     <div><p class="big">$test_accuracy</p><p class="big-label">accuracy por canción, ± $test_accuracy_std</p></div>
@@ -412,14 +409,14 @@ $cover_bars
   <p class="takeaway" data-step="2" style="margin-top: 90px">$test_gap puntos más que en validación. <span>Con $split_test canciones, el error de muestreo ronda los $test_sampling puntos.</span></p>
 </section>
 
-<section class="slide" data-section="Resultado en test">
+<section class="slide">
   <h2>$worst_genre, el género que más falla</h2>
   <p class="note" style="margin-top: 18px">Recall por canción en test, tres semillas juntas</p>
   $recall_chart
   <p class="takeaway" data-step="1">$first_confusion <span>$second_confusion</span></p>
 </section>
 
-<section class="slide divider" data-section="Explicabilidad">
+<section class="slide divider">
   <div>
     <p class="divider-number">05</p>
     <p class="divider-title">Explicabilidad</p>
@@ -427,12 +424,21 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="Explicabilidad">
+<section class="slide">
   <h2>¿En qué se fija la red?</h2>
-  <p class="pending">Mapas Grad-CAM de E7 sobre el espectrograma de varios géneros.</p>
+  <img class="figure" src="$e7_gradcam_figure" alt="Mapas Grad-CAM de un trozo de cada género">
+  <p class="takeaway" data-step="1">Golpes y ataques de notas. <span>En claro, lo que más empuja hacia el género.</span></p>
 </section>
 
-<section class="slide divider" data-section="Demo">
+<section class="slide">
+  <h2>Los graves pesan más</h2>
+  <div class="figure-split">
+    <img class="figure" src="$e7_shap_figure" alt="Reparto de la importancia SHAP por rango de frecuencia y género">
+    <p class="takeaway" data-step="1">SHAP reparte la decisión entre los píxeles. <span>De 50 a 250 Hz es el rango con más importancia en los diez géneros, sobre todo en hip-hop, disco y clásica.</span></p>
+  </div>
+</section>
+
+<section class="slide divider">
   <div>
     <p class="divider-number">06</p>
     <p class="divider-title">Demo en directo</p>
@@ -441,7 +447,7 @@ $cover_bars
   <div class="bars">$logo_bars</div>
 </section>
 
-<section class="slide" data-section="Conclusiones">
+<section class="slide">
   <h2>Conclusiones</h2>
   <div class="content"><ul class="conclusions">
     <li data-step="1"><b>01</b>Una red preentrenada con audio gana $e3_gain puntos a una CNN entrenada desde cero con $split_train canciones.</li>
@@ -462,7 +468,6 @@ $cover_bars
 // por sus pasos (data-step) y después pasa a la siguiente. El número va en la dirección.
 const deck = document.querySelector(".deck");
 const slides = Array.from(document.querySelectorAll(".slide"));
-const icon = document.querySelector('link[rel="icon"]').href;
 let current = 0;
 let step = 0;
 
@@ -470,10 +475,7 @@ slides.forEach((slide, index) => {
   if (slide.classList.contains("no-footer")) return;
   const footer = document.createElement("div");
   footer.className = "footer";
-  const section = slide.dataset.section || "";
-  footer.innerHTML =
-    '<span class="footer-section"><img src="' + icon + '" alt="">' + section + "</span>" +
-    '<span class="footer-number">' + String(index + 1).padStart(2, "0") + "</span>";
+  footer.textContent = String(index + 1).padStart(2, "0");
   slide.appendChild(footer);
 });
 

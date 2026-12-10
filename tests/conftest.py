@@ -1,4 +1,4 @@
-"""Datos sintéticos compartidos por los tests: una GTZAN diminuta de ruido.
+"""Datos sintéticos compartidos por los tests, una GTZAN diminuta de ruido.
 
 Proyecto:   Genrify. Clasificación de géneros musicales con CNN y transfer learning
 Asignatura: Aprendizaje Automático y Profundo

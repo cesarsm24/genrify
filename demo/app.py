@@ -8,8 +8,9 @@ Curso:      2026/2027
 Licencia:   MIT
 
 La pestaña principal clasifica un audio subido o uno de los ejemplos y enseña el género de la
-canción, las probabilidades, la línea de tiempo por tramos y el espectrograma de cada tramo.
-La pestaña de juego hace sonar un tramo de un ejemplo, el público elige un género y después se
+canción, las probabilidades, la línea de tiempo por trozos y el espectrograma de cada trozo
+con su mapa Grad-CAM.
+La pestaña de juego hace sonar un trozo de un ejemplo, el público elige un género y después se
 muestran la respuesta del modelo y el género real.
 
 Funciona sin conexión. Los pesos, los ejemplos y el logo se leen del disco, y Gradio no envía
@@ -42,7 +43,7 @@ from views import (
     verdict_html,
 )
 
-from genrify import figures, paths
+from genrify import explainability, figures, paths
 from genrify.config import load_config
 from genrify.data.audio import load_audio
 from genrify.data.gtzan import GENRES, genre_of, read_split
@@ -65,7 +66,7 @@ LIGHT_MODE_JS = """
     return;
   }
   const pick = document.querySelector(".example-pick input");
-  if (pick) pick.placeholder = "Elige un ejemplo";
+  if (pick) pick.placeholder = "Elegir un ejemplo";
   const loader = document.getElementById("genrify-loader");
   if (loader) {
     loader.classList.add("is-done");
@@ -74,7 +75,7 @@ LIGHT_MODE_JS = """
 }
 """
 # Salidas de Demo.analyze: veredicto, barras, detalle, espectrograma, leyenda, deslizador,
-# texto del tramo, figura del tramo y predicción.
+# texto del trozo, figura del trozo y predicción.
 ANALYSIS_OUTPUTS = 9
 NEW_SCORE = {"audience": 0, "network": 0, "rounds": 0}
 
@@ -86,7 +87,8 @@ class Demo:
         """Prepara la demo.
 
         Args:
-            settings: Contenido de configs/demo.yaml.
+            settings: Contenido de configs/demo.yaml, con la sección gradcam (capa de cada
+                arquitectura y opacidad del mapa) tomada de configs/e7_explainability.yaml.
             classifier: Modelo cargado.
         """
         self.settings = settings
@@ -98,7 +100,7 @@ class Demo:
 
     @property
     def chunk_seconds(self) -> float:
-        """Duración de cada tramo del modelo."""
+        """Duración de cada trozo del modelo."""
         return self.classifier.config["audio"]["chunk_seconds"]
 
     def example_path(self, name: str) -> str:
@@ -117,13 +119,26 @@ class Demo:
         """Clasifica un audio. Los ejemplos se calculan una sola vez."""
         return self.classifier.predict_file(path, self.settings["max_seconds"])
 
+    def grad_cam(self, prediction: Prediction, chunk: int) -> np.ndarray:
+        """Mapa Grad-CAM de un trozo para el género que la red le asigna."""
+        classifier = self.classifier
+        inputs = classifier.inputs(
+            prediction.spectrogram, [prediction.starts[chunk]], prediction.size
+        )
+        layer = self.settings["gradcam"]["layers"][classifier.config["model"]]
+        target = int(prediction.chunk_probabilities[chunk].argmax())
+        return explainability.grad_cam(
+            classifier.model, inputs.to(classifier.device), layer, [target]
+        )[0]
+
     def figures_for(self, prediction: Prediction, chunk: int) -> tuple[Any, Any]:
-        """Espectrograma completo y del tramo elegido."""
+        """Espectrograma completo y del trozo elegido con su Grad-CAM."""
         spec = self.classifier.config["spectrogram"]
         rate = self.classifier.sample_rate
+        cam = self.grad_cam(prediction, chunk)
         return (
             timeline_figure(prediction, spec, rate, chunk),
-            chunk_figure(prediction, spec, rate, chunk),
+            chunk_figure(prediction, spec, rate, chunk, cam, self.settings["gradcam"]["alpha"]),
         )
 
     def analyze(self, audio: str | None, example: str | None) -> tuple:
@@ -150,7 +165,7 @@ class Demo:
         )
 
     def select_chunk(self, number: int, prediction: Prediction | None) -> tuple:
-        """Mueve el recuadro y actualiza el detalle al elegir otro tramo."""
+        """Mueve el recuadro y actualiza el detalle al elegir otro trozo."""
         if prediction is None:
             return (gr.skip(),) * 3
         chunk = int(number) - 1
@@ -158,7 +173,7 @@ class Demo:
         return spectrogram, chunk_html(prediction, chunk), detail
 
     def new_round(self) -> tuple:
-        """Elige un tramo al azar de un ejemplo y lo hace sonar."""
+        """Elige un trozo al azar de un ejemplo y lo hace sonar."""
         name = self.rng.choice(list(self.examples))
         path = self.example_path(name)
         prediction = self.predict(path)
@@ -214,7 +229,7 @@ def build(demo: Demo) -> gr.Blocks:
 
 
 def analysis_tab(demo: Demo) -> None:
-    """Pestaña principal: audio, género, probabilidades, tramos y espectrogramas."""
+    """Pestaña principal: audio, género, probabilidades, trozos y espectrogramas."""
     prediction = gr.State(None)
     with gr.Row(equal_height=False, elem_classes=["split"]):
         with gr.Column(scale=5, min_width=0):
@@ -240,17 +255,21 @@ def analysis_tab(demo: Demo) -> None:
             bars = gr.HTML("")
     with gr.Column(visible=False) as details:
         section(
-            "Género de cada tramo",
+            "Género de cada trozo",
             f"Arriba, el espectrograma mel que recibe el modelo. Debajo, el género que oye en cada "
             f"trozo de {demo.chunk_seconds:g} s, que se solapan a la mitad. El recuadro marca el "
-            "tramo elegido, que al principio es aquel en el que el modelo está más seguro.",
+            "trozo elegido, que al principio es aquel en el que el modelo está más seguro.",
         )
         spectrogram = gr.Plot(show_label=False)
         legend = gr.HTML("")
-        section("Tramo elegido", "Su espectrograma y los tres géneros más probables.")
+        section(
+            "Trozo elegido",
+            "Su espectrograma con el mapa Grad-CAM del género que elige la red, en claro lo que "
+            "más pesa, y los tres géneros más probables.",
+        )
         with gr.Row(equal_height=False, elem_classes=["split"]):
             with gr.Column(scale=5, min_width=0):
-                chunk_number = gr.Slider(1, 2, value=1, step=1, label="Tramo")
+                chunk_number = gr.Slider(1, 2, value=1, step=1, label="Trozo")
                 chunk_info = gr.HTML("")
             with gr.Column(scale=7, min_width=0):
                 chunk_plot = gr.Plot(show_label=False)
@@ -272,7 +291,7 @@ def analysis_tab(demo: Demo) -> None:
     audio.upload(lambda: None, outputs=example)
     audio.clear(lambda: None, outputs=example)
     run.click(demo.analyze, inputs=[audio, example], outputs=results)
-    # El tramo se redibuja mientras se arrastra. Solo se atiende la última posición, para que
+    # El trozo se redibuja mientras se arrastra. Solo se atiende la última posición, para que
     # las peticiones no se acumulen, y sin indicador de carga, que haría parpadear las figuras.
     chunk_number.input(
         demo.select_chunk,
@@ -284,17 +303,17 @@ def analysis_tab(demo: Demo) -> None:
 
 
 def game_tab(demo: Demo) -> None:
-    """Pestaña de juego: suena un tramo, el público elige y se revela la respuesta."""
+    """Pestaña de juego. Suena un trozo, el público elige y se revela la respuesta."""
     round_state = gr.State(None)
     score = gr.State(dict(NEW_SCORE))
     with gr.Row(equal_height=False, elem_classes=["split"]):
         with gr.Column(scale=6, min_width=0):
             section(
                 "Ronda",
-                f"Suena un tramo de {demo.chunk_seconds:g} s de un ejemplo al azar. El público "
+                f"Suena un trozo de {demo.chunk_seconds:g} s de un ejemplo al azar. El público "
                 "elige un género y después se ve qué ha dicho el modelo.",
             )
-            listen = gr.Button("Escuchar un tramo", variant="primary", size="lg")
+            listen = gr.Button("Escuchar un trozo", variant="primary", size="lg")
             player = gr.Audio(
                 autoplay=True,
                 interactive=False,
@@ -379,6 +398,12 @@ def main() -> None:
     """Carga el modelo de configs/demo.yaml y abre la app en local."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     settings = load_config("demo.yaml")
+    # La capa y la opacidad de Grad-CAM son las de E7, para que la demo dibuje los mismos mapas.
+    explanation = load_config("e7_explainability.yaml")
+    settings["gradcam"] = {
+        "layers": explanation["gradcam_layers"],
+        "alpha": explanation["overlay_alpha"],
+    }
     figures.apply_style()
     weights = paths.models_dir() / settings["weights"]
     classifier = GenreClassifier.from_file(weights, select_device(settings["device"]))

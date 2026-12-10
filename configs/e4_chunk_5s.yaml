@@ -4,6 +4,7 @@ experiment: e4
 variant: chunk_5s
 
 audio:
-  # Con el mismo solape del 50 %, cada canción da 11 trozos de 500 columnas en lugar de 19 de
-  # 300. La caché no cambia, porque guarda el espectrograma entero y el trozo se corta al leerlo.
+  # Con el mismo solape del 50 %, casi todas las canciones dan 11 trozos de 500 columnas en
+  # lugar de 19 de 300. La caché no cambia, porque guarda el espectrograma entero y el trozo
+  # se corta al leerlo.
   chunk_seconds: 5.0
