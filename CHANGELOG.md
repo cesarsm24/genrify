@@ -83,7 +83,12 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Este `CHANGELOG.md` y un `README.md` en cada carpeta.
 
 ### Cambiado
-- README principal rehecho como portada, con logo para modo claro y oscuro, insignias de CI y de la release, captura de la demo, cifras clave y enlaces a la memoria.
+- README principal rehecho como portada y única entrada al repositorio, con logo para modo claro y oscuro, insignias de la release, de Python y de la licencia con el logo de cada herramienta, una fila de tecnologías, captura de la demo, cifras clave y el índice de la memoria. Sale la insignia de CI.
+- `memoria/README.md` desaparece. Su resumen pasa a la sección Memoria del README principal, y el «Índice» del pie de cada capítulo lleva allí.
+- La guía de notebooks y Colab y la referencia de cada clave de `configs/` pasan a `docs/uso.md`, con un índice al principio. Los README de `notebooks/` y `configs/` quedan como un puntero a esa guía.
+- El README y la memoria ya no citan temas concretos de la asignatura.
+- Las tres semillas de `e5_frozen_all` en `modelos/` pasan a la versión reducida de la release (83 KB en lugar de 300 MB cada una). Cargan igual que las completas y `cli.is_trained` las sigue dando por entrenadas, así que los notebooks no las vuelven a entrenar.
+- Nada de lo que va a `main` enlaza a la presentación, CHANGELOG, SPEC, AGENTS ni a la guía de identidad visual.
 - `docs/identidad_visual.md` describe las tablas y los diagramas de la memoria en Markdown. La referencia de Sturm (2013) se corrige y se cita como arXiv:1306.1461.
 - El notebook 05 pasa a llamarse `05_e6_evaluacion`, sin E8. La diapositiva del mapa queda en siete experimentos.
 - El pie de las diapositivas deja solo el número, a 46 px. Salen el icono y el nombre de la sección.
@@ -110,6 +115,9 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 - Sin corte anticipado (`training.patience: null`). Se entrenan las 30 épocas y se guardan los pesos de la mejor en validación. La parada temprana sigue disponible con un valor de `patience`.
 - Las métricas se nombran como en las diapositivas de la asignatura (accuracy, precision, recall y F1). Lo que se llamaba «precisión por género» era el recall y la figura pasa a ser `e1_recall_genero`. También en `SPEC.md`, el glosario y los ejemplos.
 - Notebook `02_e1_cnn_cero` con las tres semillas. Figuras `e1_curvas`, `e1_semillas` (variación entre semillas), `e1_recall_genero` y `e1_confusion`.
+
+### Quitado
+- Plantilla LaTeX de la memoria (`memoria/estilo.tex`), `tables.latex_table` con su test, los ejemplos en LaTeX de `docs/ejemplos/` y las reglas de LaTeX del `.gitignore`.
 
 ### Resultados y hallazgos
 - E7 (Grad-CAM, semilla 42): en un trozo de cada género, CNN14 se fija en momentos concretos, franjas verticales estrechas que coinciden con golpes y ataques de notas. El mapa sale del cuarto bloque, con cuatro bandas de frecuencia y un dieciseisavo de las columnas, así que marca bien el momento y poco la frecuencia. El último bloque solo conserva dos bandas.
@@ -154,9 +162,11 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 
 ### Decisiones
 - No hay memoria en LaTeX. La documentación del repositorio en Markdown hace de memoria, con el README principal como portada.
+- En el merge final, `main` queda con un solo README y sin la presentación, CHANGELOG, SPEC, AGENTS, CLAUDE ni las guías de trabajo como la identidad visual. Todo eso sigue en `develop`.
+- La documentación se queda en español, como la asignatura y la presentación.
 - Se descarta el selector de modelos en la demo. La demo usa solo el modelo final, el único con pesos publicados.
 - La demo no se publica en Hugging Face Spaces. El despliegue es la propia app en local, con los pesos entrenados en una release de GitHub. Así no se suben audios de GTZAN, que no tiene licencia explícita, a un sitio público.
-- E8 (ensemble del Tema 5) se descarta. Era opcional y el tiempo que queda va a la demo, la documentación y la presentación. Sale del SPEC, del README y de la presentación.
+- E8 (ensemble) se descarta. Era opcional y el tiempo que queda va a la demo, la documentación y la presentación. Sale del SPEC, del README y de la presentación.
 - E5 usa los valores de SpecAugment y mixup del código original de PANNs, con los que se preentrenó CNN14 (dos franjas de hasta 64 columnas, dos de hasta 8 bandas y alfa 1). Las franjas se tapan con la media del trozo, porque se aplican antes de la red sobre dB absolutos y no después de normalizar cada banda como en el original.
 - E5 prueba cada técnica sola sobre CNN14 congelada y las tres juntas también con ajuste fino, que en E3 sobreajustaba. No se prueban las técnicas por separado con ajuste fino porque cada semilla tarda unos 40 minutos en una Tesla T4.
 - Con mixup, la accuracy de entrenamiento por trozo se mide frente a las dos etiquetas mezcladas, ponderadas con la proporción de la mezcla.
