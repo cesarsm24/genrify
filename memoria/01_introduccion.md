@@ -2,7 +2,7 @@
 
 ## 1.1. Contexto
 
-Genrify es el proyecto final de la segunda parte de *Aprendizaje Automático y Profundo*, del Máster Universitario en Ingeniería Informática de la Universidad de Extremadura, curso 2026/2027. Se centra en el Tema 4 de la asignatura, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino.
+Genrify es el proyecto final de la segunda parte de *Aprendizaje Automático y Profundo*, del Máster Universitario en Ingeniería Informática de la Universidad de Extremadura, curso 2026/2027.
 
 El problema elegido es la clasificación de géneros musicales. A partir de un fragmento de audio, la red decide a cuál de diez géneros pertenece. Es un problema conocido, con un conjunto de referencia público, y a la vez difícil, porque los géneros no tienen fronteras nítidas y comparten instrumentos, ritmos y producción.
 

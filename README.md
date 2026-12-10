@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cesarsm24/genrify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cesarsm24/genrify/ci.yml?branch=develop&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
   <a href="https://github.com/cesarsm24/genrify/releases/tag/modelos-v1"><img src="https://img.shields.io/badge/pesos-modelos--v1-16182d?logo=github&logoColor=white" alt="Pesos modelos-v1"></a>
   <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-16182d?logo=python&logoColor=white" alt="Python 3.12 y 3.13">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-16182d?logo=opensourceinitiative&logoColor=white" alt="Licencia MIT"></a>
@@ -31,7 +30,7 @@
 
 <br>
 
-Genrify escucha una canción, dice su género trozo a trozo y enseña en qué partes del sonido se ha fijado para decidirlo. Es el proyecto final de la segunda parte de *Aprendizaje Automático y Profundo*, del Máster Universitario en Ingeniería Informática de la Universidad de Extremadura, curso 2026/2027. Se centra en el Tema 4, con redes convolucionales, arquitecturas conocidas, transfer learning y ajuste fino.
+Genrify escucha una canción, dice su género trozo a trozo y enseña en qué partes del sonido se ha fijado para decidirlo. Es el proyecto final de la segunda parte de *Aprendizaje Automático y Profundo*, del Máster Universitario en Ingeniería Informática de la Universidad de Extremadura, curso 2026/2027.
 
 <!-- tabla:cifras -->
 

@@ -35,7 +35,7 @@ Los errores se repiten entre semillas. Hay 49 canciones de test que fallan las t
 
 - **Combinar los cambios prometedores de E4.** El dropout de 0,2 y los trozos de 5 s mejoraron por debajo del umbral. Podrían probarse juntos y con más semillas.
 - **Umbrales por género.** Las curvas ROC indican que la red ordena bien el rock aunque rara vez lo elija. Un umbral propio por género, fijado en validación, podría subir su recall.
-- **Ensemble.** Promediar los modelos de varias semillas o de varias arquitecturas, como en el Tema 5 de la asignatura. Se planteó como E8 y se descartó por falta de tiempo.
+- **Ensemble.** Promediar los modelos de varias semillas o de varias arquitecturas. Se planteó como E8 y se descartó por falta de tiempo.
 - **Más datos.** Un conjunto más grande y actual, con más géneros, permitiría probar si el ajuste fino deja de sobreajustar.
 
 ---

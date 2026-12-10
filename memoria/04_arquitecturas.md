@@ -36,7 +36,7 @@ CNN14 impone su propia entrada, la del código original, con audio a 32 kHz, 64 
 
 ## 4.4. Red congelada y ajuste fino
 
-Las dos redes preentrenadas se prueban de dos formas, como en el Tema 4 de la asignatura.
+Las dos redes preentrenadas se prueban de dos formas.
 
 ```mermaid
 flowchart LR
