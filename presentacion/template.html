@@ -149,6 +149,18 @@ h2 {
 
 /* Bloques con icono a la izquierda y texto a la derecha. */
 .points { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; }
+/* Límites y líneas futuras en dos filas de tres, con la etiqueta de cada fila a la izquierda. */
+.outlook { display: grid; grid-template-columns: 300px repeat(3, 1fr); column-gap: 60px; row-gap: 0; align-items: start; margin-top: 40px; }
+.outlook-label { font-size: 40px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; padding-top: 16px; }
+.outlook > :nth-child(-n+4) { padding-bottom: 34px; }
+.outlook > :nth-child(n+5) { padding-top: 34px; border-top: 3px solid var(--grid); }
+.outlook > .outlook-label:nth-child(n+5) { padding-top: 50px; }
+.outlook-item h3 { font-size: 36px; font-weight: 800; color: var(--ink); margin-top: 22px; }
+.outlook-item p { font-size: 30px; line-height: 1.38; color: var(--muted); margin-top: 8px; }
+.outlook-item:nth-child(n+5) { padding-top: 34px; }
+.icon.key { background: var(--ink); color: white; }
+.points.three { grid-template-columns: repeat(3, 1fr); gap: 110px 70px; }
+
 .points.one { grid-template-columns: 1fr; gap: 40px; }
 .point { display: flex; gap: 36px; align-items: center; }
 .point h3 { font-size: 40px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
@@ -198,6 +210,7 @@ h2 {
 .figure-split.aug-split { grid-template-columns: 1040px 1fr; gap: 80px; }
 /* Diapositivas cuya figura necesita casi toda la altura. */
 .body.tight { padding-top: 36px; }
+.figure.curves { width: 100%; max-height: 520px; object-fit: contain; margin-top: 30px; }
 .figure.gradcam { width: 100%; max-height: 660px; object-fit: contain; margin-top: 34px; }
 .figure-split .figure.large { max-height: 660px; }
 .matrix-split { grid-template-columns: auto 1fr; gap: 110px; }
@@ -238,7 +251,7 @@ h2 {
 /* En la fila de reglas los títulos quedan a la misma altura aunque el texto ocupe una o dos líneas. */
 .rules .point { align-items: flex-start; }
 .icon.brand { border: none; }
-.icon.brand svg { width: 100%; height: auto; stroke: none; }
+.icon.brand svg { width: 100%; height: 100%; stroke: none; }
 .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 110px;
   padding-top: 50px; border-top: 3px solid var(--grid); }
 
@@ -296,10 +309,10 @@ h2 {
 .slide.is-active .arch .arch-box, .slide.is-active .arch text { opacity: 1;
   transition: opacity 0.4s ease calc(var(--i, 0) * 0.08s + 0.2s); }
 .slide.is-active .arch .arch-band-label { transition-delay: 0.9s; }
-.settings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: 40px; }
+.settings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 90px 50px; }
 .setting { display: flex; align-items: center; gap: 22px; }
-.setting b { display: block; font-size: 34px; font-weight: 800; color: var(--ink); }
-.setting span { font-size: 26px; color: var(--muted); }
+.setting b { display: block; font-size: 38px; font-weight: 800; color: var(--ink); }
+.setting span { font-size: 29px; line-height: 1.3; color: var(--muted); }
 
 /* Experimentos. */
 .map { display: flex; gap: 18px; margin-top: 64px; }
@@ -312,7 +325,7 @@ h2 {
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 /* Las gráficas se escalan para dejar sitio a la cabecera y a la frase de conclusión. */
 .body > .chart { max-height: 420px; }
-.body > .chart.arch { max-height: 340px; }
+.body > .chart.arch { max-height: 480px; }
 .chart text { font-family: inherit; }
 .chart-label { font-size: 38px; fill: var(--ink); }
 .chart-note { font-size: 30px; fill: var(--muted); }
@@ -563,15 +576,27 @@ h2 {
   <div class="corner">$corner_bars</div>
   <p class="tag"><b>02</b> Arquitectura</p>
   <h2>CNN14 por dentro</h2>
-  <p class="lead">Seis bloques convolucionales preentrenados con AudioSet. Solo se entrena la capa nueva.</p>
+  <p class="lead">Cada bloque, dos convoluciones 3 × 3 con BatchNorm y ReLU y un pooling medio. Solo se entrena la capa nueva.</p>
   <div class="body">
     $architecture
-    <div class="settings" data-step="1">
-      <div class="setting"><div class="icon small"><svg viewBox="0 0 24 24"><path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/></svg></div><div><b>AdamW</b><span>tasa $train_learning_rate</span></div></div>
-      <div class="setting"><div class="icon small"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><b>$train_epochs épocas</b><span>decaimiento coseno</span></div></div>
-      <div class="setting"><div class="icon small"><svg viewBox="0 0 24 24"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/></svg></div><div><b>Smoothing</b><span>etiquetas $train_label_smoothing</span></div></div>
-      <div class="setting"><div class="icon small"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg></div><div><b>Dropout</b><span>$train_dropout</span></div></div>
-      <div class="setting"><div class="icon small"><svg viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M12 20v-8"/><path d="M12 12c0-3-2-5-6-5 0 3 2 5 6 5Z"/><path d="M12 10c0-3 2-5 6-5 0 3-2 5-6 5Z"/></svg></div><div><b>$train_seeds semillas</b><span>media y desviación</span></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="corner">$corner_bars</div>
+  <p class="tag"><b>02</b> Arquitectura, entrenamiento</p>
+  <h2>Cómo se entrena</h2>
+  <p class="lead">Ajustes de la configuración elegida, CNN14 congelada con data augmentation.</p>
+  <div class="body">
+    <div class="settings">
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/></svg></div><div><b>AdamW</b><span>tasa $train_learning_rate</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><b>$train_epochs épocas</b><span>decaimiento coseno</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M4 4h6v6"/><path d="M20 20h-6v-6"/></svg></div><div><b>Entropía cruzada</b><span>smoothing $train_label_smoothing</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div><b>Lote $train_batch</b><span>trozos de espectrograma</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg></div><div><b>Dropout $train_dropout</b><span>antes de la capa nueva</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="4"/></svg></div><div><b>Inicialización</b><span>AudioSet y capa nueva aleatoria</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 6h3a3 3 0 0 1-3 4"/><path d="M7 6H4a3 3 0 0 0 3 4"/></svg></div><div><b>Mejor época</b><span>elegida en validación</span></div></div>
+      <div class="setting rise"><div class="icon"><svg viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M12 20v-8"/><path d="M12 12c0-3-2-5-6-5 0 3 2 5 6 5Z"/><path d="M12 10c0-3 2-5 6-5 0 3-2 5-6 5Z"/></svg></div><div><b>$train_seeds semillas</b><span>media y desviación</span></div></div>
     </div>
   </div>
 </section>
@@ -611,12 +636,56 @@ h2 {
 
 <section class="slide">
   <div class="corner">$corner_bars</div>
+  <p class="tag"><b>03</b> Experimentos, implementación</p>
+  <h2>Código reproducible</h2>
+  <div class="body">
+    <div class="points three">
+      <div class="point rise" style="--i: 0">
+        <div class="icon brand">$pytorch</div>
+        <div><h3>PyTorch</h3><p>Redes, entrenamiento y Grad-CAM. SHAP para la explicabilidad.</p></div>
+      </div>
+      <div class="point rise" style="--i: 1">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></div>
+        <div><h3>Un YAML por experimento</h3><p>Cada experimento cambia un solo factor respecto a su base.</p></div>
+      </div>
+      <div class="point rise" style="--i: 2">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div><h3>Entorno fijado</h3><p>uv con su lock y tareas de poethepoet.</p></div>
+      </div>
+      <div class="point rise" style="--i: 3">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <div><h3>Tests y CI</h3><p>pytest en Linux, macOS y Windows, con Python 3.12 y 3.13.</p></div>
+      </div>
+      <div class="point rise" style="--i: 4">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></div>
+        <div><h3>Notebooks</h3><p>Con las salidas guardadas, en local o en Google Colab.</p></div>
+      </div>
+      <div class="point rise" style="--i: 5">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+        <div><h3>Pesos publicados</h3><p>Release modelos-v1 y CNN14 de Zenodo, con su huella.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="corner">$corner_bars</div>
   <p class="tag"><b>03</b> Experimentos E1 a E3</p>
   <h2>Preentrenar con audio gana</h2>
   <p class="lead">Accuracy por canción en validación, media de tres semillas.</p>
   <div class="body">
     $baseline_chart
     <p class="takeaway" data-step="1">CNN14 congelada gana $e3_gain puntos. <span>Con ajuste fino pierde $e3_fine_tuned_loss, porque sobreajusta.</span></p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="corner">$corner_bars</div>
+  <p class="tag"><b>03</b> Experimentos E1 a E3, media de tres semillas por época</p>
+  <h2>El ajuste fino sobreajusta</h2>
+  <div class="body">
+    <img class="figure curves rise" src="$e2_e3_curvas_figure" alt="Curvas de accuracy en validación y en entrenamiento de E1 a E3">
+    <p class="takeaway" data-step="1">Con ajuste fino, entrenamiento al 100&nbsp;%. <span>En CNN14, validación por debajo de la congelada.</span></p>
   </div>
 </section>
 
@@ -773,6 +842,42 @@ h2 {
       <div class="point rise" style="--i: 3">
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
         <div><h3>Explicabilidad</h3><p>La red se fija sobre todo en los golpes y en los graves.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="corner">$corner_bars</div>
+  <p class="tag"><b>05</b> Conclusiones</p>
+  <h2>Límites y líneas futuras</h2>
+  <div class="body">
+    <div class="outlook">
+      <p class="outlook-label rise">Límites</p>
+      <div class="outlook-item rise" style="--i: 1">
+        <div class="icon small"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+        <h3>Datos</h3><p>Diez géneros, pocas canciones y grabaciones de una época concreta.</p>
+      </div>
+      <div class="outlook-item rise" style="--i: 2">
+        <div class="icon small"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg></div>
+        <h3>Estimación</h3><p>Con $split_test canciones, el error de muestreo ronda los $test_sampling puntos.</p>
+      </div>
+      <div class="outlook-item rise" style="--i: 3">
+        <div class="icon small"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Explicabilidad</h3><p>Dice dónde mira la red, no por qué decide.</p>
+      </div>
+      <p class="outlook-label rise" style="--i: 4">Líneas futuras</p>
+      <div class="outlook-item rise" style="--i: 5">
+        <div class="icon small key"><svg viewBox="0 0 24 24"><path d="M8 3v6a4 4 0 0 0 8 0V3"/><path d="M12 13v8"/></svg></div>
+        <h3>Combinar ajustes</h3><p>Los cambios prometedores de E4 juntos y con más semillas.</p>
+      </div>
+      <div class="outlook-item rise" style="--i: 6">
+        <div class="icon small key"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M4 14h10"/><path d="M4 8h6"/><circle cx="18" cy="8" r="2"/></svg></div>
+        <h3>Umbrales por género</h3><p>Fijados en validación, para subir el recall del rock.</p>
+      </div>
+      <div class="outlook-item rise" style="--i: 7">
+        <div class="icon small key"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div>
+        <h3>Más datos</h3><p>Un conjunto mayor y actual, con más géneros.</p>
       </div>
     </div>
   </div>

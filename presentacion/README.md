@@ -28,6 +28,9 @@ Genera `presentacion.html`, un único archivo con la fuente, los logos y las gr�
 | `imagenes/seccion_0N.png` | Ilustraciones de los separadores de sección |
 | `imagenes/qr_repositorio.svg` | Código QR del repositorio |
 | `imagenes/colab_logo.svg` | Logo de Google Colab en SVG, para el entorno de entrenamiento |
+| `imagenes/pytorch_logo.svg` | Logo de PyTorch, redibujado en SVG, para la diapositiva del código |
+| `guion/guion.py` | Guion de la exposición, con lo que se dice en cada diapositiva y su tiempo. Genera `guion.html`, que se imprime a PDF |
+| `guion/guion.pdf` | Guion en PDF, para tenerlo a mano al ensayar |
 
 Las cifras y las gráficas salen siempre de `resultados/` y de `configs/`. La diapositiva del proceso se calcula con el modelo y la canción de `configs/slides.yaml`, que fija también la configuración elegida, el resultado de referencia de la literatura, el recorte de la captura de la demo y el enlace al repositorio. Las diapositivas de test leen además las predicciones de cada semilla (`resultados/e5_frozen_all_s42_test.csv` y siguientes), y las de E5, E6 y E7 incrustan figuras de `figuras/`.
 

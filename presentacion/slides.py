@@ -47,7 +47,7 @@ DEMO_CONFIG = paths.ROOT / "configs" / "demo.yaml"
 LOGO_SCRIPT = paths.ROOT / "docs" / "logo" / "make_logos.py"
 QR = HERE / "imagenes" / "qr_repositorio.svg"
 # Figuras de figuras/ que usan las diapositivas, generadas por los notebooks y la demo.
-SLIDE_FIGURES = ("e5_aumentos", "e6_confusion", "e7_gradcam", "e7_shap")
+SLIDE_FIGURES = ("e2_e3_curvas", "e5_aumentos", "e6_confusion", "e7_gradcam", "e7_shap")
 # Ilustraciones de los separadores de las cinco primeras secciones, en imagenes/. La de la
 # demo es su captura real, recortada en closing_values.
 SECTIONS = ("01", "02", "03", "04", "05")
@@ -686,6 +686,7 @@ def closing_values(settings: dict[str, Any]) -> dict[str, str]:
         "repository_label": repository.removeprefix("https://"),
         "qr": inline_svg(QR, "qr"),
         "colab": inline_svg(HERE / "imagenes" / "colab_logo.svg", "colab"),
+        "pytorch": inline_svg(HERE / "imagenes" / "pytorch_logo.svg", "pytorch"),
         "demo_url": f"http://127.0.0.1:{demo['server_port']}",
         "demo_figure": cropped_png(paths.figures_dir() / "demo_portada.png", settings["demo_crop"]),
     }
@@ -736,6 +737,13 @@ def build(settings: dict[str, Any]) -> str:
         **figure_values(),
         **closing_values(settings),
         **example_values(settings),
+    }
+    # Espacio que no se parte delante de «%», para que el símbolo no quede solo en una línea.
+    values = {
+        key: value.replace(" %", "&nbsp;%")
+        if isinstance(value, str) and len(value) < 200
+        else value
+        for key, value in values.items()
     }
     template = Template((HERE / "template.html").read_text(encoding="utf-8"))
     return template.substitute(values)
