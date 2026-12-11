@@ -11,11 +11,25 @@ example: metal/metal.00016.wav
 # Configuración elegida en validación al cerrar E5, la que pasa a test en E6.
 chosen: configs/e5_frozen_all.yaml
 
-# Segundos que se analizan del ejemplo, como en la demo.
+# Resultado de referencia en la literatura. CNN14 con ajuste fino sobre GTZAN en el artículo
+# de PANNs (Kong et al., 2020), con validación cruzada de 10 particiones al azar de 900 y 100
+# fragmentos.
+literature:
+  accuracy: 0.915
+  source: Kong et al. (2020)
+
+# Segundos que se analizan de cada ejemplo, como en la demo.
 max_seconds: 30
 
 # Géneros que se muestran en la votación del ejemplo, los más probables primero.
 vote_top: 3
+
+# Parte de la captura de la demo (figuras/demo_portada.png) que va en su separador, en píxeles
+# (izquierda, arriba, derecha, abajo). Es el resultado del ejemplo de jazz, ampliado.
+demo_crop: [730, 280, 1690, 1000]
+
+# Repositorio que se enlaza en la diapositiva de cierre.
+repository: https://github.com/cesarsm24/genrify
 
 # Archivo que se genera, relativo a la raíz del repositorio.
 output: presentacion/presentacion.html

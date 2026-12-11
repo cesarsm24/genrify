@@ -31,7 +31,7 @@ from genrify.cli import run_name
 from genrify.config import load_config
 from genrify.data.gtzan import GENRES, genre_of, read_split
 from genrify.experiments import BASELINES, E4_BASE, E4_FACTORS, E5_FINE_TUNED, E5_FROZEN
-from genrify.prediction import build_model
+from genrify.prediction import parameter_counts
 
 logger = logging.getLogger(__name__)
 
@@ -93,14 +93,6 @@ def thousands(value: int) -> str:
     return f"{value:,}".replace(",", ".")
 
 
-def trainable_parameters(config_path: str) -> tuple[int, int]:
-    """Parámetros totales y entrenables de la red de una configuración, sin descargar pesos."""
-    model = build_model(load_config(config_path))
-    total = sum(p.numel() for p in model.parameters())
-    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    return total, trainable
-
-
 def split_table() -> str:
     """Fragmentos de cada género en cada partición de la división filtrada."""
     split = read_split()
@@ -135,7 +127,7 @@ def baselines_table() -> str:
     """E1 a E3 en validación, con los parámetros que entrena cada variante."""
     rows = []
     for config, name, experiment in BASELINES:
-        total, trainable = trainable_parameters(config)
+        total, trainable = parameter_counts(load_config(config))
         rows.append(
             {
                 "_config": config,
@@ -342,7 +334,7 @@ def key_figures() -> str:
     """Tres cifras clave para la portada del README, en una tabla centrada de una fila."""
     valid, test = overview("valid"), overview("test")
     gain = valid.loc[E4_BASE, "accuracy"] - valid.loc["configs/e1_simple_cnn.yaml", "accuracy"]
-    total, trainable = trainable_parameters(CHOSEN)
+    total, trainable = parameter_counts(load_config(CHOSEN))
     # percentage escribe un decimal con coma, así que el total entre 10⁸ da los millones.
     millions = tables.percentage(total / 1e8).replace(" %", "")
     figures_row = [

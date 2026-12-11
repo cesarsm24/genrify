@@ -14,6 +14,7 @@ from string import Template
 import numpy as np
 import pandas as pd
 import slides
+import yaml
 
 from genrify import figures
 from genrify.data.gtzan import GENRES
@@ -144,13 +145,85 @@ def test_genre_css_has_every_color() -> None:
 def test_template_holes_are_filled() -> None:
     """Todos los huecos de la plantilla tienen valor, salvo los del ejemplo, que usa el modelo."""
     template = Template((slides.HERE / "template.html").read_text(encoding="utf-8"))
+    settings = yaml.safe_load(slides.CONFIG.read_text(encoding="utf-8"))
+    chosen = settings["chosen"]
+    overview = slides.summary_by_config()
     known = {
         **slides.asset_values(),
         **slides.split_values(),
-        **slides.result_values(slides.summary_by_config(), "configs/e5_frozen_all.yaml"),
-        **slides.test_values("configs/e5_frozen_all.yaml"),
-        **slides.explainability_values(),
+        **slides.network_values(overview, chosen),
+        **slides.training_values(chosen),
+        **slides.result_values(overview, chosen),
+        **slides.test_values(chosen),
+        **slides.literature_values(settings),
+        **slides.figure_values(),
+        **slides.closing_values(settings),
     }
     missing = set(template.get_identifiers()) - set(known)
     assert missing
     assert all(name.startswith("example_") for name in missing)
+
+
+def test_logo_bars_scale_to_the_tallest() -> None:
+    """Hay una barra por género y la más alta mide lo pedido."""
+    bars = slides.logo_bars(100)
+    assert bars.count("<span") == len(GENRES)
+    assert "height: 100px" in bars
+
+
+def test_genre_tiles_have_every_genre() -> None:
+    """El mosaico tiene un recuadro por género con su clase de color."""
+    tiles = slides.genre_tiles()
+    assert all(f"tile genre-{g}" in tiles for g in GENRES)
+
+
+def test_millions_and_thousands_use_spanish_format() -> None:
+    """Las cifras de parámetros van con coma decimal y punto de miles."""
+    assert slides.millions(79_694_282) == "79,7 M"
+    assert slides.thousands(20_490) == "20.490"
+
+
+# CNN14 sin pesos preentrenados y con trozos de 1 s, para que la prueba vaya rápida.
+CNN14 = {
+    "model": "cnn14",
+    "model_params": {"freeze": True},
+    "audio": {"sample_rate": 32000, "chunk_seconds": 1.0},
+    "spectrogram": {"hop_length": 320, "n_mels": 64},
+}
+
+
+def test_feature_maps_follow_the_blocks() -> None:
+    """Hay un mapa por bloque con sus canales, y los cinco primeros reducen a la mitad."""
+    maps = slides.feature_maps(CNN14)
+    assert [channels for _, channels, _, _ in maps] == [64, 128, 256, 512, 1024, 2048]
+    assert [bands for _, _, bands, _ in maps] == [32, 16, 8, 4, 2, 2]
+    assert maps[0][3] == 50
+
+
+def test_architecture_svg_has_a_box_per_layer() -> None:
+    """Hay una caja por capa, de la entrada a la salida, con la capa nueva incluida."""
+    svg = slides.architecture_svg(CNN14, "1,0 M", "42")
+    assert svg.count('class="arch-box') == 6 + 5
+    assert "1,0 M parámetros" in svg
+    assert ">42<" in svg
+
+
+def test_confusion_points_are_sorted_shares() -> None:
+    """Cada confusión lleva su proporción y los dos géneros, la más frecuente primero."""
+    points = slides.confusion_points(predictions(), 2)
+    assert points.count('class="confusion ') == 2
+    assert points.index("30,0 %") < points.index("10,0 %")
+    assert "genre-rock" in points and "genre-blues" in points
+
+
+def test_cropped_png_keeps_the_box(tmp_path) -> None:
+    """El recorte tiene el tamaño de la caja pedida."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    path = tmp_path / "captura.png"
+    Image.new("RGB", (40, 30), "white").save(path)
+    uri = slides.cropped_png(path, [5, 5, 25, 20])
+    image = Image.open(BytesIO(base64.b64decode(uri.split(",", 1)[1])))
+    assert image.size == (20, 15)

@@ -17,7 +17,7 @@ import torch
 from conftest import CONFIG, SR
 
 from genrify.data.gtzan import GENRES
-from genrify.prediction import GenreClassifier, build_model, central_excerpt
+from genrify.prediction import GenreClassifier, build_model, central_excerpt, parameter_counts
 
 PREDICTION_CONFIG = {**CONFIG, "model": "simple_cnn", "model_params": {"channels": [4, 8]}}
 
@@ -100,3 +100,11 @@ def test_build_model_skips_pretrained_weights() -> None:
     config = {**PREDICTION_CONFIG, "model": "resnet18", "model_params": {"freeze": True}}
     model = build_model(config)
     assert model.classifier[-1].out_features == len(GENRES)
+
+
+def test_parameter_counts_of_a_frozen_network() -> None:
+    """Con la red congelada solo cuentan como entrenables los pesos de la capa nueva."""
+    config = {**PREDICTION_CONFIG, "model": "resnet18", "model_params": {"freeze": True}}
+    total, trainable = parameter_counts(config)
+    assert trainable == 512 * len(GENRES) + len(GENRES)
+    assert total > trainable

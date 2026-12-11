@@ -7,6 +7,8 @@ Además de los cambios, se anotan las decisiones tomadas y los hallazgos que mer
 ## [Sin publicar]
 
 ### Añadido
+- Presentación rehecha con el estilo de los separadores de sección. Portada centrada con el logo horizontal y, al pie, los de la UEx y la EPCC, índice, separadores con una ilustración de cada bloque y la captura real de la demo y diapositivas nuevas sobre GTZAN, el 91,5 % de PANNs (Kong et al., 2020) con particiones al azar frente al 80,7 % con la división filtrada, las tres redes, el diagrama de CNN14 con sus ajustes de entrenamiento, la línea de experimentos con el entorno de Google Colab, la matriz de confusión con las tres confusiones más frecuentes, la explicabilidad, la demo, las referencias y el cierre con el código QR del repositorio. El diagrama de CNN14 se dibuja pasando un trozo por la red, así que muestra siempre los canales y el tamaño reales de cada bloque. Las cifras de parámetros y de entrenamiento salen del YAML y de la red.
+- `prediction.parameter_counts`, que cuenta los parámetros totales y entrenables de la red de una configuración sin descargar pesos. Lo usan la memoria y la presentación.
 - Memoria en Markdown en `memoria/`, en diez capítulos con figuras, diagramas Mermaid y navegación entre capítulos. Sustituye a la memoria en LaTeX.
 - `uv run poe docs` (`memoria/fill_tables.py`) rellena las tablas de la memoria y del README desde `resultados/` con `genrify.tables`, entre marcas `<!-- tabla:... -->`. Un test comprueba que las tablas escritas coinciden con los resultados guardados.
 - `genrify.experiments` con el nombre visible de cada configuración, que comparten la presentación y la memoria, y `tables.points` para las diferencias en puntos.

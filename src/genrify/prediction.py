@@ -186,3 +186,11 @@ def build_model(config: dict[str, Any]) -> nn.Module:
     if "pretrained" in inspect.signature(MODELS[config["model"]]).parameters:
         params["pretrained"] = False
     return create_model({**config, "model_params": params}, n_classes=len(GENRES))
+
+
+def parameter_counts(config: dict[str, Any]) -> tuple[int, int]:
+    """Parámetros totales y entrenables de la red de una configuración, sin descargar pesos."""
+    model = build_model(config)
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return total, trainable

@@ -8,8 +8,8 @@ Curso:      2026/2027
 Licencia:   MIT
 
 Las diapositivas están en template.html. Este script rellena sus huecos con la fuente Inter, los
-logos, las gráficas en SVG y las cifras, que salen siempre de resultados/resumen.csv. Así, cuando
-llegan resultados nuevos, basta con volver a ejecutarlo («uv run poe slides»).
+logos, las gráficas en SVG y las cifras, que salen siempre de resultados/ y de configs/. Así,
+cuando llegan resultados nuevos, basta con volver a ejecutarlo («uv run poe slides»).
 """
 
 import base64
@@ -23,25 +23,34 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import torch
 import yaml
 from matplotlib.figure import Figure
+from PIL import Image
+from torch import nn
 
 from genrify import figures, paths, tables
 from genrify.cli import run_name
 from genrify.config import load_config
 from genrify.data.audio import load_audio
 from genrify.data.gtzan import GENRES, genre_of, read_split
+from genrify.data.spectrogram import chunk_frames
 from genrify.environment import select_device
 from genrify.experiments import BASELINES, E4_BASE, E4_FACTORS, E5_FINE_TUNED, E5_FROZEN
-from genrify.prediction import GenreClassifier, Prediction
+from genrify.prediction import GenreClassifier, Prediction, build_model, parameter_counts
 
 logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).resolve().parent
 CONFIG = paths.ROOT / "configs" / "slides.yaml"
+DEMO_CONFIG = paths.ROOT / "configs" / "demo.yaml"
 LOGO_SCRIPT = paths.ROOT / "docs" / "logo" / "make_logos.py"
-# Primer parche del SVG del logo que es una barra (los anteriores son el fondo y los ejes).
-LOGO_FIRST_BAR = 3
+QR = HERE / "imagenes" / "qr_repositorio.svg"
+# Figuras de figuras/ que usan las diapositivas, generadas por los notebooks y la demo.
+SLIDE_FIGURES = ("e5_aumentos", "e6_confusion", "e7_gradcam", "e7_shap")
+# Ilustraciones de los separadores de las cinco primeras secciones, en imagenes/. La de la
+# demo es su captura real, recortada en closing_values.
+SECTIONS = ("01", "02", "03", "04", "05")
 
 # Medidas del lienzo de cada diapositiva, en píxeles. El navegador lo escala a la pantalla.
 SLIDE_WIDTH = 1920
@@ -109,7 +118,8 @@ def baseline_chart(overview: pd.DataFrame) -> str:
         )
     axis = f'<line class="axis" x1="{label_width}" x2="{label_width}" y1="0" y2="{height}"/>'
     return (
-        f'<svg class="chart" viewBox="0 0 {label_width + bar_width + 240} {height}"'
+        '<svg class="chart" preserveAspectRatio="xMinYMid meet"'
+        f' viewBox="0 0 {label_width + bar_width + 240} {height}"'
         f' role="img" aria-label="Accuracy por canción en validación de E1 a E3">'
         f"{''.join(parts)}{axis}</svg>"
     )
@@ -183,7 +193,8 @@ def factor_chart(
         )
     width = 120 + len(factors) * (panel + gap)
     return (
-        f'<svg class="chart" viewBox="0 0 {width:.0f} {height + 40}" role="img"'
+        '<svg class="chart" preserveAspectRatio="xMinYMid meet"'
+        f' viewBox="0 0 {width:.0f} {height + 40}" role="img"'
         f' aria-label="{escape(label)}">{"".join(parts)}</svg>'
     )
 
@@ -236,7 +247,8 @@ def recall_chart(predictions: pd.DataFrame) -> str:
     axis = f'<line class="axis" x1="0" x2="{column * len(order)}" y1="{height - bottom}"'
     axis += f' y2="{height - bottom}"/>'
     return (
-        f'<svg class="chart" viewBox="0 0 {column * len(order)} {height}" role="img"'
+        '<svg class="chart" preserveAspectRatio="xMinYMid meet"'
+        f' viewBox="0 0 {column * len(order)} {height}" role="img"'
         f' aria-label="Recall por canción de cada género en test">{"".join(parts)}{axis}</svg>'
     )
 
@@ -247,6 +259,28 @@ def top_confusions(predictions: pd.DataFrame, count: int) -> list[tuple[str, str
     shares = errors.groupby(["genre", "predicted"]).size() / predictions["genre"].value_counts()
     shares = shares.dropna().sort_values(ascending=False, kind="stable").head(count)
     return [(real, predicted, share) for (real, predicted), share in shares.items()]
+
+
+def confusion_points(predictions: pd.DataFrame, count: int) -> str:
+    """Las confusiones más frecuentes, cada una con su proporción y los colores de sus géneros."""
+    rows = []
+    for i, (real, predicted, share) in enumerate(top_confusions(predictions, count)):
+        names = figures.GENRE_NAMES[real], figures.GENRE_NAMES[predicted]
+        rows.append(
+            f'<div class="confusion rise" style="--i: {i + 1}">'
+            f"<b>{tables.percentage(share)}</b>"
+            f'<p><span class="genre-{real}">{names[0]}</span> como'
+            f' <span class="genre-{predicted}">{names[1].lower()}</span></p></div>'
+        )
+    return "".join(rows)
+
+
+def cropped_png(path: Path, box: list[int]) -> str:
+    """PNG recortado a la caja (izquierda, arriba, derecha, abajo), como data URI."""
+    buffer = io.BytesIO()
+    with Image.open(path) as image:
+        image.crop(tuple(box)).save(buffer, format="PNG", optimize=True)
+    return data_uri(buffer.getvalue(), "image/png")
 
 
 def waveform_svg(signal: np.ndarray, columns: int = 480) -> str:
@@ -263,9 +297,9 @@ def waveform_svg(signal: np.ndarray, columns: int = 480) -> str:
     )
 
 
-def spectrogram_png(prediction: Prediction) -> str:
+def spectrogram_png(prediction: Prediction, size: tuple[float, float] = (14, 3.2)) -> str:
     """Espectrograma mel del ejemplo como imagen sin ejes, con la escala de la identidad."""
-    fig = Figure(figsize=(14, 3.2), dpi=100)
+    fig = Figure(figsize=size, dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     # Sin recortar los extremos casi todo queda en el mismo tono de azul.
     low, high = np.percentile(prediction.spectrogram, figures.SPECTROGRAM_PERCENTILES)
@@ -333,41 +367,37 @@ def logo_heights() -> list[int]:
     return module.HEIGHTS
 
 
-def logo_bars() -> str:
-    """Las barras del logo en HTML, para los separadores de sección."""
+def logo_bars(height: int) -> str:
+    """Las barras del logo en tinta, con la altura en píxeles de la más alta.
+
+    Son el adorno fijo de la esquina de cada diapositiva. Van en tinta para que el color quede
+    solo para lo que significa un género.
+    """
     heights = logo_heights()
     top = max(heights)
     return "".join(
-        f'<span class="genre-{g}" style="height: {h / top * 100:.1f}%; --i: {i}"></span>'
-        for i, (g, h) in enumerate(zip(GENRES, heights, strict=True))
+        f'<span style="height: {h / top * height:.0f}px; --i: {i}"></span>'
+        for i, h in enumerate(heights)
     )
 
 
-def cover_bars_css() -> str:
-    """Animación de las barras del logo de la portada, que suben una detrás de otra.
-
-    En el SVG que genera matplotlib cada barra es un parche numerado. Los dos primeros son el
-    fondo y los ejes, así que las barras van del patch_3 al patch_12.
-    """
-    selectors = [f".logo #patch_{i + LOGO_FIRST_BAR} path" for i in range(len(GENRES))]
-    rules = [
-        f"{', '.join(selectors)} {{ transform-box: fill-box; transform-origin: bottom; }}",
-        f".cover.is-active :is({', '.join(selectors)}) "
-        "{ animation: rise 0.9s var(--ease) both; }",
-    ]
-    rules += [
-        f".cover.is-active {selector} {{ animation-delay: {i * 0.07:.2f}s; }}"
-        for i, selector in enumerate(selectors)
-    ]
-    return "\n".join(rules)
-
-
-def genre_chips() -> str:
-    """Los diez géneros con su color, en el orden fijo de la identidad visual."""
+def genre_tiles() -> str:
+    """Mosaico de los diez géneros con su color, en el orden fijo de la identidad visual."""
     return "".join(
-        f'<span class="chip genre-{g}" style="--i: {i}">{figures.GENRE_NAMES[g]}</span>'
+        f'<span class="tile genre-{g}" style="--i: {i}">{figures.GENRE_NAMES[g]}</span>'
         for i, g in enumerate(GENRES)
     )
+
+
+def millions(value: int) -> str:
+    """Número de parámetros en millones con un decimal y coma, como «79,7 M»."""
+    # percentage escribe un decimal con coma, así que el total entre 10⁸ da los millones.
+    return tables.percentage(value / 1e8).replace(" %", " M")
+
+
+def thousands(value: int) -> str:
+    """Entero con punto de miles, como en el resto de textos en español."""
+    return f"{value:,}".replace(",", ".")
 
 
 def example_values(settings: dict[str, Any]) -> dict[str, str]:
@@ -392,6 +422,164 @@ def example_values(settings: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def network_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
+    """Tamaño y accuracy de cada red para sus tarjetas, y el diagrama de la elegida.
+
+    Args:
+        overview: Resumen por configuración de summary_by_config.
+        chosen: Configuración elegida en validación, de la que se cuentan los parámetros
+            entrenados.
+    """
+    values = {}
+    for key, config in (
+        ("cnn", "configs/e1_simple_cnn.yaml"),
+        ("resnet", "configs/e2_resnet_fine_tuned.yaml"),
+        ("cnn14", E4_BASE),
+    ):
+        total, _ = parameter_counts(load_config(config))
+        values[f"{key}_parameters"] = millions(total)
+        values[f"{key}_accuracy"] = tables.percentage(overview.loc[config, "accuracy"])
+    config = load_config(chosen)
+    total, trainable = parameter_counts(config)
+    values["chosen_trainable"] = thousands(trainable)
+    values["chosen_parameters"] = millions(total)
+    values["architecture"] = architecture_svg(
+        config, millions(total - trainable), thousands(trainable)
+    )
+    return values
+
+
+def feature_maps(config: dict[str, Any]) -> list[tuple[str, int, int, int]]:
+    """Canales, bandas y columnas a la salida de cada bloque convolucional de la red.
+
+    Se obtienen pasando por la red un trozo vacío del tamaño de la configuración, así que el
+    diagrama dibuja siempre la red tal como está en el código.
+
+    Returns:
+        Una tupla (nombre, canales, bandas, columnas) por bloque, en orden.
+    """
+    model = build_model(config).eval()
+    spectrogram = config["spectrogram"]
+    frames = chunk_frames(
+        config["audio"]["chunk_seconds"], config["audio"]["sample_rate"], spectrogram["hop_length"]
+    )
+    shapes: list[tuple[str, int, int, int]] = []
+    # Los mapas de CNN14 tienen el tiempo antes que la frecuencia.
+    time_major = getattr(model, "time_major", False)
+
+    def record(name: str):
+        def hook(module: nn.Module, inputs: Any, output: torch.Tensor) -> None:
+            channels, first, second = output.shape[1:]
+            bands, columns = (second, first) if time_major else (first, second)
+            shapes.append((name, channels, bands, columns))
+
+        return hook
+
+    blocks = [(n, m) for n, m in model.named_children() if n.startswith("conv_block")]
+    handles = [module.register_forward_hook(record(name)) for name, module in blocks]
+    with torch.no_grad():
+        model(torch.zeros(1, 1, spectrogram["n_mels"], frames))
+    for handle in handles:
+        handle.remove()
+    return shapes
+
+
+def architecture_svg(config: dict[str, Any], frozen: str, trainable: str) -> str:
+    """Diagrama de la red de una configuración, de la entrada a los géneros.
+
+    Cada bloque convolucional es un rectángulo cuya altura crece con las bandas que conserva y
+    cuya anchura crece con sus canales, las dos en escala logarítmica. La parte congelada va
+    sobre una banda gris y la capa nueva, en tinta.
+
+    Args:
+        config: Configuración de la red.
+        frozen: Parámetros de la parte congelada, ya con formato.
+        trainable: Parámetros que se entrenan, ya con formato.
+    """
+    maps = feature_maps(config)
+    spectrogram = config["spectrogram"]
+    frames = chunk_frames(
+        config["audio"]["chunk_seconds"], config["audio"]["sample_rate"], spectrogram["hop_length"]
+    )
+    mid = 180
+    # Separación entre cajas. Las últimas llevan rótulos largos y necesitan más sitio.
+    gap, wide = 76, 150
+    parts = []
+
+    def box(x: float, w: float, h: float, cls: str, i: int) -> str:
+        return (
+            f'<rect class="arch-box {cls}" style="--i: {i}" x="{x:.0f}" y="{mid - h / 2:.0f}"'
+            f' width="{w:.0f}" height="{h:.0f}" rx="10"/>'
+        )
+
+    def label(x: float, y: float, text: str, cls: str, i: int) -> str:
+        return (
+            f'<text class="{cls}" style="--i: {i}" x="{x:.0f}" y="{y:.0f}"'
+            f' text-anchor="middle">{text}</text>'
+        )
+
+    def layer(x: float, w: float, h: float, cls: str, i: int, title: str, note: str = "") -> float:
+        """Dibuja una caja con su rótulo encima y su nota debajo, y devuelve dónde acaba."""
+        parts.append(box(x, w, h, cls, i))
+        parts.append(label(x + w / 2, mid - 128, title, "arch-title", i))
+        if note:
+            parts.append(label(x + w / 2, mid + 150, note, "arch-note", i))
+        return x + w
+
+    x = layer(0, 140, 220, "input", 0, "Entrada", f"{spectrogram['n_mels']} × {frames}")
+    start = x + gap / 2
+    for k, (_, channels, bands, columns) in enumerate(maps, 1):
+        w = 30 + 12 * np.log2(channels / 32)
+        h = 50 + 30 * np.log2(bands)
+        x = layer(x + gap, w, h, "block", k, thousands(channels), f"{bands} × {columns}")
+    k = len(maps) + 1
+    x = layer(x + wide - 20, 34, 100, "block", k, "Pooling")
+    x = layer(x + wide, 34, 220, "block", k + 1, "Embedding", thousands(maps[-1][1]))
+    end = x + wide / 2 - 10
+    x = layer(x + wide, 34, 130, "new", k + 2, "Capa nueva", trainable)
+    output = x + wide - 40
+    parts.append(box(output, 210, 130, "output", k + 3))
+    parts.append(label(output + 105, mid + 11, f"{len(GENRES)} géneros", "arch-output", k + 3))
+    width = output + 210
+    band = (
+        f'<rect class="arch-band" x="{start:.0f}" y="{mid - 166}" width="{end - start:.0f}"'
+        f' height="332" rx="22"/>'
+        f'<text class="arch-band-label" x="{(start + end) / 2:.0f}" y="{mid + 210}"'
+        f' text-anchor="middle">CNN14 de AudioSet, congelada. {frozen} parámetros</text>'
+    )
+    # Una línea recorre la red por detrás de las cajas y marca el sentido de los datos.
+    link = f'<line class="arch-link" x1="140" x2="{output:.0f}" y1="{mid}" y2="{mid}"/>'
+    return (
+        '<svg class="chart arch" preserveAspectRatio="xMinYMid meet"'
+        f' viewBox="-10 0 {width + 20:.0f} {mid + 230}" role="img"'
+        ' aria-label="Arquitectura de CNN14 con la capa nueva">'
+        f"{band}{link}{''.join(parts)}</svg>"
+    )
+
+
+def training_values(chosen: str) -> dict[str, str]:
+    """Ajustes de entrenamiento de la configuración elegida, leídos de su YAML y de su red."""
+    config = load_config(chosen)
+    training = config["training"]
+    # El dropout del embedding es un parámetro de la red con valor por defecto, no del YAML.
+    model = build_model(config)
+    dropout = getattr(model, "dropout", None)
+    if dropout is None:
+        dropout = next(m.p for m in model.modules() if isinstance(m, nn.Dropout))
+
+    def decimal(value: float) -> str:
+        return f"{value:g}".replace(".", ",")
+
+    return {
+        "train_learning_rate": decimal(training["learning_rate"]),
+        "train_epochs": str(training["epochs"]),
+        "train_label_smoothing": decimal(training["label_smoothing"]),
+        "train_dropout": decimal(dropout),
+        "train_seeds": str(len(config["seeds"])),
+        "train_batch": str(config["loader"]["batch_size"]),
+    }
+
+
 def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
     """Cifras de los resultados que aparecen en el texto de las diapositivas.
 
@@ -403,13 +591,14 @@ def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
     e3 = overview.loc[E4_BASE]
     best = overview.loc[chosen]
     fine_tuned = overview.loc[E5_FINE_TUNED]
-    gain = (e3["accuracy"] - e1) * 100
+    e3_fine_tuned = overview.loc["configs/e3_cnn14_fine_tuned.yaml", "accuracy"]
     return {
         "e1_accuracy": tables.percentage(e1),
         "e3_accuracy": tables.percentage(e3["accuracy"], e3["accuracy_std"]),
-        "e3_gain": f"{gain:.0f}",
+        "e3_gain": tables.points(e3["accuracy"] - e1).lstrip("+"),
+        "e3_fine_tuned_loss": tables.points(e3["accuracy"] - e3_fine_tuned).lstrip("+"),
         "baseline_chart": baseline_chart(overview),
-        "e4_chart": factor_chart(overview, E4_FACTORS, E4_BASE),
+        "e4_chart": factor_chart(overview, E4_FACTORS, E4_BASE, height=500),
         "e5_chart": factor_chart(
             overview,
             E5_FROZEN,
@@ -419,7 +608,7 @@ def result_values(overview: pd.DataFrame, chosen: str) -> dict[str, str]:
             height=430,
         ),
         "chosen_accuracy": tables.percentage(best["accuracy"], best["accuracy_std"]),
-        "chosen_gain": f"{(best['accuracy'] - e3['accuracy']) * 100:.1f}".replace(".", ","),
+        "chosen_gain": tables.points(best["accuracy"] - e3["accuracy"]).lstrip("+"),
         "e5_fine_tuned_accuracy": tables.percentage(
             fine_tuned["accuracy"], fine_tuned["accuracy_std"]
         ),
@@ -438,27 +627,29 @@ def test_values(chosen: str) -> dict[str, str]:
     songs = len(predictions) / test["seeds"]
     # Error típico de una proporción con ese número de canciones, en puntos.
     sampling = np.sqrt(test["accuracy"] * (1 - test["accuracy"]) / songs) * 100
-    (first, first_to, first_share), (second, second_to, second_share) = top_confusions(
-        predictions, 2
-    )
-    names = {genre: figures.GENRE_NAMES[genre].lower() for genre in GENRES}
-    worst = genre_recall(predictions).index[-1]
+    recall = genre_recall(predictions)
+    worst = recall.index[-1]
     return {
         "test_accuracy": tables.percentage(test["accuracy"]),
         "test_accuracy_std": tables.percentage(test["accuracy_std"]).replace(" %", ""),
         "test_f1": tables.percentage(test["f1_macro"]),
         "test_f1_std": tables.percentage(test["f1_macro_std"]).replace(" %", ""),
         "valid_accuracy": tables.percentage(valid["accuracy"]),
-        "test_gap": f"{(test['accuracy'] - valid['accuracy']) * 100:.1f}".replace(".", ","),
+        "test_gap": tables.points(test["accuracy"] - valid["accuracy"]).lstrip("+"),
         "test_sampling": f"{sampling:.1f}".replace(".", ","),
         "recall_chart": recall_chart(predictions),
         "worst_genre": figures.GENRE_NAMES[worst],
-        "first_confusion": (
-            f"Un {tables.percentage(first_share)} de las canciones de {names[first]} acaba en"
-            f" {names[first_to]}."
-        ),
-        "second_confusion": f"Un {tables.percentage(second_share)} de las de {names[second]}, en"
-        f" {names[second_to]}.",
+        "worst_recall": tables.percentage(recall[worst]),
+        "confusion_points": confusion_points(predictions, 3),
+    }
+
+
+def literature_values(settings: dict[str, Any]) -> dict[str, str]:
+    """Resultado de referencia en la literatura, con su fuente."""
+    literature = settings["literature"]
+    return {
+        "literature_accuracy": tables.percentage(literature["accuracy"]),
+        "literature_source": literature["source"],
     }
 
 
@@ -466,19 +657,37 @@ def split_values() -> dict[str, str]:
     """Tamaño de cada partición de la división filtrada."""
     split = read_split()
     total = sum(len(clips) for clips in split.values())
-    values = {"split_total": f"{total:,}".replace(",", ".")}
+    values = {"split_total": thousands(total)}
     for name, clips in split.items():
         values[f"split_{name}"] = str(len(clips))
         values[f"split_{name}_share"] = f"{len(clips) / total * 100:.2f}"
     return values
 
 
-def explainability_values() -> dict[str, str]:
-    """Figuras de E7 que genera el notebook 06, incrustadas en la presentación."""
+def figure_values() -> dict[str, str]:
+    """Figuras de figuras/ y las ilustraciones de los separadores, incrustadas."""
     folder = paths.figures_dir()
-    return {
+    values = {
         f"{name}_figure": data_uri((folder / f"{name}.png").read_bytes(), "image/png")
-        for name in ("e7_gradcam", "e7_shap")
+        for name in SLIDE_FIGURES
+    }
+    for section in SECTIONS:
+        image = HERE / "imagenes" / f"seccion_{section}.png"
+        values[f"seccion_{section}"] = data_uri(image.read_bytes(), "image/png")
+    return values
+
+
+def closing_values(settings: dict[str, Any]) -> dict[str, str]:
+    """Enlace al repositorio, su código QR, la dirección de la demo y su captura."""
+    demo = yaml.safe_load(DEMO_CONFIG.read_text(encoding="utf-8"))
+    repository = settings["repository"]
+    return {
+        "repository": repository,
+        "repository_label": repository.removeprefix("https://"),
+        "qr": inline_svg(QR, "qr"),
+        "colab": inline_svg(HERE / "imagenes" / "colab_logo.svg", "colab"),
+        "demo_url": f"http://127.0.0.1:{demo['server_port']}",
+        "demo_figure": cropped_png(paths.figures_dir() / "demo_portada.png", settings["demo_crop"]),
     }
 
 
@@ -487,9 +696,11 @@ def asset_values() -> dict[str, str]:
     font = paths.ROOT / "docs" / "fuente" / "inter_variable.woff2"
     return {
         "font": data_uri(font.read_bytes(), "font/woff2"),
-        "logo": inline_svg(paths.ROOT / "docs" / "logo" / "genrify_horizontal_claro.svg", "logo"),
+        "logo_main": inline_svg(
+            paths.ROOT / "docs" / "logo" / "genrify_horizontal.svg", "logo-main"
+        ),
         "icon": data_uri(
-            (paths.ROOT / "docs" / "logo" / "genrify_icono.png").read_bytes(), "image/png"
+            (paths.ROOT / "docs" / "logo" / "genrify_icono.svg").read_bytes(), "image/svg+xml"
         ),
         "uex": data_uri(
             (HERE / "imagenes" / "uex_logotipo_horizontal.png").read_bytes(), "image/png"
@@ -498,9 +709,8 @@ def asset_values() -> dict[str, str]:
             (paths.ROOT / "memoria" / "imagenes" / "epcc_logo.png").read_bytes(), "image/png"
         ),
         "genre_css": genre_css(),
-        "genre_chips": genre_chips(),
-        "logo_bars": logo_bars(),
-        "cover_bars": cover_bars_css(),
+        "genre_tiles": genre_tiles(),
+        "corner_bars": logo_bars(180),
         "ink": figures.INK,
         "text": figures.TEXT,
         "muted": figures.TEXT_SECONDARY,
@@ -514,12 +724,17 @@ def asset_values() -> dict[str, str]:
 def build(settings: dict[str, Any]) -> str:
     """HTML completo de la presentación."""
     overview = summary_by_config()
+    chosen = settings["chosen"]
     values = {
         **asset_values(),
         **split_values(),
-        **result_values(overview, settings["chosen"]),
-        **test_values(settings["chosen"]),
-        **explainability_values(),
+        **network_values(overview, chosen),
+        **training_values(chosen),
+        **result_values(overview, chosen),
+        **test_values(chosen),
+        **literature_values(settings),
+        **figure_values(),
+        **closing_values(settings),
         **example_values(settings),
     }
     template = Template((HERE / "template.html").read_text(encoding="utf-8"))
