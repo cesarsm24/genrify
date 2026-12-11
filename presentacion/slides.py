@@ -687,6 +687,8 @@ def closing_values(settings: dict[str, Any]) -> dict[str, str]:
         "qr": inline_svg(QR, "qr"),
         "colab": inline_svg(HERE / "imagenes" / "colab_logo.svg", "colab"),
         "pytorch": inline_svg(HERE / "imagenes" / "pytorch_logo.svg", "pytorch"),
+        "uv": inline_svg(HERE / "imagenes" / "uv_logo.svg", "uv"),
+        "yaml": inline_svg(HERE / "imagenes" / "yaml_icono.svg", "yaml"),
         "demo_url": f"http://127.0.0.1:{demo['server_port']}",
         "demo_figure": cropped_png(paths.figures_dir() / "demo_portada.png", settings["demo_crop"]),
     }

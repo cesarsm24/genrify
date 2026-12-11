@@ -29,6 +29,8 @@ Genera `presentacion.html`, un único archivo con la fuente, los logos y las gr�
 | `imagenes/qr_repositorio.svg` | Código QR del repositorio |
 | `imagenes/colab_logo.svg` | Logo de Google Colab en SVG, para el entorno de entrenamiento |
 | `imagenes/pytorch_logo.svg` | Logo de PyTorch, redibujado en SVG, para la diapositiva del código |
+| `imagenes/uv_logo.svg` | Logo de uv, redibujado en SVG, para la diapositiva del código |
+| `imagenes/yaml_icono.svg` | Icono de archivo YAML, redibujado en SVG, para la diapositiva del código |
 | `guion/guion.py` | Guion de la exposición, con lo que se dice en cada diapositiva y su tiempo. Genera `guion.html`, que se imprime a PDF |
 | `guion/guion.pdf` | Guion en PDF, para tenerlo a mano al ensayar |
 

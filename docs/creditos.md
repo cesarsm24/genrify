@@ -44,5 +44,7 @@ El código de este repositorio se publica con licencia MIT (ver [`LICENSE`](../L
 | Universidad de Extremadura y Escuela Politécnica de Cáceres | Portada de la memoria y de la presentación | Marcas de la UEx, usadas solo para identificar el trabajo académico | Sin comprobar las normas de uso de la marca |
 | Google Colab (`presentacion/imagenes/colab_logo.svg`) | Diapositiva del entorno de entrenamiento | Marca de Google, usada solo para nombrar el servicio | Sin comprobar las normas de uso de la marca |
 | PyTorch (redibujado en `presentacion/imagenes/pytorch_logo.svg`) | Diapositiva del código | Marca de la Linux Foundation, usada solo para nombrar el framework | Sin comprobar las normas de uso de la marca |
+| uv (redibujado en `presentacion/imagenes/uv_logo.svg`) | Diapositiva del código | Marca de Astral, usada solo para nombrar la herramienta | Sin comprobar las normas de uso de la marca |
+| Icono de archivo YAML (redibujado en `presentacion/imagenes/yaml_icono.svg`) | Diapositiva del código | Icono genérico de un paquete de iconos, facilitado por el autor | Sin comprobar el origen ni la licencia |
 
 Cada recurso nuevo se añade a esta página antes de usarlo, con su licencia comprobada en la fuente.
