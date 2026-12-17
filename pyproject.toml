@@ -1,0 +1,87 @@
+[project]
+name = "genrify"
+version = "0.1.0"
+description = "Clasificación de géneros musicales con redes convolucionales y transfer learning sobre espectrogramas"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "César Sánchez Montes" }]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "torch",
+    "torchvision",
+    "librosa",
+    "soundfile",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "matplotlib",
+    "seaborn",
+    "pyyaml",
+    "tqdm",
+    "shap",
+    "gradio",
+]
+
+[project.scripts]
+genrify = "genrify.cli:main"
+
+[dependency-groups]
+dev = [
+    "jupyter",
+    "poethepoet>=0.49.0",
+    "pre-commit",
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/genrify"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade, bugbear, simplify y nombres PEP 8
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "N", "ERA"]
+
+[tool.ruff.lint.per-file-ignores]
+# En los notebooks es habitual importar a mitad del cuaderno
+"*.ipynb" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# La demo y la memoria no son paquetes, así que sus módulos se importan desde su carpeta.
+pythonpath = ["demo", "memoria"]
+
+# Tareas del proyecto. Se lanzan igual en macOS, Linux y Windows con «uv run poe <tarea>».
+[tool.poe.tasks]
+install = { sequence = [{ cmd = "uv sync" }, { cmd = "pre-commit install" }], help = "Instala el entorno y los hooks de pre-commit" }
+lint = { cmd = "ruff check .", help = "Busca errores y problemas de estilo" }
+format = { sequence = [{ cmd = "ruff format ." }, { cmd = "ruff check --fix ." }], help = "Formatea el código y corrige lo automático" }
+test = { cmd = "pytest", help = "Ejecuta los tests" }
+download-data = { cmd = "python -m genrify.data.download", help = "Descarga y comprueba GTZAN desde Hugging Face" }
+prepare-data = { cmd = "python -m genrify.data.dataset", help = "Calcula y guarda los espectrogramas de GTZAN" }
+download-models = { cmd = "python -m genrify.weights", help = "Descarga y comprueba los pesos publicados del modelo final" }
+demo = { cmd = "python demo/app.py", help = "Abre la demo de Gradio en local" }
+docs = { cmd = "python memoria/fill_tables.py", help = "Rellena las tablas de la memoria y del README desde los resultados" }
+check = { sequence = [{ cmd = "ruff format --check ." }, { cmd = "ruff check ." }, { cmd = "pytest" }], help = "Formato, estilo y tests, como en la CI" }
+
+# PyTorch con CUDA en Windows. En PyPI la versión para Windows es solo CPU.
+# En macOS (MPS) y Linux (CUDA) sirve la versión de PyPI.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]

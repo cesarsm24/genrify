@@ -1,0 +1,29 @@
+# Demo de Gradio (demo/app.py). No hereda de base.yaml, porque la configuración del modelo
+# viaja dentro de su archivo de pesos.
+
+# Pesos que usa la demo, en modelos/. Son los de la primera semilla de la configuración elegida
+# al cerrar E5, CNN14 congelada con las tres técnicas de data augmentation.
+weights: e5_frozen_all_s42.pt
+
+# Duración máxima que se analiza, en segundos. De un audio más largo se toman los segundos
+# centrales. GTZAN son fragmentos de 30 s, así que se analiza lo mismo que en la evaluación
+# por canción.
+max_seconds: 30
+
+# Ejemplos ensayados, uno por género, elegidos de una partición que la red no ha visto al
+# entrenar. La semilla fija cuáles salen y en qué orden.
+examples:
+  partition: test
+  per_genre: 1
+  seed: 42
+
+# Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
+device: auto
+
+# Gradio copia cada audio que se sube o se reproduce en una carpeta temporal del sistema. Esas
+# copias se borran cuando cumplen este tiempo, en segundos, y todas al cerrar la demo, así que
+# los audios propios no se quedan guardados en el equipo.
+cache_seconds: 3600
+
+# Puerto local de la app. Sin conexión se abre en http://127.0.0.1:7860.
+server_port: 7860

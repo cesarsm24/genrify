@@ -1,0 +1,57 @@
+# E7. Grad-CAM y SHAP sobre la red elegida (notebooks/06_e7_explicabilidad.ipynb). No hereda de
+# base.yaml, porque la configuración del modelo viaja dentro de su archivo de pesos.
+
+# Configuración elegida al cerrar E5 y semilla que se explica. Es la primera, la misma que usa
+# la demo, porque explicar las tres a la vez daría tres respuestas distintas a la misma pregunta.
+# La misma semilla elige las canciones de referencia de SHAP.
+config: configs/e5_frozen_all.yaml
+seed: 42
+
+# Partición de las canciones que se explican. Se eligen con las predicciones que guardó E6
+# (resultados/e5_frozen_all_s42_test.csv), así que la explicación no toma ninguna decisión nueva
+# con el test.
+split: test
+
+# Segundos centrales que se analizan de cada canción, como en la demo.
+max_seconds: 30
+
+# Capa convolucional de la que sale el mapa Grad-CAM en cada arquitectura. En CNN14 la última
+# capa solo conserva dos bandas de frecuencia, así que se usa la salida del cuarto bloque, con
+# cuatro bandas y un dieciseisavo de las columnas.
+gradcam_layers:
+  simple_cnn: features.3
+  resnet18: backbone.layer4
+  cnn14: conv_block4
+
+# Transparencia del mapa Grad-CAM sobre el espectrograma en grises.
+overlay_alpha: 0.55
+
+# Canciones bien clasificadas de cada género que se explican con SHAP, las de mayor
+# probabilidad. Con un trozo de cada una, el más seguro.
+shap_songs_per_genre: 5
+
+# Canciones de entrenamiento de cada género cuyo trozo central forma el conjunto de referencia
+# de SHAP. Los valores explican la diferencia entre la puntuación del trozo y la media de la
+# puntuación en esta referencia.
+background_songs_per_genre: 2
+
+# Muestras con las que GradientExplainer estima cada valor, y cuántas pasan juntas por la red.
+shap_samples: 200
+shap_batch_size: 8
+
+# Bloque de bandas y columnas (impares) con el que se promedia el mapa SHAP al dibujarlo.
+shap_display_pool: [3, 15]
+
+# Rangos de frecuencia en Hz con los que se resume SHAP, de graves a agudos. El primer y el
+# último límite solo dan nombre al rango, y la frecuencia mínima y máxima son las del modelo.
+frequency_bands: [0, 250, 1000, 4000, 16000]
+
+# Confusión de E6 cuyos errores se explican, género real y género predicho, y cuántas
+# canciones se muestran (las de mayor probabilidad del género equivocado).
+error:
+  real: rock
+  predicted: blues
+  songs: 3
+
+# Géneros del ejemplo que compara Grad-CAM y SHAP sobre el mismo trozo.
+comparison_genres: [classical, metal, hiphop]

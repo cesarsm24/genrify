@@ -1,0 +1,11 @@
+# E1. CNN propia entrenada desde cero, sin ningún conocimiento previo.
+base: base.yaml
+experiment: e1
+model: simple_cnn
+variant: base
+
+model_params:
+  # Canales de salida de los cuatro bloques convolucionales.
+  channels: [32, 64, 128, 256]
+  # Probabilidad de dropout antes de la capa lineal.
+  dropout: 0.3

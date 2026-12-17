@@ -1,0 +1,12 @@
+# E2. ResNet-18 preentrenada con ImageNet y congelada. Solo se entrena la capa final nueva,
+# así que la red se usa como extractor de características fijo.
+base: base.yaml
+experiment: e2
+model: resnet18
+variant: frozen
+
+model_params:
+  # Pesos de ImageNet sin cambios. Solo aprende el clasificador de 512 entradas y 10 salidas.
+  freeze: true
+  # Probabilidad de dropout antes de la capa lineal, la misma que en E1.
+  dropout: 0.3

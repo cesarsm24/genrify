@@ -1,0 +1,55 @@
+# Configuración común a todos los experimentos.
+# Cada experimento hereda estos valores con «base: base.yaml» y solo escribe lo que cambia.
+# Las claves van en inglés y los comentarios en español.
+
+# Semillas de Python, NumPy y PyTorch. Cada configuración se entrena una vez por semilla y se
+# dan la media y la desviación típica, porque con 197 canciones en validación una sola ejecución
+# no basta para distinguir una mejora real del ruido.
+seeds: [42, 43, 44]
+
+audio:
+  # GTZAN está grabado a 22.050 Hz, comprobado en los 999 archivos legibles. Se trabaja a esa
+  # frecuencia para no remuestrear. CNN14 la cambia a 32.000 Hz en su propia configuración.
+  sample_rate: 22050
+  # Duración de cada trozo que ve la red. Es un punto de partida que se estudia en E4.
+  chunk_seconds: 3.0
+  # Solape entre trozos consecutivos, como fracción de su duración (0,5 es la mitad).
+  chunk_overlap: 0.5
+
+spectrogram:
+  # Ventana de 2.048 muestras (unos 93 ms) y salto de 512 (unos 23 ms), de modo que un trozo
+  # de 3 s da 129 columnas.
+  n_fft: 2048
+  hop_length: 512
+  # 128 bandas mel, así que cada trozo es una imagen de 128 x 129.
+  n_mels: 128
+  f_min: 0
+  # Frecuencia de Nyquist del muestreo a 22.050 Hz, la más alta que contiene el audio.
+  f_max: 11025
+  # Paso a decibelios, con un rango dinámico máximo de 80 dB.
+  top_db: 80
+
+loader:
+  batch_size: 32
+  # Procesos que preparan los lotes. Con 2 se aprovecha el Mac de 8 GB sin agotar la memoria,
+  # y en Windows y macOS exige proteger los scripts con «if __name__ == "__main__":».
+  num_workers: 2
+
+training:
+  # Épocas máximas. El decaimiento coseno se reparte en estas épocas y llega casi a cero al
+  # final, así que las últimas épocas se entrenan con pasos pequeños y estables.
+  epochs: 30
+  # Tasa de aprendizaje inicial de AdamW, que baja con decaimiento coseno.
+  learning_rate: 0.001
+  # Penalización de los pesos de AdamW, que limita el sobreajuste.
+  weight_decay: 0.0001
+  # Suavizado de las etiquetas, para que la red no se confíe en exceso.
+  label_smoothing: 0.1
+  # Épocas sin mejorar en validación antes de parar. Vacío (null) entrena todas las épocas y se
+  # queda con los pesos de la mejor. Con una validación tan ruidosa, un pico casual de las primeras
+  # épocas puede cortar el entrenamiento antes de que el coseno baje la tasa de aprendizaje, y
+  # entonces las semillas no son comparables.
+  patience: null
+
+# Dispositivo de cálculo. «auto» deja que environment.py elija CUDA, MPS o CPU, en ese orden.
+device: auto

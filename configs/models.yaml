@@ -1,0 +1,15 @@
+# Pesos entrenados que se publican en la release modelos-v1 de GitHub y descarga
+# uv run poe download-models (genrify.weights). No hereda de base.yaml.
+
+# Dirección de los archivos de la release.
+release: https://github.com/cesarsm24/genrify/releases/download/modelos-v1
+
+# Archivo y su SHA-256. Son las tres semillas de la configuración elegida al cerrar E5, CNN14
+# congelada con las tres técnicas de data augmentation, en su versión reducida. Solo guardan
+# el clasificador entrenado, y el resto de CNN14 se completa con los pesos de AudioSet, que se
+# descargan de Zenodo con su MD5 comprobado. Con ellos funcionan la demo y los notebooks 05 y 06
+# sin entrenar nada.
+files:
+  e5_frozen_all_s42.pt: 6a124576ba3ed9c4cb97b49bdb3febc65a9c4b13225810e6c1e3ef90f0c7eeb2
+  e5_frozen_all_s43.pt: 28db60a8ad51d3b93afc02be6cefc008d043eec3dedc6109ed627d3c99e166c6
+  e5_frozen_all_s44.pt: 5d4f59fe9c419b3c78cb9f63bea8af20db7171859cae5268fe9be0cae0d5b9d4

@@ -1,0 +1,17 @@
+# E2. ResNet-18 preentrenada con ImageNet y ajuste fino de todas sus capas.
+base: base.yaml
+experiment: e2
+model: resnet18
+variant: fine_tuned
+
+model_params:
+  # Se entrenan todas las capas a partir de los pesos de ImageNet.
+  freeze: false
+  # Probabilidad de dropout antes de la capa lineal, la misma que en E1.
+  dropout: 0.3
+
+training:
+  # Diez veces menor que la de base, para mover poco a poco los pesos preentrenados sin
+  # destruir lo aprendido con ImageNet. Es un valor de partida habitual, no sale de las
+  # diapositivas, y E4 estudia la tasa de aprendizaje sobre el mejor modelo.
+  learning_rate: 0.0001
